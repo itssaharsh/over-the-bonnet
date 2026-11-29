@@ -75,15 +75,27 @@ export class StandInBuilder extends BaseScriptComponent {
     // Lower body: front face is the bonnet's front edge (z = 0), top at the edge height.
     this.place(root, prefix + "LowerBody", new vec3(0, (clearance + B) / 2, -L / 2), new vec3(W, B - clearance, L))
 
-    // Cab: from the windscreen base back past the driver's eye, up to the body height.
+    // Windscreen: a pane from the windscreen base at the bonnet height, raked back up to the roof.
     const cabFront = -d * s.windscreenBaseOfEyeToEdge
     const cabRear = s.cabRearOfEyeToEdge === null ? -L * 0.98 : -d * s.cabRearOfEyeToEdge
-    const cabLen = cabFront - cabRear
+    const rise = H - B
+    const run = rise * s.windscreenRunOfCabHeight
+    this.place(
+      root,
+      prefix + "Windscreen",
+      new vec3(0, (B + H) / 2, cabFront - run / 2),
+      new vec3(W * s.cabWidthOfWidth, Math.sqrt(rise * rise + run * run), 2),
+      quat.angleAxis(-Math.atan2(run, rise), vec3.right()),
+    )
+
+    // Cab: from the top of the windscreen back past the driver's eye, up to the body height.
+    const roofFront = cabFront - run
+    const cabLen = Math.max(1, roofFront - cabRear)
     this.place(
       root,
       prefix + "Cab",
-      new vec3(0, (B + H) / 2, (cabFront + cabRear) / 2),
-      new vec3(W * s.cabWidthOfWidth, H - B, cabLen),
+      new vec3(0, (B + H) / 2, roofFront - cabLen / 2),
+      new vec3(W * s.cabWidthOfWidth, rise, cabLen),
     )
 
     // Load-bed rim behind the cab (pickup only).

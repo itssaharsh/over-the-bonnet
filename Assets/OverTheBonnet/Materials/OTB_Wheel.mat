@@ -89,5 +89,5 @@
       value: 0
     baseColor:
       typeIdx: 5
-      value: {x: 0.650000, y: 0.650000, z: 0.700000, w: 0.350000}
+      value: {x: 0.860000, y: 0.860000, z: 0.900000, w: 0.550000}
   Pass: !<reference> 672bd86a-8923-4c46-a5fd-51815b2cfcc1

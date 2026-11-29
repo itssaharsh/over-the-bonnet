@@ -273,7 +273,7 @@ export class OverlayVisuals extends BaseScriptComponent {
    * ground point, `facing` the horizontal direction the ruler faces (out of the
    * vehicle). Heights stay true; only the age label grows by `labelScale`.
    */
-  setRuler(base: vec3, facing: vec3, ageHeight: number, labelScale: number): void {
+  setRuler(base: vec3, facing: vec3, ageHeight: number, labelScale: number, labelOutside: boolean = false): void {
     const t = this.ageRuler.getTransform()
     t.setWorldPosition(base)
     const flat = new vec3(facing.x, 0, facing.z)
@@ -286,8 +286,10 @@ export class OverlayVisuals extends BaseScriptComponent {
     const label = findDescendant(this.ageRuler, "AgeMarkLabel")
     if (label) {
       const lt = label.getTransform()
-      // Left of the bar (towards the tag, inside the view), just above the tick.
-      lt.setLocalPosition(new vec3(-(LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + 1 + 2.6 * labelScale, 0))
+      // Left of the bar (towards the tag, inside the view), just above the tick;
+      // on the outer side instead when the tag reaches down to that height.
+      const side = labelOutside ? 1 : -1
+      lt.setLocalPosition(new vec3(side * (LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + 1 + 2.6 * labelScale, 0))
       lt.setLocalRotation(quat.quatIdentity())
       lt.setLocalScale(vec3.one().uniformScale(labelScale))
     }

@@ -13,10 +13,11 @@
  * maths is in SightLine.ts and all drawing in OverlayVisuals.ts / *UI.ts.
  */
 import {BonnetControlsUI} from "./BonnetControlsUI"
-import {BonnetLabelsUI} from "./BonnetLabelsUI"
+import {BonnetLabelsUI, HIDDEN_COLOR, SEEN_COLOR} from "./BonnetLabelsUI"
 import {LENS} from "./LensDefaults"
 import {OverlayVisuals} from "./OverlayVisuals"
-import {toP3, toVec3, yawTowards} from "./SceneUtil"
+import {findDescendant, toP3, toVec3, yawTowards} from "./SceneUtil"
+import {SideViewDiagram} from "./SideViewDiagram"
 import {evaluate, formatTenthCm, formatWholeCm, SightEvaluation, straightAhead, summarize} from "./SightLine"
 import {StandInBuilder} from "./StandInBuilder"
 import {SummaryCardUI} from "./SummaryCardUI"
@@ -67,6 +68,13 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private frontPoint: vec3 = vec3.zero()
   private frontEdgeHeight = 0
   private frontScale = 1
+  /** Ruler's place across the front face (face-local x), just right of the tag column. */
+  private rulerX = 0
+  /** The tag's height band on the front face (cm above the ground), so the ruler's age label can keep clear of it. */
+  private tagTopY = 0
+  private tagBottomY = 0
+  /** Small live side view beside the tag (authored under StateTag as "SideView"). */
+  private sideView: SideViewDiagram | null = null
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
@@ -94,6 +102,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.summary.onSwitchVehicle.add(() => this.switchVehicle())
     this.summary.onStartAgain.add(() => this.startAgain())
     this.labels.setAgeLabel(`age 2\n${Math.round(CHILD_AGE_2.value)} cm ${CHILD_AGE_2.source}`)
+    const sideViewRoot = findDescendant(this.frontFace, "SideView")
+    if (sideViewRoot) {
+      this.sideView = new SideViewDiagram(sideViewRoot)
+    } else {
+      print("[OverTheBonnet] Main: no SideView under the front face")
+    }
     this.ready = true
     this.startAgain()
     print("[OverTheBonnet] ready")
@@ -222,7 +236,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     this.visuals.setEye(eye)
     this.visuals.drawEdge(ends[0], ends[1])
-    this.layoutFront(ends, head)
+    this.layoutFront(ends, head, eye)
 
     const e = evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(head), LENS.groundY, {
       zoneDepth: LENS.zoneDepth,
@@ -272,6 +286,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
         ? `your head ${formatTenthCm(e.headHeight)} cm\npast the bonnet's end:\nnothing here is hidden`
         : `your head ${formatTenthCm(e.headHeight)} cm\nhidden below ${formatTenthCm(e.lineHeightAtHead)} cm here\n${srcs}`
       this.labels.setTag(e.hidden, numbers)
+      if (this.sideView) {
+        this.sideView.draw(e, LENS.groundY, CHILD_AGE_2.value, e.hidden ? HIDDEN_COLOR : SEEN_COLOR)
+      }
     } else {
       this.labels.setMyHeightLabel(vec3.zero(), "", head, false)
     }
@@ -369,12 +386,15 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
-   * Lays out the front-face group in line with the wearer: the state tag (left of
-   * the line) with the Summary button under it, and the ruler just right of it,
-   * so all three fit the narrow view. The tag grows with distance so its numbers
-   * stay readable; the ruler's heights stay true.
+   * Lays out the front-face group in line with the wearer. Seen from the head,
+   * the whole sight line lies in one vertical line on the front face (where the
+   * eye-to-head vertical plane crosses it). The tag column starts just right of
+   * that line, with the Summary button under it and the ruler just right of it;
+   * the side view (a child of the tag) ends just left of it. So the line never
+   * crosses the tag's text, and it moves with the wearer. The tag's size follows
+   * the distance so the group fits the view; the ruler's heights stay true.
    */
-  private layoutFront(ends: vec3[], head: vec3): void {
+  private layoutFront(ends: vec3[], head: vec3, eye: vec3): void {
     const a = this.worldToLocal(ends[0])
     const b = this.worldToLocal(ends[1])
     const h = this.worldToLocal(head)
@@ -386,7 +406,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const edgeZ = a.z + (b.z - a.z) * t
     this.frontPoint = this.localToWorld(new vec3(x, edgeH, edgeZ))
     this.frontEdgeHeight = edgeH
-    const k = Math.min(LENS.tagMaxScale, Math.max(1, head.distance(this.frontPoint) / LENS.tagReadDistance))
+    const k = Math.min(
+      LENS.tagMaxScale,
+      Math.max(LENS.tagMinScale, head.distance(this.frontPoint) / LENS.tagReadDistance),
+    )
     this.frontScale = k
     // The group stands on the bonnet front and turns to face the wearer (yaw
     // only, at most frontMaxYaw), so its spacing holds when seen from the side.
@@ -395,12 +418,29 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const yawMax = (LENS.frontMaxYawDegrees * Math.PI) / 180
     const yaw = Math.max(-yawMax, Math.min(yawMax, Math.atan2(h.x - x, Math.max(1, h.z - edgeZ))))
     ft.setLocalRotation(quat.angleAxis(yaw, vec3.up()))
-    const tagX = LENS.tagOffsetX * k
+    // Where the eye-to-head vertical plane crosses the face (face-local z = 0).
+    const toFace = ft.getInvertedWorldTransform()
+    const el = toFace.multiplyPoint(eye)
+    const hl = toFace.multiplyPoint(head)
+    let lineX = hl.x
+    if (hl.z - el.z > 1 && el.z < 0 && hl.z > 0) {
+      lineX = el.x + ((hl.x - el.x) * -el.z) / (hl.z - el.z)
+    }
+    lineX = Math.max(-LENS.lineCrossLimit, Math.min(LENS.lineCrossLimit, lineX))
+    const tagLeft = lineX + LENS.tagLineGap * k
+    const tagX = tagLeft + LENS.tagHalfWidth * k
     const tagTop = edgeH - LENS.tagTopGap
     this.labels.placeTag(new vec3(tagX, tagTop - (k * LENS.tagHeight) / 2, 0), k)
     this.controls.placeSummary(
-      new vec3(tagX, tagTop - k * LENS.tagHeight - LENS.summaryButtonGap - LENS.summaryButtonHeight / 2, 0.5),
+      new vec3(
+        tagLeft + LENS.summaryButtonHalfWidth,
+        tagTop - k * LENS.tagHeight - LENS.summaryButtonGap - LENS.summaryButtonHeight / 2,
+        0.5,
+      ),
     )
+    this.rulerX = tagX + (LENS.tagHalfWidth + LENS.tagRulerGap) * k
+    this.tagTopY = tagTop
+    this.tagBottomY = tagTop - k * LENS.tagHeight
   }
 
   /** Stand-in placed ahead of the wearer, its front facing them, on the ground. */
@@ -473,11 +513,17 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.visuals.setEyeStalk(eye, pos.add(new vec3(0, -LENS.eyeLabelHalfHeight, 0)), raised)
   }
 
-  /** Ruler on the bonnet front, just right of the tag as the wearer sees it, in line with the wearer. */
+  /** Ruler on the bonnet front, just right of the tag column (see layoutFront). */
   private placeRuler(): void {
-    const base = this.frontFaceToWorld(new vec3(LENS.rulerOffsetX * this.frontScale, 0, 2))
+    const base = this.frontFaceToWorld(new vec3(this.rulerX, 0, 2))
     const facing = this.frontFace.getTransform().getWorldRotation().multiplyVec3(vec3.forward())
-    this.visuals.setRuler(base, facing, CHILD_AGE_2.value, this.frontScale)
+    // The age label keeps at most its authored size. It sits left of the bar (inside the view)
+    // unless the tag reaches down to its height; then it goes on the bar's outer side.
+    const labelScale = Math.min(1, this.frontScale)
+    const labelBottom = CHILD_AGE_2.value + 1
+    const labelTop = labelBottom + 2 * 2.6 * labelScale // the label rect is 5.2 cm tall at scale 1 (see OverlayVisuals.setRuler)
+    const outside = labelBottom < this.tagTopY && labelTop > this.tagBottomY
+    this.visuals.setRuler(base, facing, CHILD_AGE_2.value, labelScale, outside)
   }
 
   /** A point in the front-face group's frame (x across, y = height above the ground, z out of the face) in world space. */

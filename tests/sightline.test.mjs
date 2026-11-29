@@ -138,6 +138,31 @@ check("overlay zone: hidden beyond 5 m and round the side", () => {
   assert.equal(SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(140, 150, -100), g, zone).inFront, false)
 })
 
+check("side view agrees with the tag and clamps at 450 cm", () => {
+  const pt = points(P)
+  for (const h of [child, 150]) {
+    const e = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(0, h, 100), g, zone)
+    const sv = SL.sideView(e, g, 450, 180)
+    assert.ok(Math.abs(sv.lineAtYou - e.lineHeightAtHead) < 1e-6)
+    assert.equal(sv.youHidden, e.hidden)
+    assert.equal(sv.you.y < sv.lineAtYou, e.hidden)
+    assert.ok(Math.abs(sv.eye.y - 140.2) < 1e-6 && Math.abs(sv.eye.x + 243.8) < 1e-6)
+    assert.ok(Math.abs(sv.edge.y - 115.6) < 1e-6 && sv.edge.x === 0)
+    assert.equal(sv.continues, true)
+    assert.equal(Math.round(sv.landDistance), 1146)
+    assert.equal(sv.lineEnd.x, 450)
+    assert.ok(Math.abs(sv.lineEnd.y - (115.6 - (450 * (140.2 - 115.6)) / 243.8)) < 1e-6)
+  }
+  const ph = points(H)
+  const eh = SL.evaluate(ph.eye, ph.a, ph.b, ph.toWorld(0, child, 100), g, zone)
+  const svh = SL.sideView(eh, g, 450, 180)
+  assert.equal(svh.continues, false)
+  assert.equal(Math.round(svh.landDistance), 432)
+  assert.equal(svh.lineEnd.y, 0)
+  assert.equal(svh.youHidden, false)
+  assert.ok(Math.abs(svh.lineAtYou - 57.6497) < 1e-3)
+})
+
 check("format", () => {
   assert.equal(SL.formatWholeCm(1145.66), "1,146")
   assert.equal(SL.formatWholeCm(12345678), "12,345,678")

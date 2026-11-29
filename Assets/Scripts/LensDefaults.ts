@@ -66,16 +66,34 @@ export const LENS = {
   frontEndMargin: 30,
   /** The group turns towards the wearer by at most this much (degrees). */
   frontMaxYawDegrees: 70,
-  /** Tag column centre, left of the wearer's line, so the ruler fits beside it in view. */
+  /** Half the width of the tag column (its numbers' text box), and the clear gap kept each side of the sight line. */
+  tagHalfWidth: 14,
+  tagLineGap: 1.5,
+  /** The bonnet-edge label's centre on the front face (left of the wearer's line). */
   tagOffsetX: -9,
   /** The ruler stands this far right of the wearer's line, just past the tag. */
   rulerOffsetX: 16,
-  /** The tag keeps its size up to this distance, then grows with it (up to tagMaxScale) so its numbers stay readable. */
+  /**
+   * The tag column starts tagLineGap right of where the sight line crosses the
+   * front face as the wearer sees it (the side view ends the same gap left of it);
+   * the ruler stands tagRulerGap right of the tag column. In tag-scale units.
+   */
+  tagRulerGap: 2,
+  /** Where the line crosses the face is kept within this of the face group's centre (cm), so the tag never runs off. */
+  lineCrossLimit: 30,
+  /**
+   * The tag's size factor is its distance over tagReadDistance, between
+   * tagMinScale and tagMaxScale: same apparent size from 96 to 240 cm, so the
+   * side view, the tag and the ruler fit the view at 1 m and its numbers stay
+   * readable further out.
+   */
   tagReadDistance: 120,
+  tagMinScale: 0.8,
   tagMaxScale: 2,
-  /** Gap between the tag and the Summary button under it. */
+  /** Gap between the tag and the Summary button under it (the button sits at the tag's left, towards the line). */
   summaryButtonGap: 3,
   summaryButtonHeight: 8,
+  summaryButtonHalfWidth: 9,
   /** Summary card (about 36 cm wide, so it fits the narrow view): in line with the wearer towards the bonnet front, kept at least this far... */
   summaryCardMinDistance: 95,
   /** ...and this far at most, so it is a reachable control inside the view... */
@@ -108,6 +126,33 @@ export const LENS = {
   /** Half heights of the authored eye and edge label rects (cm at scale 1), used to keep them apart. */
   eyeLabelHalfHeight: 1.8,
   edgeLabelHalfHeight: 2.2,
+  /**
+   * Side view on the bonnet front, left of the sight line (cm in the tag's frame,
+   * so it grows with the tag). It shows the eye and this far in front of the
+   * edge, then marks that the line runs on.
+   */
+  sideViewWidth: 30,
+  sideViewHeight: 14,
+  sideViewAhead: 450,
+  /** Heights are drawn this many times the horizontal scale (said in its caption). */
+  sideViewHeightScale: 2,
+  sideViewPad: 0.5,
+  /** Band along the top for the caption and the "line lands at" note. */
+  sideViewCaptionBand: 1.6,
+  sideViewLine: 0.3,
+  sideViewDot: 0.9,
+  sideViewYouBar: 0.5,
+  sideViewYouHead: 1.1,
+  sideViewAgeTick: 2.2,
+  sideViewArrow: 0.9,
+  /** Stub of the bonnet top drawn back from the edge, as a share of the eye's distance. */
+  sideViewBonnetShare: 0.3,
+  sideViewHiddenAlpha: 0.2,
+  /** "you" and "age 2" labels beside the marker. */
+  sideViewLabelWidth: 6,
+  sideViewLabelHeight: 1.8,
+  sideViewLabelGap: 0.8,
+
   /** Lift ground overlays this far above the floor so they do not flicker against it. */
   groundLift: 0.5,
 }

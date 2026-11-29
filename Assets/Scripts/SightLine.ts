@@ -294,6 +294,106 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   }
 }
 
+export interface P2 {
+  x: number
+  y: number
+}
+
+/**
+ * The side-view diagram, in cm: x = horizontal distance in front of the bonnet
+ * edge (negative = behind it, towards the eye), y = height above the ground.
+ * It is the vertical plane through the eye and the head, the same plane the
+ * sight line and the tag are worked out in.
+ */
+export interface SideView {
+  /** Left end of the drawing: the eye, behind the edge (negative). */
+  xMin: number
+  /** Right end of the drawing (aheadMax in front of the edge). */
+  xMax: number
+  eye: P2
+  edge: P2
+  /** End of the drawn sight line: where it meets the ground, or where it leaves the drawing. */
+  lineEnd: P2
+  /** The line goes on past the right end of the drawing before it lands (or never lands). */
+  continues: boolean
+  /** Distance in front of the edge where the line lands (Infinity = never, or beside the bonnet). */
+  landDistance: number
+  /** Hidden region under the line, in front of the edge: edge foot, ground under the line end, line end, edge top. */
+  hiddenRegion: P2[]
+  /** The wearer: distance in front of the edge and head height (clamped to the drawing). */
+  you: P2
+  /** The wearer is past the right end (or above the top) of the drawing and is drawn at its border. */
+  youClamped: boolean
+  /** Height of the drawn line at the wearer's distance (same as lineHeightAtHead). */
+  lineAtYou: number
+  /** Same as the tag: the head is below the sight line. */
+  youHidden: boolean
+}
+
+/**
+ * Side view for an evaluation from evaluate(): the eye, the edge point the line
+ * passes over, the line (through lineHeightAt / hiddenDistance), the hidden
+ * region under it and the wearer. Shows at most aheadMax cm in front of the
+ * edge and yMax cm high. Beside the bonnet (beyondEnds) the line runs straight
+ * from the eye to the head and nothing is hidden.
+ */
+export function sideView(e: SightEvaluation, groundY: number, aheadMax: number, yMax: number): SideView {
+  const D = Math.max(1, e.eyeDistance)
+  const E = e.lineStart.y - groundY
+  const B = e.edgePoint.y - groundY
+  const youX = Math.max(0, Math.min(aheadMax, e.perpDistance))
+  const youY = Math.max(0, Math.min(yMax, e.headHeight))
+  const youClamped = youX !== e.perpDistance || youY !== e.headHeight
+  const eye = {x: -D, y: E}
+  const edge = {x: 0, y: B}
+  const you = {x: youX, y: youY}
+  if (e.beyondEnds) {
+    return {
+      xMin: -D,
+      xMax: aheadMax,
+      eye: eye,
+      edge: edge,
+      lineEnd: {x: you.x, y: you.y},
+      continues: false,
+      landDistance: Infinity,
+      hiddenRegion: [{x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}],
+      you: you,
+      youClamped: youClamped,
+      lineAtYou: e.lineHeightAtHead,
+      youHidden: e.hidden,
+    }
+  }
+  const land = hiddenDistance(E, B, D, 0)
+  const landDistance = land === null ? 0 : land
+  const continues = landDistance > aheadMax
+  let lineEnd: P2
+  if (!continues) {
+    lineEnd = {x: landDistance, y: 0}
+  } else {
+    const yEnd = lineHeightAt(E, B, D, aheadMax)
+    if (yEnd <= yMax) {
+      lineEnd = {x: aheadMax, y: yEnd}
+    } else {
+      // Edge above the eye: the line rises; stop it at the top of the drawing.
+      lineEnd = {x: B - E > 1e-6 ? Math.min(aheadMax, ((yMax - B) * D) / (B - E)) : aheadMax, y: yMax}
+    }
+  }
+  return {
+    xMin: -D,
+    xMax: aheadMax,
+    eye: eye,
+    edge: edge,
+    lineEnd: lineEnd,
+    continues: continues,
+    landDistance: landDistance,
+    hiddenRegion: [{x: 0, y: 0}, {x: lineEnd.x, y: 0}, {x: lineEnd.x, y: lineEnd.y}, {x: 0, y: B}],
+    you: you,
+    youClamped: youClamped,
+    lineAtYou: lineHeightAt(E, B, D, e.perpDistance),
+    youHidden: e.hidden,
+  }
+}
+
 /** 1146.2 -> "1,146". */
 export function formatWholeCm(v: number): string {
   if (!isFinite(v)) {

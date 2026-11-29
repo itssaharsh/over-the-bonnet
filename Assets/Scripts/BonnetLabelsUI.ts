@@ -10,6 +10,10 @@
  */
 import {LENS} from "./LensDefaults"
 
+/** The tag's colours (the side view's "you" marker takes the same). */
+export const SEEN_COLOR = new vec4(0.55, 1, 0.65, 1)
+export const HIDDEN_COLOR = new vec4(1, 0.45, 0.35, 1)
+
 @component
 export class BonnetLabelsUI extends BaseScriptComponent {
   @input
@@ -33,8 +37,8 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   ageLabel: Text
 
-  private readonly seenColor = new vec4(0.55, 1, 0.65, 1)
-  private readonly hiddenColor = new vec4(1, 0.45, 0.35, 1)
+  private readonly seenColor = SEEN_COLOR
+  private readonly hiddenColor = HIDDEN_COLOR
 
   /** Eye and edge labels: shown once a vehicle is chosen. */
   setVehicleLabelsVisible(on: boolean): void {
