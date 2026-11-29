@@ -1,0 +1,265 @@
+/**
+ * OverlayVisuals — the drawn geometry of Over the Bonnet (no text).
+ *
+ * Owns: the driver's eye marker, the bonnet-edge line and its two grab handles
+ * (SIK Interactable + InteractableManipulation, created here on the authored
+ * handle objects), the sight line, the tinted hidden strip (a runtime quad),
+ * the my-height mark on the ground, and the slim upright ruler with the
+ * two-year-old mark.
+ * Expects @inputs: eyeMarker, edgeLine, handleA, handleB, sightLine,
+ * hiddenStrip, myHeightMark, ageRuler (all authored in the scene).
+ * Emits: onHandleGrabbed when either handle is grabbed or moved by hand.
+ * All points are world space, centimetres.
+ */
+import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
+import {InteractableManipulation} from "SpectaclesInteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation"
+import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {LENS} from "./LensDefaults"
+import {findDescendant} from "./SceneUtil"
+
+@component
+export class OverlayVisuals extends BaseScriptComponent {
+  @input
+  eyeMarker: SceneObject
+
+  @input
+  edgeLine: SceneObject
+
+  @input
+  handleA: SceneObject
+
+  @input
+  handleB: SceneObject
+
+  @input
+  sightLine: SceneObject
+
+  @input
+  hiddenStrip: SceneObject
+
+  @input
+  myHeightMark: SceneObject
+
+  @input
+  ageRuler: SceneObject
+
+  /** Fires when a handle is grabbed or dragged by the wearer. */
+  public onHandleGrabbed: Event<void> = new Event<void>()
+
+  private handles: SceneObject[] = []
+  private interactables: Interactable[] = []
+  private manipulations: InteractableManipulation[] = []
+  private stripBuilder: MeshBuilder | null = null
+
+  onAwake() {
+    if (!this.checkInputs()) {
+      return
+    }
+    this.handles = [this.handleA, this.handleB]
+    for (const h of this.handles) {
+      // Collider first, then the Interactable, then the manipulation (the SIK order).
+      const collider = h.createComponent("Physics.ColliderComponent") as ColliderComponent
+      const sphere = Shape.createSphereShape()
+      sphere.radius = LENS.handleGrabDiameter / 2
+      collider.shape = sphere
+      collider.fitVisual = false
+      const interactable = h.createComponent(Interactable.getTypeName()) as Interactable
+      const manipulation = h.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation
+      manipulation.setCanRotate(false)
+      manipulation.setCanScale(false)
+      this.interactables.push(interactable)
+      this.manipulations.push(manipulation)
+      const visual = h.getChildrenCount() > 0 ? h.getChild(0) : null
+      if (visual) {
+        visual.getTransform().setLocalScale(vec3.one().uniformScale(LENS.handleDiameter))
+      }
+    }
+    this.eyeMarker.getTransform().setLocalScale(vec3.one().uniformScale(LENS.eyeMarkerDiameter))
+    this.buildStripMesh()
+    this.createEvent("OnStartEvent").bind(() => this.onStart())
+  }
+
+  private onStart(): void {
+    for (let i = 0; i < this.handles.length; i++) {
+      const visual = this.handles[i].getChildrenCount() > 0 ? this.handles[i].getChild(0) : null
+      const interactable = this.interactables[i]
+      const manipulation = this.manipulations[i]
+      interactable.onHoverEnter.add(() => this.setHandleHover(visual, true))
+      interactable.onHoverExit.add(() => this.setHandleHover(visual, false))
+      manipulation.onManipulationStart.add(() => this.onHandleGrabbed.invoke())
+      manipulation.onManipulationUpdate.add(() => this.onHandleGrabbed.invoke())
+    }
+  }
+
+  private checkInputs(): boolean {
+    const missing: string[] = []
+    if (isNull(this.eyeMarker)) missing.push("eyeMarker")
+    if (isNull(this.edgeLine)) missing.push("edgeLine")
+    if (isNull(this.handleA)) missing.push("handleA")
+    if (isNull(this.handleB)) missing.push("handleB")
+    if (isNull(this.sightLine)) missing.push("sightLine")
+    if (isNull(this.hiddenStrip)) missing.push("hiddenStrip")
+    if (isNull(this.myHeightMark)) missing.push("myHeightMark")
+    if (isNull(this.ageRuler)) missing.push("ageRuler")
+    if (missing.length > 0) {
+      print("[OverTheBonnet] OverlayVisuals: inputs not wired: " + missing.join(", "))
+      return false
+    }
+    return true
+  }
+
+  private setHandleHover(visual: SceneObject | null, on: boolean): void {
+    if (!visual) {
+      return
+    }
+    const s = LENS.handleDiameter * (on ? LENS.handleHoverScale : 1)
+    visual.getTransform().setLocalScale(vec3.one().uniformScale(s))
+  }
+
+  private buildStripMesh(): void {
+    const mb = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3},
+      {name: "texture0", components: 2},
+    ])
+    mb.topology = MeshTopology.Triangles
+    mb.indexType = MeshIndexType.UInt16
+    // prettier-ignore
+    mb.appendVerticesInterleaved([
+      0, 0, 0, 0, 1, 0, 0, 0,
+      1, 0, 0, 0, 1, 0, 1, 0,
+      1, 0, 1, 0, 1, 0, 1, 1,
+      0, 0, 1, 0, 1, 0, 0, 1,
+    ])
+    mb.appendIndices([0, 1, 2, 0, 2, 3])
+    mb.updateMesh()
+    this.stripBuilder = mb
+    const rmv = this.hiddenStrip.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    if (rmv) {
+      rmv.mesh = mb.getMesh()
+    }
+  }
+
+  // ---- vehicle markers (shown once a vehicle is chosen) ----
+
+  setVehicleMarkersVisible(on: boolean): void {
+    this.eyeMarker.enabled = on
+    this.edgeLine.enabled = on
+    this.handleA.enabled = on
+    this.handleB.enabled = on
+  }
+
+  setEye(p: vec3): void {
+    this.eyeMarker.getTransform().setWorldPosition(p)
+  }
+
+  /** World positions of the two edge ends (the handles). */
+  getEdgeEnds(): vec3[] {
+    return [this.handleA.getTransform().getWorldPosition(), this.handleB.getTransform().getWorldPosition()]
+  }
+
+  /** Put the handles back on given points (published positions). */
+  setEdgeEnds(a: vec3, b: vec3): void {
+    this.handleA.getTransform().setWorldPosition(a)
+    this.handleB.getTransform().setWorldPosition(b)
+    this.drawEdge(a, b)
+  }
+
+  isHandleHeld(): boolean {
+    for (const m of this.manipulations) {
+      if (m.isManipulating()) {
+        return true
+      }
+    }
+    return false
+  }
+
+  drawEdge(a: vec3, b: vec3): void {
+    this.drawSegment(this.edgeLine, a, b, LENS.edgeThickness)
+  }
+
+  // ---- in-front overlays ----
+
+  setOverlaysVisible(on: boolean): void {
+    this.sightLine.enabled = on
+    this.hiddenStrip.enabled = on
+    this.myHeightMark.enabled = on
+    this.ageRuler.enabled = on
+  }
+
+  setSightLine(from: vec3, to: vec3): void {
+    this.drawSegment(this.sightLine, from, to, LENS.lineThickness)
+  }
+
+  /** corners: near A, near B, far B, far A (world, on the ground). */
+  setHiddenStrip(corners: vec3[]): void {
+    if (!this.stripBuilder || corners.length !== 4) {
+      return
+    }
+    const uv = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]
+    for (let i = 0; i < 4; i++) {
+      const c = corners[i]
+      this.stripBuilder.setVertexInterleaved(i, [c.x, c.y + LENS.groundLift, c.z, 0, 1, 0, uv[i][0], uv[i][1]])
+    }
+    this.stripBuilder.updateMesh()
+  }
+
+  /** Short line on the ground across the sight direction. */
+  setMyHeightMark(p: vec3, sightDir: vec3, visible: boolean): void {
+    this.myHeightMark.enabled = visible
+    if (!visible) {
+      return
+    }
+    const flat = new vec3(sightDir.x, 0, sightDir.z)
+    const t = this.myHeightMark.getTransform()
+    t.setWorldPosition(new vec3(p.x, p.y + LENS.groundLift, p.z))
+    t.setWorldRotation(flat.length > 1e-4 ? quat.rotationFromTo(vec3.forward(), flat.normalize()) : quat.quatIdentity())
+    t.setWorldScale(new vec3(LENS.markLength, 0.8, LENS.markDepth))
+  }
+
+  /**
+   * Slim upright ruler at a bonnet front corner. `base` is the ground point,
+   * `facing` the horizontal direction the ruler faces (out of the vehicle).
+   */
+  setRuler(base: vec3, facing: vec3, ageHeight: number): void {
+    const t = this.ageRuler.getTransform()
+    t.setWorldPosition(base)
+    const flat = new vec3(facing.x, 0, facing.z)
+    t.setWorldRotation(flat.length > 1e-4 ? quat.rotationFromTo(vec3.forward(), flat.normalize()) : quat.quatIdentity())
+    this.placeLocal("AgeRulerBar", new vec3(0, LENS.rulerHeight / 2, 0), new vec3(0.8, LENS.rulerHeight, 0.8))
+    this.placeLocal("AgeRulerTick50", new vec3(LENS.rulerTickLength / 2, 50, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
+    this.placeLocal("AgeRulerTick100", new vec3(LENS.rulerTickLength / 2, 100, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
+    this.placeLocal("AgeRulerTick150", new vec3(LENS.rulerTickLength / 2, 150, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
+    this.placeLocal("AgeMarkTick", new vec3(0, ageHeight, 0), new vec3(LENS.ageTickLength, 1, 1))
+    const label = findDescendant(this.ageRuler, "AgeMarkLabel")
+    if (label) {
+      label.getTransform().setLocalPosition(new vec3(LENS.ageTickLength / 2 + 13, ageHeight, 0))
+    }
+  }
+
+  private placeLocal(name: string, pos: vec3, scale: vec3): void {
+    const o = findDescendant(this.ageRuler, name)
+    if (!o) {
+      return
+    }
+    const t = o.getTransform()
+    t.setLocalPosition(pos)
+    t.setLocalScale(scale)
+    t.setLocalRotation(quat.quatIdentity())
+  }
+
+  /** Draw a unit box stretched from a to b. */
+  private drawSegment(obj: SceneObject, a: vec3, b: vec3, thickness: number): void {
+    const d = b.sub(a)
+    const len = d.length
+    const t = obj.getTransform()
+    t.setWorldPosition(a.add(b).uniformScale(0.5))
+    t.setWorldRotation(len > 1e-4 ? quat.rotationFromTo(vec3.forward(), d.normalize()) : quat.quatIdentity())
+    t.setWorldScale(new vec3(thickness, thickness, Math.max(len, 0.01)))
+  }
+}

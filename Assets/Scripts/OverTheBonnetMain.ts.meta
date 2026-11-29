@@ -1,0 +1,70 @@
+- !<AssetImportMetadata/fad813c3-505c-4456-b7be-5ea22f88e570>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b91a3fcf-e4e0-452c-8361-71514431bf4d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b91a3fcf-e4e0-452c-8361-71514431bf4d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> a3384552-69dc-407e-9e76-4e4f6a0961aa
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/a3384552-69dc-407e-9e76-4e4f6a0961aa>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 99aaea50-6768-492f-9cb8-7c344e3f59cd
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    cameraObject: false
+    chooser: false
+    controls: false
+    frontFace: false
+    labels: false
+    standIns: false
+    summary: false
+    vehicleAnchor: false
+    visuals: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      vehicleAnchor: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      frontFace: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      standIns: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      visuals: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      labels: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      controls: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      chooser: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      summary: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject cameraObject
+    - // @input SceneObject vehicleAnchor
+    - // @input SceneObject frontFace
+    - // @input AssignableType_1 standIns
+    - // @input AssignableType_2 visuals
+    - // @input AssignableType_3 labels
+    - // @input AssignableType_4 controls
+    - // @input AssignableType_5 chooser
+    - // @input AssignableType_6 summary

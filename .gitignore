@@ -51,3 +51,6 @@ hackathon-idea/
 .env
 *.env
 *.pem
+
+# Lens Studio MCP tool artifacts
+.virtual-scene.json

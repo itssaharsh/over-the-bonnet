@@ -1,0 +1,67 @@
+- !<AssetImportMetadata/16379358-e9fd-4d45-af5f-9e847b215c62>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> a436007f-a99b-455c-a9e1-41ec5739a151
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> a436007f-a99b-455c-a9e1-41ec5739a151
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 9f001bf4-0cf9-4d6c-9506-0d092aaf43e4
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/9f001bf4-0cf9-4d6c-9506-0d092aaf43e4>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  ComponentUid: 9c347c50-5572-4e0a-8e75-32872c5cdd52
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    ageRuler: false
+    edgeLine: false
+    eyeMarker: false
+    handleA: false
+    handleB: false
+    hiddenStrip: false
+    myHeightMark: false
+    sightLine: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - eyeMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      edgeLine: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      handleA: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      handleB: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      sightLine: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      hiddenStrip: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      myHeightMark: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      ageRuler: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject eyeMarker
+    - // @input SceneObject edgeLine
+    - // @input SceneObject handleA
+    - // @input SceneObject handleB
+    - // @input SceneObject sightLine
+    - // @input SceneObject hiddenStrip
+    - // @input SceneObject myHeightMark
+    - // @input SceneObject ageRuler
