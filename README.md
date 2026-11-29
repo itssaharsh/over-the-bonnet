@@ -68,7 +68,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 
 - It has never run on Spectacles. Carrying the saved eye point from the seat to the bonnet depends on tracking that the preview makes perfect.
 - The simulated-arm reach check fails (above), so reaching the buttons under the tag with a real hand is untested.
-- The hidden distances model a class of vehicle; they do not measure one.
+- The hidden distances model a class of vehicle; they do not measure one. No source found gives a measured front blind zone together with the same vehicle's bonnet and eye heights, so there is no like-for-like check. Against published class figures the model sits above one tester's range (1.5 to 3.0 m for most SUVs, minivans and pickups with a 29-inch cone, where the model gives 4.2 m) and inside another's (up to 4.6 m for a full-size pickup). It may overstate the distance for a typical vehicle; the likely causes are in [devpost/sources.md](devpost/sources.md).
 - Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
 - It is geometry, not a safety system. It does not replace looking.
 

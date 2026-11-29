@@ -88,7 +88,15 @@ These are not used by the Lens. They show what testers measured on real vehicles
 - [7] "The leading edge of the RAM TRX's bonnet is close to 130 cm high". In the report's tests, "a driver of average European adult height cannot see children of average height standing in front aged up to, and including, nine years old", and "Average height drivers in Land Rover Defenders cannot see children aged up to four-and-half standing in front."
 - [7] Average bonnet height of new cars in the EU, UK and Norway "increased from 76.9 cm in 2010 to 83.8 cm in 2024".
 
-For a 29-inch (73.7 cm) cone the model gives 415 cm in front of the tall pickup's bonnet edge, inside the 91 to 457 cm range in [4]. That is a comparison with a published range for the class, not a test of this model against the Gladiator.
+### How the model compares, and where it disagrees
+
+No source found gives, for one vehicle, both a measured front blind zone and that vehicle's bonnet height and driver eye position. So there is no like-for-like table. Two searches on 29 November looked for one; the per-vehicle tables of [1], [2] and [4] were not readable (an image on the reposts, or behind a paywall). What can be compared is the class of vehicle:
+
+- For the 29-inch (73.7 cm) cone used in [2] and [3], the model gives 4.2 m in front of the large pickup's bonnet edge, and 3.1 m to 6.9 m across the published eye heights in [6].
+- [3] measured "between five and 10 feet" (1.5 to 3.0 m) for "most SUVs, minvans and pickup trucks", from the front bumper, with a 5 feet 4 inch driver (method in [2]). The model's figure is above that range.
+- [4] reports up to 15 feet (4.6 m) for a full-size pickup. The model's figure is inside that range. The height of the object used is not stated in the words quoted here.
+
+Likely causes of the gap with [3]: the model uses a bonnet 115.6 cm high [1], which is taller than most of the vehicles in that class; it takes the eye-to-front distance as 8 feet, which [5] gives as an upper bound ("almost always 8 feet or less"), and a longer distance lengthens the hidden strip; and it uses typical eye heights, not a seat set for one driver. So the model may overstate the distance for a typical vehicle of the class. It is a model built from published figures, not a test of any one vehicle.
 
 ## Pages that did not open
 
