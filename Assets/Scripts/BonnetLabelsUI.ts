@@ -66,6 +66,35 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   private readonly seenColor = SEEN_COLOR
   private readonly hiddenColor = HIDDEN_COLOR
+  /** The first line's own text (the label also carries the lost-hand hint). */
+  private introText = ""
+  private hintShown = false
+
+  onAwake() {
+    // Floating text (not on the stand-in's face or a panel) gets a grey background, like the UI Kit buttons.
+    const c = LENS.labelBackground
+    for (const t of [this.introLabel, this.seatLine, this.markerLabel, this.myHeightLabel]) {
+      if (!t) {
+        continue
+      }
+      const bg = t.backgroundSettings
+      bg.enabled = true
+      bg.fill.color = new vec4(c[0], c[1], c[2], c[3])
+      const m = LENS.labelBackgroundMargin
+      bg.margins = Rect.create(m, m, m, m)
+      bg.cornerRadius = m
+    }
+    if (this.introLabel) {
+      this.introText = this.introLabel.text
+    }
+  }
+
+  /** The eye label alone (it steps back in the driver's seat view: the eye is where the wearer is). */
+  setEyeLabelVisible(on: boolean): void {
+    if (this.eyeLabel.getSceneObject().enabled !== on) {
+      this.eyeLabel.getSceneObject().enabled = on
+    }
+  }
 
   /** Eye and edge labels: shown once a vehicle is chosen. */
   setVehicleLabelsVisible(on: boolean): void {
@@ -195,9 +224,48 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     if (!on) {
       return
     }
+    if (this.hintShown) {
+      return
+    }
+    if (this.introLabel.text !== this.introText) {
+      this.introLabel.text = this.introText
+    }
     const c = this.introLabel.textFill.color
     this.introLabel.textFill.color = new vec4(c.x, c.y, c.z, alpha)
     this.placeFacing(o, pos, camera)
+  }
+
+  /**
+   * Lost hand: a short line at a world point facing the wearer (shown on the
+   * first line's label, which has faded by then; its own text comes back after).
+   * Empty text hides it.
+   */
+  setHint(pos: vec3, camera: vec3, text: string): void {
+    if (!this.introLabel) {
+      return
+    }
+    const o = this.introLabel.getSceneObject()
+    const on = text.length > 0
+    if (!on) {
+      if (this.hintShown) {
+        this.hintShown = false
+        this.introLabel.text = this.introText
+        o.enabled = false
+      }
+      return
+    }
+    this.hintShown = true
+    if (!o.enabled) {
+      o.enabled = true
+    }
+    this.introLabel.text = text
+    const c = this.introLabel.textFill.color
+    this.introLabel.textFill.color = new vec4(c.x, c.y, c.z, 1)
+    this.placeFacing(o, pos, camera)
+  }
+
+  getHint(): string {
+    return this.hintShown ? this.introLabel.text : ""
   }
 
   /**

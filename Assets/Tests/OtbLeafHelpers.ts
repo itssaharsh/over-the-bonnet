@@ -78,7 +78,8 @@ export async function setHead(p: vec3, lookAt?: vec3): Promise<void> {
   if (lookAt) {
     const d = lookAt.sub(p)
     if (d.length > 1e-3) {
-      t.setWorldRotation(quat.rotationFromTo(new vec3(0, 0, -1), d.normalize()))
+      // The camera looks down its -Z: point +Z away from the target, world up kept (no roll, even looking back towards +Z).
+      t.setWorldRotation(quat.lookAt(d.normalize().uniformScale(-1), vec3.up()))
     }
   } else {
     t.setWorldRotation(quat.quatIdentity())

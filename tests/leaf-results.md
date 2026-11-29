@@ -64,3 +64,40 @@ Build under test: the driver's-seat return (opaque `OTB_BodySolid`, no marker la
 Notes
 - An earlier pass on the same Lens code (23:45 to 23:53) gave the same eleven results. Between the two I tried a fix for the reach check and took it out again (below), so the final pass above was rerun on the build as it now stands.
 - The reach check is open. The inverse-kinematics arm's targeting ray never settles on the button row under the tag. I tried four things: crouched at 87.1 cm with the head on the bonnet face (fails), crouched looking at the button (fails), the Summary button instead (fails: `ray failed to converge on "SummaryButton"`), and standing at 150 cm (fails). The button's own child collider is registered with SIK (descendant colliders are), so that is not it. I also tried holding the front group still while a row button is hovered (the group follows the head). It did not change the result, so I took it out. The same buttons work with LEAF's default interactor (C1, C8, C9 pinch them) and with the preview hand by world position (session 5, steps 4 and 7). Not yet known: whether the IK ray is blocked or mis-aimed by something in this scene (LEAF's IK also adds its own third-person camera), or whether a real hand would have trouble. Worth checking on device.
+
+
+## Run 4 (02:40 to 03:18 IST on 30 Nov, Lens Studio log times; final build after session 5's hardening pass)
+
+Build under test: everything in `.work/build-report-5.md`:
+- handle limits; "hidden at any distance" wording; Save my eye again;
+- the smaller seat-view Save my eye, off the marker's bearing, and the eye label stepping back in the seat;
+- Spectacles fit: colliders 1.12 x visual, 1-degree gaps, a corner button that grows with distance, 8 cm handles, grey backgrounds on floating text, the first line raised;
+- lost-hand hint and state keeping;
+- `v1.0.0` on the card and in the start log.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. The test helper's look-at now keeps world up (`quat.lookAt`), and the reach check creates its IK body first (cause in build-report-5, step 1). Lens-side lines from `DefaultLeafScenarioManager` (no FAILED line, no error, no IK diagnostic summary in the run):
+
+| Scenario | Done criterion / purpose | Result | Lens-side line (time, duration) |
+|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | 02:40:27.091 PASSED: otb-c1-pickup-and-swap (7.178 s) |
+| otb-c2-save-eye | 2 | pass | 02:42:57.388 PASSED: otb-c2-save-eye (5.187 s) |
+| otb-c3-crouch-flip | 3 | pass | 02:45:27.304 PASSED: otb-c3-crouch-flip (19.056 s) |
+| otb-c4-back-away-282 | 4 | pass | 02:48:13.216 PASSED: otb-c4-back-away-282 (28.574 s) |
+| otb-c5-step-past-end | 5 | pass | 02:50:52.683 PASSED: otb-c5-step-past-end (9.773 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | 02:53:18.456 PASSED: otb-c6-hatchback-57-6 (10.070 s) |
+| otb-c7-drag-handle | 7 | pass | 02:55:41.374 PASSED: otb-c7-drag-handle (7.324 s) |
+| otb-c8-summary | 8 | pass | 02:58:06.328 PASSED: otb-c8-summary (9.118 s) |
+| otb-c9-seat-return | 9 | pass | 03:00:21.946 PASSED: otb-c9-seat-return (9.355 s) |
+| otb-c10-first-launch | 10 | pass | 03:02:58.848 PASSED: otb-c10-first-launch (21.350 s) |
+| otb-reach-ik | reach check | pass | 03:05:30.704 PASSED: otb-reach-ik (16.612 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | 03:08:00.326 PASSED: otb-bug-handle-limits (15.823 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | 03:21:02.218 PASSED: otb-bug-no-end-text (7.013 s) (re-run; see notes) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | 03:23:21.194 PASSED: otb-bug-save-eye-again (6.677 s) (re-run; see notes) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | 03:15:07.425 PASSED: otb-hand-lost-pinch (11.216 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | 03:17:38.735 PASSED: otb-hand-lost-drag (14.323 s) |
+
+Notes
+- 16 of 16 passed. The ten criterion scenarios are unchanged in what they assert, apart from the shared look-at fix in `OtbLeafHelpers.setHead`. The reach check now reaches two buttons (Leave my height here crouched, Summary standing) instead of one.
+- `otb-hand-lost-pinch` failed twice during development (earlier versions, at the hint check; build-report-5, step 5). This run is its third pass. At the preview's 5 to 9 fps it may be timing-sensitive.
+- After the run, `python3 tests/check_config.py` flagged a vehicle figure (115.6) in a comment of `OtbBugNoEndText.ts`, and `OtbBugSaveEyeAgain.ts` held a literal eye label derived from a published figure. Both scenarios now derive the values from the helpers and the config (test files only; no Lens change). Both were re-run on this final state: `03:21:02.218 PASSED: otb-bug-no-end-text (7.013 s)` and `03:23:21.194 PASSED: otb-bug-save-eye-again (6.677 s)`. Their first Run 4 passes, before the edit, were 03:10:15.845 and 03:12:42.312.
+

@@ -11,6 +11,15 @@
 import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
 import {Frame} from "SpectaclesUIKit.lspkg/Scripts/Components/Frame/Frame"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {LENS, LENS_VERSION} from "./LensDefaults"
+import {pressStillValid} from "./SceneUtil"
+
+/** Pinch collider a little bigger than the visual (colliderScale), as the Spectacles guidance asks. */
+function enlargeCollider(button: {size: vec3; colliderSize: vec3; colliderFitElement: boolean}): void {
+  const sz = button.size
+  button.colliderSize = new vec3(sz.x * LENS.colliderScale, sz.y * LENS.colliderScale, sz.z)
+  button.colliderFitElement = false
+}
 
 @component
 export class SummaryCardUI extends BaseScriptComponent {
@@ -48,6 +57,9 @@ export class SummaryCardUI extends BaseScriptComponent {
       const close = frame.closeButton
       if (close) {
         close.onTriggerUp.add(() => this.hide())
+        // The Frame's own close button is 3.3 cm (1.9 degrees at the card's 97 cm): a quarter bigger, past 2 degrees.
+        close.getSceneObject().getTransform().setLocalScale(vec3.one().uniformScale(1.25))
+        enlargeCollider(close)
       }
     })
   }
@@ -62,7 +74,15 @@ export class SummaryCardUI extends BaseScriptComponent {
       print("[OverTheBonnet] SummaryCardUI: no UI Kit button on " + obj.name)
       return
     }
-    button.onTriggerUp.add(() => fn())
+    button.onTriggerUp.add((e) => {
+      // A hand lost mid-pinch does not complete the press (the last good state is kept).
+      if (!pressStillValid(e.interactor.inputType)) {
+        print(`[OverTheBonnet] ${obj.name}: press not counted, the hand was lost`)
+        return
+      }
+      fn()
+    })
+    enlargeCollider(button)
   }
 
   showAt(pos: vec3, rot: quat): void {
@@ -82,7 +102,12 @@ export class SummaryCardUI extends BaseScriptComponent {
 
   setContent(title: string, rows: string[]): void {
     this.titleText.text = title
-    this.rowsText.text = rows.join("\n")
+    // The Lens version, small, at the end of the last line (LensDefaults.LENS_VERSION).
+    const lines = rows.slice()
+    if (lines.length > 0) {
+      lines[lines.length - 1] = `${lines[lines.length - 1]}      v${LENS_VERSION}`
+    }
+    this.rowsText.text = lines.join("\n")
   }
 
   getRowsText(): string {

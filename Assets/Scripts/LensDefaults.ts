@@ -4,6 +4,9 @@
  * Owns: sizes and distances the brief marks "(default)", plus the preview's
  * floor height. Holds NO vehicle figure; those live only in VehicleConfig.ts.
  */
+/** The Lens version: shown small on the summary card and logged once at start ("Lens Opened: v1.0.0"). */
+export const LENS_VERSION = "1.0.0"
+
 export const LENS = {
   /**
    * Floor height in world space. Lens Studio's Interactive Preview starts the
@@ -21,9 +24,15 @@ export const LENS = {
    */
   startFrontDistance: 600,
   startSettleFrames: 10,
-  /** First line ("What can't the driver see? ..."): about 1 m ahead, a little below eye level... */
+  /** First line ("What can't the driver see? ..."): about 1 m ahead, a little above eye level (introDrop below). */
   introDistance: 100,
-  introDrop: 12,
+  /**
+   * Negative = above eye level. 10 cm up at 1 m (about 6 degrees): at launch the
+   * line's grey box then sits above the stand-in 6 m away, clear of the corner
+   * Switch vehicle button and the eye and edge labels (12 cm down covered the
+   * button, 6 cm up still touched the eye label).
+   */
+  introDrop: -10,
   /** ...following the head lazily (share of the way closed each frame)... */
   introFollow: 0.12,
   /** ...and fading out over this long the first time the wearer is within the zone in front. */
@@ -37,6 +46,14 @@ export const LENS = {
    */
   cornerButtonInset: 14,
   cornerButtonDrop: 16,
+  /**
+   * The corner button grows with distance beyond this (cm), keeping its left
+   * edge at the inset and its top under the edge, so it stays at least 2 degrees
+   * tall where it is first needed (the start pose, 6 m away).
+   */
+  cornerButtonScaleDistance: 150,
+  /** Pinch colliders of the UI Kit buttons: this much bigger than the visual (10-15 % rule). */
+  colliderScale: 1.12,
 
   /** Overlays show only in front of the vehicle within this distance of the bonnet edge. */
   zoneDepth: 500,
@@ -54,11 +71,27 @@ export const LENS = {
   /** In the seat (head this close to the eye point), the eye label floats ahead of the head instead, above the Save my eye button. */
   eyeLabelNearDistance: 60,
   eyeLabelSeatAhead: 70,
-  eyeLabelSeatRise: 8,
-  handleDiameter: 6,
+  eyeLabelSeatRise: 2,
+  handleDiameter: 8,
   /** Grab target around each handle (bigger than the visible 6 cm handle). */
-  handleGrabDiameter: 12,
+  handleGrabDiameter: 9.2,
   handleHoverScale: 1.4,
+  /**
+   * Where a held handle may go (stand-in frame): its height stays between
+   * handleMinHeight above the ground and handleBelowEye under the eye point in
+   * use; it stays at least handleMinAheadOfEye in front of that eye, within
+   * handleMaxAhead / handleMaxBehind of the published front (so the edge cannot
+   * be turned end-on to the wearer), at most handleMaxLateral to either side,
+   * and handleMinSeparation from the other handle (they never cross).
+   * At a limit the handle slides along it; let go, it stays at the last valid point.
+   */
+  handleMinHeight: 20,
+  handleBelowEye: 5,
+  handleMinAheadOfEye: 50,
+  handleMaxAhead: 60,
+  handleMaxBehind: 60,
+  handleMaxLateral: 300,
+  handleMinSeparation: 60,
   lineThickness: 0.8,
   /** The sight line is always split at the head with at least this gap (cm), so its near piece sorts behind the text... */
   lineGapMin: 1,
@@ -95,18 +128,19 @@ export const LENS = {
    * front face as the wearer sees it (the side view ends the same gap left of it);
    * the ruler stands tagRulerGap right of the tag column. In tag-scale units.
    */
-  tagRulerGap: 2,
+  tagRulerGap: 4,
   /** Where the line crosses the face is kept within this of the face group's centre (cm), so the tag never runs off. */
   lineCrossLimit: 30,
   /**
    * The tag's size factor is its distance over tagReadDistance, between
-   * tagMinScale and tagMaxScale: same apparent size from 96 to 272 cm, so the
+   * tagMinScale and tagMaxScale: same apparent size from 96 to 384 cm (so the
+   * button row under it stays at least 2 degrees tall to the end of the 5 m zone), so the
    * side view, the tag and the ruler (with its age label) fit the narrow view
    * with a margin at 1 m and backing away, and its numbers stay readable.
    */
   tagReadDistance: 160,
   tagMinScale: 0.6,
-  tagMaxScale: 1.7,
+  tagMaxScale: 2.4,
   /**
    * Button row under the tag, as wide as the tag column and scaled with it:
    * "Leave my height here" (big, at the left, nearest the line) then "Summary",
@@ -116,7 +150,7 @@ export const LENS = {
   summaryButtonHeight: 8,
   leaveButtonWidth: 17,
   summaryButtonWidth: 10,
-  buttonRowGap: 1,
+  buttonRowGap: 4,
   /** (Old single Summary button; read until Main lays out the row.) */
   summaryButtonHalfWidth: 9,
   /** Summary card (about 36 cm wide, so it fits the narrow view): in line with the wearer towards the bonnet front, kept at least this far... */
@@ -136,6 +170,16 @@ export const LENS = {
   saveButtonAhead: 60,
   /** (16 cm down at 60 cm keeps it under where a marker 1 m in front would sit, seen from the seat.) */
   saveButtonDrop: 16,
+  /**
+   * In the seat Save my eye shows at this scale (half its authored 14 x 6.5 cm),
+   * saveButtonSeatSide to the right of the bearing to the marker (or of straight
+   * ahead), so it stays off the marker, the bonnet edge and the seat line (which
+   * ends left of that bearing).
+   */
+  saveButtonSeatScale: 0.5,
+  saveButtonSeatSide: 7,
+  /** After Save my eye, the button comes back in the seat once the head is this far from the saved eye (to save it again). */
+  resaveDistance: 10,
 
   /** Marker left at your height: a slim post from the floor with a bright cap at the head height, and its label beside the cap. */
   markerPostDiameter: 1.6,
@@ -222,4 +266,13 @@ export const LENS = {
 
   /** Lift ground overlays this far above the floor so they do not flicker against it. */
   groundLift: 0.5,
+
+  /** Background behind floating text (first line, seat line, marker and my-height labels, metre marks): grey like the UI Kit buttons. */
+  labelBackground: [0.16, 0.17, 0.2, 0.9],
+  labelBackgroundMargin: 0.8,
+
+  /** Lost hand: while no hand is tracked during a pinch or a handle drag, this line shows about 70 cm ahead, a little low. */
+  handHintText: "Raise your hand to keep going",
+  handHintDistance: 70,
+  handHintDrop: 8,
 }

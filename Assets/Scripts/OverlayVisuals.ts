@@ -21,7 +21,7 @@ import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interactio
 import {InteractableManipulation} from "SpectaclesInteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
 import {LENS} from "./LensDefaults"
-import {findDescendant} from "./SceneUtil"
+import {actingHand, findDescendant, handTracked} from "./SceneUtil"
 
 @component
 export class OverlayVisuals extends BaseScriptComponent {
@@ -68,6 +68,9 @@ export class OverlayVisuals extends BaseScriptComponent {
   private interactables: Interactable[] = []
   private manipulations: InteractableManipulation[] = []
   private stripBuilder: MeshBuilder | null = null
+  private limiter: ((index: number, p: vec3) => vec3) | null = null
+  /** Last position of each handle while a tracked hand held it (kept if the hand is lost mid-drag). */
+  private lastHeld: vec3[] = []
 
   onAwake() {
     if (!this.checkInputs()) {
@@ -105,7 +108,89 @@ export class OverlayVisuals extends BaseScriptComponent {
       interactable.onHoverEnter.add(() => this.setHandleHover(visual, true))
       interactable.onHoverExit.add(() => this.setHandleHover(visual, false))
       manipulation.onManipulationStart.add(() => this.onHandleGrabbed.invoke())
-      manipulation.onManipulationUpdate.add(() => this.onHandleGrabbed.invoke())
+      manipulation.onManipulationUpdate.add(() => {
+        this.limitHandle(i)
+        this.onHandleGrabbed.invoke()
+      })
+      manipulation.onManipulationEnd.add(() => {
+        this.keepIfHandLost(i)
+        this.limitHandle(i)
+      })
+      this.lastHeld.push(this.handles[i].getTransform().getWorldPosition())
+    }
+    // Late in the frame as well, in case the drag moved a held handle after its update event.
+    this.createEvent("LateUpdateEvent").bind(() => {
+      for (let i = 0; i < this.manipulations.length; i++) {
+        if (this.manipulations[i].isManipulating()) {
+          this.keepIfHandLost(i)
+          this.limitHandle(i)
+        }
+      }
+    })
+    // Metre-mark labels stand on the ground: grey background, like the other floating text.
+    const c = LENS.labelBackground
+    for (let k = 1; k <= LENS.stripMarkCount; k++) {
+      const o = findDescendant(this.stripMarks, "StripTickLabel" + k)
+      const t = o ? (o.getComponent("Component.Text") as Text) : null
+      if (t) {
+        const bg = t.backgroundSettings
+        bg.enabled = true
+        bg.fill.color = new vec4(c[0], c[1], c[2], c[3])
+        const m = LENS.labelBackgroundMargin
+        bg.margins = Rect.create(m, m, m, m)
+        bg.cornerRadius = m
+      }
+    }
+  }
+
+  /**
+   * Lost hand mid-drag: while the hand holding handle i is tracked, remember
+   * where it is; once that hand is no longer tracked, put the handle back there
+   * (it stays where it was last validly held, it does not jump with stale data).
+   */
+  private keepIfHandLost(i: number): void {
+    const t = this.handles[i].getTransform()
+    const hand = actingHand(this.interactables[i])
+    if (hand === null) {
+      this.lastHeld[i] = t.getWorldPosition()
+      return
+    }
+    if (handTracked(hand)) {
+      this.lastHeld[i] = t.getWorldPosition()
+    } else if (t.getWorldPosition().distance(this.lastHeld[i]) > 1e-3) {
+      t.setWorldPosition(this.lastHeld[i])
+    }
+  }
+
+  /** The hand (if any) holding either handle now. */
+  handleHand(): "left" | "right" | null {
+    for (const it of this.interactables) {
+      const h = actingHand(it)
+      if (h) {
+        return h
+      }
+    }
+    return null
+  }
+
+  /**
+   * Where a held handle may go: given the handle index (0 = handleA) and the
+   * world point the hand put it at, returns the nearest allowed point (set by
+   * the main controller, which knows the stand-in and the eye).
+   */
+  setHandleLimiter(fn: (index: number, p: vec3) => vec3): void {
+    this.limiter = fn
+  }
+
+  private limitHandle(i: number): void {
+    if (!this.limiter) {
+      return
+    }
+    const t = this.handles[i].getTransform()
+    const p = t.getWorldPosition()
+    const q = this.limiter(i, p)
+    if (q.distance(p) > 1e-3) {
+      t.setWorldPosition(q)
     }
   }
 

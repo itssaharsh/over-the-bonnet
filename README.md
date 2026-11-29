@@ -36,9 +36,9 @@ The source numbers match [devpost/sources.md](devpost/sources.md), which gives e
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 3, 30 November).
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 4, 30 November). 16 of 16 pass.
 
-| # | Done criterion | Result |
+| Scenario | What it checks | Result |
 |---|---|---|
 | 1 | Large pickup in place; switching swaps the vehicle | pass |
 | 2 | Save my eye | pass |
@@ -50,9 +50,16 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | 8 | Summary numbers | pass |
 | 9 | From the seat: 0.87 m marker hidden, 1.50 m marker seen | pass |
 | 10 | First launch, no pinch: crouching in front shows HIDDEN | pass |
-| – | Reach check with LEAF's simulated arm (not a criterion) | **fail** |
+| Reach | LEAF's simulated arm reaches **Leave my height here** (crouched) and **Summary** (standing) | pass |
+| Bug: handle limits | A dragged handle stops at sensible limits (it could go under the floor or above the eye) | pass |
+| Bug: "no end" text | An edge above the eye reads "hidden at any distance" | pass |
+| Bug: save eye again | Save my eye can be used a second time | pass |
+| Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
+| Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
 
-The reach check fails with `[IK right] ray failed to converge on "LeaveHeightButton"`. The same buttons are pinched successfully by LEAF's default interactor in scenarios 1, 8 and 9. The cause is not yet known. Full log of all three runs: [tests/leaf-results.md](tests/leaf-results.md).
+Scenarios 1 to 10 are the ten done criteria in the design brief. The four bugs came from a sweep of every path with the console read after each. In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens, and the check now reaches two buttons instead of one. The hand-lost pinch scenario failed twice while it was being written and may be sensitive to timing at the preview's frame rate. Full log of all four runs: [tests/leaf-results.md](tests/leaf-results.md).
+
+To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
 Maths test, outside Lens Studio (21 checks pass):
 
@@ -67,7 +74,8 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 ## Not proven
 
 - It has never run on Spectacles. Carrying the saved eye point from the seat to the bonnet depends on tracking that the preview makes perfect.
-- The simulated-arm reach check fails (above), so reaching the buttons under the tag with a real hand is untested.
+- Real hands are untested. The reach and lost-hand checks use LEAF's simulated arm in the preview.
+- The Lens size and its frame rate on Spectacles were not measured. `Assets/` is 2.3 MB and `Packages/` 4.1 MB on disk; the limit for a Spectacles Lens is 25 MB.
 - The hidden distances model a class of vehicle; they do not measure one. No source found gives a measured front blind zone together with the same vehicle's bonnet and eye heights, so there is no like-for-like check. Against published class figures the model sits above one tester's range (1.5 to 3.0 m for most SUVs, minivans and pickups with a 29-inch cone, where the model gives 4.2 m) and inside another's (up to 4.6 m for a full-size pickup). It may overstate the distance for a typical vehicle; the likely causes are in [devpost/sources.md](devpost/sources.md).
 - Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
 - It is geometry, not a safety system. It does not replace looking.
@@ -75,6 +83,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 ## File map
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
-- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the three LEAF runs)
+- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, three `OtbBug*` and two `OtbHandLost*` scenarios, `OtbLeafHelpers.ts`
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the four LEAF runs)
 - `devpost/`: brief, sources, description, `images/` (thirteen preview frames)
+- `tools/make_icon.py`: draws the Lens icon from plain shapes

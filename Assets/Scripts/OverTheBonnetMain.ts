@@ -18,9 +18,10 @@
  */
 import {BonnetControlsUI} from "./BonnetControlsUI"
 import {BonnetLabelsUI, HIDDEN_COLOR, SEEN_COLOR} from "./BonnetLabelsUI"
-import {LENS} from "./LensDefaults"
+import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
+import {LENS, LENS_VERSION} from "./LensDefaults"
 import {OverlayVisuals} from "./OverlayVisuals"
-import {findDescendant, toP3, toVec3, yawTowards} from "./SceneUtil"
+import {actingHand, findDescendant, handTracked, toP3, toVec3, yawTowards} from "./SceneUtil"
 import {SideViewDiagram} from "./SideViewDiagram"
 import {
   DistanceRange,
@@ -42,6 +43,9 @@ import {CHILD_AGE_2, HATCHBACK, SET_BY_YOU, SUMMARY_ROWS, TALL_PICKUP, vehicleBy
 
 /** Half the width of the marker label's text box (the scene's MarkerLabel rect is 12 cm wide, left-aligned). */
 const MARKER_LABEL_HALF_WIDTH = 6
+/** Half the corner "Switch vehicle" button (authored 16 x 6 cm), so it can grow from its top-left corner. */
+const CORNER_HALF_WIDTH = 8
+const CORNER_HALF_HEIGHT = 3
 
 @component
 export class OverTheBonnetMain extends BaseScriptComponent {
@@ -103,6 +107,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private lastMarkerView: MarkerView | null = null
   /** Small live side view beside the tag (authored under StateTag as "SideView"). */
   private sideView: SideViewDiagram | null = null
+  /** The hand doing an action that needs one (a handle held, a button pressed), and whether it was lost doing it. */
+  private actionHand: "left" | "right" | null = null
+  private handLost = false
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
@@ -129,6 +136,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.onSummary.add(() => this.toggleSummary())
     this.summary.onSwitchVehicle.add(() => this.switchVehicle())
     this.summary.onStartAgain.add(() => this.startAgain())
+    this.visuals.setHandleLimiter((i, p) => this.limitHandle(i, p))
     this.labels.setAgeLabel(`age 2\n${formatHeightM(CHILD_AGE_2.value)} m, ${CHILD_AGE_2.source}`)
     const sideViewRoot = findDescendant(this.frontFace, "SideView")
     if (sideViewRoot) {
@@ -137,6 +145,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       print("[OverTheBonnet] Main: no SideView under the front face")
     }
     this.ready = true
+    print(`Lens Opened: v${LENS_VERSION}`)
     this.placeAnchor()
     this.startAgain()
     print("[OverTheBonnet] ready")
@@ -310,7 +319,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.seatView = this.markerBase !== null && head.distance(eye) <= LENS.seatReturnRadius
     this.standIns.setSolidBody(this.seatView)
     if (this.seatView) {
+      // The edge label steps back for the seat line; the eye label too (the eye is where the wearer is).
       this.labels.setEdgeLabelVisible(false)
+      this.labels.setEyeLabelVisible(false)
     } else {
       this.labels.setVehicleLabelsVisible(!cardOpen)
     }
@@ -322,7 +333,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.setSummaryVisible(show || cardOpen)
     // The corner "Switch vehicle" is for walking up to the front: in front of the edge, outside the zone
     // (inside it, it would sit at the edge of the view; the summary card has the same button).
-    this.controls.setSwitchCornerVisible(!show && e.perpDistance > 0)
+    const cornerOn = !show && e.perpDistance > 0
+    this.controls.setSwitchCornerVisible(cornerOn)
+    if (cornerOn) {
+      this.placeCornerButton(v, head)
+    }
     if (show) {
       const srcs = this.lineSources(v)
       // Gap round the head: up to lineGapMax cm each side when the line passes within lineGapBand cm of the head.
@@ -336,14 +351,17 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const labelAlong = Math.max(0, Math.min(e.edgeLength, e.lateral + LENS.stripLabelSide))
       this.visuals.setStripMarks(toVec3(e.stripCorners[0]), toVec3(e.stripCorners[1]), toVec3(e.forward), labelAlong, head)
       const rayDir = new vec3(head.x - eye.x, 0, head.z - eye.z)
-      const markVisible = !e.beyondEnds
+      // Hidden at any distance (the edge at or above the eye): no landing point to mark.
+      const markVisible = !e.beyondEnds && isFinite(e.myHeightDistance)
       const mark = toVec3(e.myHeightPoint)
       this.visuals.setMyHeightMark(mark, rayDir, markVisible)
       const markRange = this.eyeRange(v, s.edgeHeight, s.eyeToEdge, e.headHeight)
       const markText =
         e.headHeight >= s.edgeHeight
           ? `your height now: never fully hidden\n(taller than the bonnet edge)`
-          : `your height now first shows here:\n${formatDistanceM(e.myHeightDistance)} m from the bonnet edge, ${srcs}` +
+          : !isFinite(e.myHeightDistance)
+            ? `your height now: hidden at any distance\n(the bonnet edge is above the eye)`
+            : `your height now first shows here:\n${formatDistanceM(e.myHeightDistance)} m from the bonnet edge, ${srcs}` +
             (markRange ? `\n(${this.rangeNote(v, markRange)})` : "")
       this.labels.setMyHeightLabel(mark.add(new vec3(0, 9, 0)), markText, head, markVisible && !cardOpen)
       this.placeRuler()
@@ -365,19 +383,108 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.labels.setTagNext(this.markerBase ? "Now sit in the driver's seat and look for it." : "")
     this.updateMarker(head, eye, ends)
 
-    // Save my eye: appears in front of the head when you sit in the seat (placed once, then it stays put).
-    const wantSave = !this.eyeSaved && this.inDriverSeat(head, v)
+    // Save my eye: appears when you sit in the seat (placed once, then it stays put): half size, low and to
+    // the right of the bearing to the marker, off the marker, the bonnet edge and the seat line.
+    // (After a save it comes back once the head has moved resaveDistance from the saved eye, to save it again.)
+    const wantSave =
+      this.inDriverSeat(head, v) && (!this.eyeSaved || head.distance(this.savedEye) > LENS.resaveDistance)
     if (wantSave && !this.controls.isSaveEyeVisible()) {
-      const f = this.flatForward()
+      const toMarker = this.markerBase ? new vec3(this.markerBase.x - head.x, 0, this.markerBase.z - head.z) : null
+      const f = toMarker && toMarker.length > 1 ? toMarker.normalize() : this.flatForward()
+      const right = f.cross(vec3.up())
       this.controls.placeSaveEye(
-        head.add(f.uniformScale(LENS.saveButtonAhead)).add(new vec3(0, -LENS.saveButtonDrop, 0)),
+        head
+          .add(f.uniformScale(LENS.saveButtonAhead))
+          .add(right.uniformScale(LENS.saveButtonSeatSide))
+          .add(new vec3(0, -LENS.saveButtonDrop, 0)),
         yawTowards(f.uniformScale(-1)),
+        LENS.saveButtonSeatScale,
       )
     }
     this.controls.setSaveEyeVisible(wantSave)
+    this.updateHandHint(head)
     if (this.summary.isOpen()) {
       this.refreshSummary()
     }
+  }
+
+  /**
+   * Lost hand: if the hand doing an action that needs one (holding a handle,
+   * pressing a button) stops being tracked by SIK, a short line asks to raise
+   * it, until a hand is tracked again; then the action can be tried again. The
+   * handle stays where it was last validly held (OverlayVisuals). Mouse and test
+   * controllers are not hands, so the preview never shows it by itself.
+   */
+  private updateHandHint(head: vec3): void {
+    const acting = this.visuals.handleHand() || this.buttonHand()
+    if (acting) {
+      this.actionHand = acting
+      if (!handTracked(acting)) {
+        this.handLost = true
+      }
+    } else if (this.actionHand) {
+      // The action ended: lost if its hand is no longer tracked, else a normal release.
+      if (!handTracked(this.actionHand)) {
+        this.handLost = true
+      }
+      this.actionHand = null
+    }
+    if (this.handLost && (handTracked("left") || handTracked("right"))) {
+      this.handLost = false
+    }
+    const pos = head
+      .add(this.flatForward().uniformScale(LENS.handHintDistance))
+      .add(new vec3(0, -LENS.handHintDrop, 0))
+    this.labels.setHint(pos, head, this.handLost ? LENS.handHintText : "")
+  }
+
+  /** The hand (if any) pressing one of the buttons now. */
+  private buttonHand(): "left" | "right" | null {
+    const objs = [
+      this.controls.saveEyeButton,
+      this.controls.leaveHeightButton,
+      this.controls.summaryButton,
+      this.controls.switchCornerButton,
+      this.summary.switchVehicleButton,
+      this.summary.startAgainButton,
+    ]
+    for (const o of objs) {
+      if (isNull(o) || !o.isEnabledInHierarchy) {
+        continue
+      }
+      const h = actingHand(o.getComponent(Interactable.getTypeName()) as Interactable)
+      if (h) {
+        return h
+      }
+    }
+    return null
+  }
+
+  /** Is the lost-hand hint showing (read by the LEAF scenarios). */
+  isHandLost(): boolean {
+    return this.handLost
+  }
+
+  /** Is a hand pressing one of the buttons now (read by the LEAF scenarios). */
+  isButtonPressedByHand(): boolean {
+    return this.buttonHand() !== null
+  }
+
+  /**
+   * The corner "Switch vehicle": its size factor grows with distance beyond
+   * cornerButtonScaleDistance, so it stays at least 2 degrees tall where it is
+   * first needed (6 m away at the start); it grows from its top-left corner, so
+   * it stays inside the bonnet front, under the edge.
+   */
+  private placeCornerButton(v: VehicleSpec, head: vec3): void {
+    const at = (k: number) =>
+      new vec3(
+        -v.edgeWidth.value / 2 + LENS.cornerButtonInset + CORNER_HALF_WIDTH * (k - 1),
+        v.bonnetEdgeHeight.value - LENS.cornerButtonDrop - CORNER_HALF_HEIGHT * (k - 1),
+        1,
+      )
+    const k = Math.max(1, head.distance(this.localToWorld(at(1))) / LENS.cornerButtonScaleDistance)
+    this.controls.placeSwitchCorner(at(k), k)
   }
 
   private refreshSummary(): void {
@@ -401,6 +508,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       if (value === null) {
         rows.push(`${label}: never fully hidden`)
         rows.push(`    (taller than the ${formatHeightM(s.edgeHeight)} m bonnet edge, ${edgeSrc})`)
+      } else if (!isFinite(value)) {
+        rows.push(`${label}: hidden at any distance`)
+        rows.push(`    (the bonnet edge is above the eye)`)
       } else {
         rows.push(`${label}: ${formatDistanceM(value)} m`)
         const range = r.showRange ? this.eyeRange(v, s.edgeHeight, s.eyeToEdge, r.height) : null
@@ -507,6 +617,29 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.rulerX = tagX + (LENS.tagHalfWidth + LENS.tagRulerGap) * k
     this.tagTopY = tagTop
     this.tagBottomY = tagTop - k * LENS.tagHeight
+  }
+
+  /**
+   * Where a held edge handle may go (LensDefaults handle limits), in the
+   * stand-in's frame: between handleMinHeight above the ground and
+   * handleBelowEye under the eye in use, in front of that eye, within
+   * handleMaxAhead / handleMaxBehind of the published front, and never closer than handleMinSeparation to the other
+   * handle (index 0 is the left end, 1 the right). Returns the nearest allowed point.
+   */
+  private limitHandle(i: number, p: vec3): vec3 {
+    const v = this.vehicle
+    if (!v) {
+      return p
+    }
+    const eye = this.worldToLocal(this.eyeSaved ? this.savedEye : this.localToWorld(this.publishedEyeLocal(v)))
+    const other = this.worldToLocal(this.visuals.getEdgeEnds()[1 - i])
+    const l = this.worldToLocal(p)
+    const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(Math.max(lo, hi), x))
+    const y = clamp(l.y, LENS.handleMinHeight, eye.y - LENS.handleBelowEye)
+    const z = clamp(l.z, Math.max(eye.z + LENS.handleMinAheadOfEye, -LENS.handleMaxBehind), LENS.handleMaxAhead)
+    let x = clamp(l.x, -LENS.handleMaxLateral, LENS.handleMaxLateral)
+    x = i === 0 ? Math.min(x, other.x - LENS.handleMinSeparation) : Math.max(x, other.x + LENS.handleMinSeparation)
+    return this.localToWorld(new vec3(x, y, z))
   }
 
   /** Stand-in placed straight ahead of the wearer (bonnet edge startFrontDistance away), its front facing them, on the ground. */
@@ -706,7 +839,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     if (this.eyeSaved) {
       return null
     }
-    return hiddenRange([v.driverEyeHeightLow.value, v.driverEyeHeightHigh.value], edgeHeight, eyeToEdge, height)
+    const r = hiddenRange([v.driverEyeHeightLow.value, v.driverEyeHeightHigh.value], edgeHeight, eyeToEdge, height)
+    return r && isFinite(r.near) ? r : null
   }
 
   /** "2.1 to 4.7 m across published eye heights, Source 6". */

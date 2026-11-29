@@ -10,6 +10,8 @@
  */
 import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {LENS} from "./LensDefaults"
+import {pressStillValid} from "./SceneUtil"
 
 @component
 export class BonnetControlsUI extends BaseScriptComponent {
@@ -53,7 +55,18 @@ export class BonnetControlsUI extends BaseScriptComponent {
       print("[OverTheBonnet] BonnetControlsUI: no UI Kit button on " + obj.name)
       return
     }
-    button.onTriggerUp.add(() => fn())
+    button.onTriggerUp.add((e) => {
+      // A hand lost mid-pinch does not complete the press (the last good state is kept).
+      if (!pressStillValid(e.interactor.inputType)) {
+        print(`[OverTheBonnet] ${obj.name}: press not counted, the hand was lost`)
+        return
+      }
+      fn()
+    })
+    // Pinch collider a little bigger than the visual (colliderScale), as the Spectacles guidance asks.
+    const sz = button.size
+    button.colliderSize = new vec3(sz.x * LENS.colliderScale, sz.y * LENS.colliderScale, sz.z)
+    button.colliderFitElement = false
   }
 
   setSaveEyeVisible(on: boolean): void {
@@ -62,11 +75,12 @@ export class BonnetControlsUI extends BaseScriptComponent {
     }
   }
 
-  /** World pose of the Save my eye button (in front of the driver's seat, facing the driver). */
-  placeSaveEye(pos: vec3, rot: quat): void {
+  /** World pose of the Save my eye button (in front of the driver's seat, facing the driver), and its size factor. */
+  placeSaveEye(pos: vec3, rot: quat, scale: number = 1): void {
     const t = this.saveEyeButton.getTransform()
     t.setWorldPosition(pos)
     t.setWorldRotation(rot)
+    t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
   isSaveEyeVisible(): boolean {
@@ -102,14 +116,15 @@ export class BonnetControlsUI extends BaseScriptComponent {
     }
   }
 
-  /** Corner button pose in the vehicle frame (local to the vehicle anchor), facing out of the front. */
-  placeSwitchCorner(localPos: vec3): void {
+  /** Corner button pose in the vehicle frame (local to the vehicle anchor), facing out of the front, and its size factor. */
+  placeSwitchCorner(localPos: vec3, scale: number = 1): void {
     if (isNull(this.switchCornerButton)) {
       return
     }
     const t = this.switchCornerButton.getTransform()
     t.setLocalPosition(localPos)
     t.setLocalRotation(quat.quatIdentity())
+    t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
   setSwitchCornerVisible(on: boolean): void {
