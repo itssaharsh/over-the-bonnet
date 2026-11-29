@@ -343,7 +343,15 @@ export class OverlayVisuals extends BaseScriptComponent {
    * ground point, `facing` the horizontal direction the ruler faces (out of the
    * vehicle). Heights stay true; only the age label grows by `labelScale`.
    */
-  setRuler(base: vec3, facing: vec3, ageHeight: number, labelScale: number, labelOutside: boolean = false): void {
+  setRuler(
+    base: vec3,
+    facing: vec3,
+    ageHeight: number,
+    labelScale: number,
+    labelOutside: boolean = false,
+    labelBelow: boolean = false,
+    tickInner: number = LENS.ageTickLength / 2,
+  ): void {
     const t = this.ageRuler.getTransform()
     t.setWorldPosition(base)
     const flat = new vec3(facing.x, 0, facing.z)
@@ -351,15 +359,23 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.placeLocal("AgeRulerBar", new vec3(0, LENS.rulerHeight / 2, 0), new vec3(0.8, LENS.rulerHeight, 0.8))
     this.placeLocal("AgeRulerTick50", new vec3(LENS.rulerTickLength / 2, 50, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
     this.placeLocal("AgeRulerTick100", new vec3(LENS.rulerTickLength / 2, 100, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
+    const tick150 = findDescendant(this.ageRuler, "AgeRulerTick150")
+    if (tick150) {
+      tick150.enabled = LENS.rulerHeight >= 150
+    }
     this.placeLocal("AgeRulerTick150", new vec3(LENS.rulerTickLength / 2, 150, 0), new vec3(LENS.rulerTickLength, 0.4, 0.4))
-    this.placeLocal("AgeMarkTick", new vec3(0, ageHeight, 0), new vec3(LENS.ageTickLength, 1, 1))
+    // The age tick reaches tickInner towards the tag (short when the tag or its buttons are at that height) and
+    // half its length outwards.
+    const outer = LENS.ageTickLength / 2
+    this.placeLocal("AgeMarkTick", new vec3((outer - tickInner) / 2, ageHeight, 0), new vec3(outer + tickInner, 1, 1))
     const label = findDescendant(this.ageRuler, "AgeMarkLabel")
     if (label) {
       const lt = label.getTransform()
-      // Left of the bar (towards the tag, inside the view), just above the tick;
-      // on the outer side instead when the tag reaches down to that height.
+      // Left of the bar (towards the tag, inside the view), just above the tick, or just below it
+      // when the tag or its buttons reach that height; on the outer side only when both are taken.
       const side = labelOutside ? 1 : -1
-      lt.setLocalPosition(new vec3(side * (LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + 1 + 2.6 * labelScale, 0))
+      const dy = (1 + 2.6 * labelScale) * (labelBelow && !labelOutside ? -1 : 1)
+      lt.setLocalPosition(new vec3(side * (LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + dy, 0))
       lt.setLocalRotation(quat.quatIdentity())
       lt.setLocalScale(vec3.one().uniformScale(labelScale))
     }

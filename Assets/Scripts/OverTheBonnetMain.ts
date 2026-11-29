@@ -88,6 +88,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private frontScale = 1
   /** Ruler's place across the front face (face-local x), just right of the tag column. */
   private rulerX = 0
+  /** Where the sight line crosses the front face as the wearer sees it (face-local x). */
+  private lineX = 0
+  /** The edge's right end on the front face (face-local x), so the edge label stays clear of its handle. */
+  private faceEdgeMaxX = 0
   /** The tag's height band on the front face (cm above the ground), so the ruler's age label can keep clear of it. */
   private tagTopY = 0
   private tagBottomY = 0
@@ -290,11 +294,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     // The eye and edge labels keep centimetres (the published figures), with their source.
     const eyeSrc = this.eyeSaved ? SET_BY_YOU : v.driverEyeHeight.source
     const edgeSrc = this.edgeSetByYou ? SET_BY_YOU : v.bonnetEdgeHeight.source
-    this.placeEyeLabel(eye, head, e.inFront, `driver's eye ${formatTenthCm(s.eyeHeight)} cm (${eyeSrc})`)
+    this.placeEyeLabel(eye, head, e.inFront || e.perpDistance > 0, `driver's eye ${formatTenthCm(s.eyeHeight)} cm\n(${eyeSrc})`)
     this.labels.setEdgeLabel(
-      this.frontFaceToWorld(new vec3(LENS.tagOffsetX * this.frontScale, this.frontEdgeHeight + 6 * this.frontScale, 0)),
-      `bonnet edge ${formatTenthCm(s.edgeHeight)} cm (${edgeSrc})`,
+      this.edgeLabelPosition(head),
+      `bonnet edge ${formatTenthCm(s.edgeHeight)} cm\n(${edgeSrc})`,
       head,
+      this.edgeLabelScale(head),
     )
 
     // While the summary card is open, the floating labels and the tag step back
@@ -486,6 +491,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       lineX = el.x + ((hl.x - el.x) * -el.z) / (hl.z - el.z)
     }
     lineX = Math.max(-LENS.lineCrossLimit, Math.min(LENS.lineCrossLimit, lineX))
+    this.lineX = lineX
+    this.faceEdgeMaxX = Math.max(toFace.multiplyPoint(ends[0]).x, toFace.multiplyPoint(ends[1]).x)
     const tagLeft = lineX + LENS.tagLineGap * k
     const tagX = tagLeft + LENS.tagHalfWidth * k
     const tagTop = edgeH - LENS.tagTopGap
@@ -559,16 +566,39 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const flatEdge = Math.hypot(this.frontPoint.x - head.x, this.frontPoint.z - head.z)
     const flatEye = Math.hypot(eye.x - head.x, eye.z - head.z)
     if (inFront && flatEdge > 1 && flatEye > flatEdge) {
-      const edgeLabelScale = Math.min(LENS.labelMaxScale, Math.max(1, flatEdge / LENS.labelReadDistance))
-      const edgeLabelTop = this.frontPoint.y + 6 * this.frontScale + LENS.edgeLabelHalfHeight * edgeLabelScale
+      const edgeLabelScale = this.edgeLabelScale(head)
+      const edgeLabelTop = this.frontPoint.y + (LENS.edgeLabelRise + 2 * LENS.edgeLabelHalfHeight) * edgeLabelScale
       const eyeLabelScale = Math.min(LENS.labelMaxScale, Math.max(1, flatEye / LENS.labelReadDistance))
       const clearY = head.y + ((edgeLabelTop + LENS.eyeLabelClearance - head.y) * flatEye) / flatEdge
       lift = Math.max(lift, clearY + LENS.eyeLabelHalfHeight * eyeLabelScale - eye.y)
     }
-    const pos = eye.add(new vec3(0, lift, 0))
+    // Left of the dot as seen from the head: the sight line, seen from the head, runs straight up or
+    // down through the dot, so the label never crosses it. The stalk rises straight up from the dot to the
+    // label's bottom (inside the sight line's own path as seen, so it crosses nothing either).
+    const ke = Math.min(LENS.labelMaxScale, Math.max(1, head.distance(eye) / LENS.labelReadDistance))
+    const right = this.rightAsSeen(head, eye)
+    const pos = eye.add(new vec3(0, lift, 0)).sub(right.uniformScale((LENS.eyeLabelHalfWidth + LENS.labelLineGap) * ke))
     this.labels.setEyeLabel(pos, text, head)
     const raised = lift > LENS.eyeLabelLift + 3
-    this.visuals.setEyeStalk(eye, pos.add(new vec3(0, -LENS.eyeLabelHalfHeight, 0)), raised)
+    this.visuals.setEyeStalk(eye, eye.add(new vec3(0, lift - LENS.eyeLabelHalfHeight * ke, 0)), raised)
+  }
+
+  /** The edge label's size factor: the tag's size law (same apparent size as the tag's numbers), larger cap. */
+  private edgeLabelScale(head: vec3): number {
+    return Math.min(LENS.labelMaxScale, Math.max(LENS.tagMinScale, head.distance(this.frontPoint) / LENS.tagReadDistance))
+  }
+
+  /**
+   * Edge label: on the front face just above the edge, ending labelLineGap left
+   * of where the sight line crosses the face as the wearer sees it (the side
+   * view below it ends the same way), so the line never crosses it.
+   */
+  private edgeLabelPosition(head: vec3): vec3 {
+    const kl = this.edgeLabelScale(head)
+    const rightEnd = Math.min(this.lineX - LENS.labelLineGap * kl, this.faceEdgeMaxX - LENS.edgeLabelEndClear * kl)
+    const x = rightEnd - LENS.edgeLabelHalfWidth * kl
+    const y = this.frontEdgeHeight + (LENS.edgeLabelRise + LENS.edgeLabelHalfHeight) * kl
+    return this.frontFaceToWorld(new vec3(x, y, 0))
   }
 
   /**
@@ -589,13 +619,15 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const top = base.add(new vec3(0, this.markerHeight, 0))
     const h = formatHeightM(this.markerHeight)
     this.visuals.setMarker(base, this.markerHeight, true)
-    // Its label starts just right of the cap (as seen from the head); hidden while you stand at the post.
+    // Its label starts just right of the cap (as seen from the head); hidden while you stand at the post,
+    // and from the driver's seat, where the seat line names the height (labels draw over the bonnet,
+    // and the post and cap must be hidden by the solid bonnet alone).
     const d = head.distance(top)
     const ks = Math.min(LENS.labelMaxScale, Math.max(1, d / LENS.labelReadDistance))
     const right = this.rightAsSeen(head, top)
     const labelPos = top.add(right.uniformScale(LENS.markerCapDiameter / 2 + LENS.markerLabelGap + MARKER_LABEL_HALF_WIDTH * ks))
     const flat = Math.hypot(head.x - base.x, head.z - base.z)
-    this.labels.setMarkerLabel(labelPos, `${h} m`, head, flat > LENS.markerLabelHideRadius)
+    this.labels.setMarkerLabel(labelPos, `${h} m`, head, flat > LENS.markerLabelHideRadius && !this.seatView)
     if (!this.seatView) {
       this.labels.setSeatLine(vec3.zero(), "", head, false)
       return
@@ -647,8 +679,16 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const labelScale = Math.min(1, this.frontScale)
     const labelBottom = CHILD_AGE_2.value + 1
     const labelTop = labelBottom + 2 * 2.6 * labelScale // the label rect is 5.2 cm tall at scale 1 (see OverlayVisuals.setRuler)
-    const outside = labelBottom < this.tagTopY && labelTop > this.tagBottomY
-    this.visuals.setRuler(base, facing, CHILD_AGE_2.value, labelScale, outside)
+    // (the button row under the tag counts too). Taken above the tick: try just below it, inside.
+    const rowBottom = this.tagBottomY - this.frontScale * (LENS.summaryButtonGap + LENS.summaryButtonHeight)
+    const taken = (lo: number, hi: number) => lo < this.tagTopY && hi > rowBottom
+    const aboveTaken = taken(labelBottom, labelTop)
+    const belowTaken = taken(CHILD_AGE_2.value - 1 - 2 * 2.6 * labelScale, CHILD_AGE_2.value - 1)
+    // The tick stops short of the tag and its buttons when they are at its height (1.5 cm margin).
+    const tickInner = taken(CHILD_AGE_2.value - 1.5, CHILD_AGE_2.value + 1.5)
+      ? Math.max(0.5, LENS.tagRulerGap * this.frontScale - 0.8)
+      : LENS.ageTickLength / 2
+    this.visuals.setRuler(base, facing, CHILD_AGE_2.value, labelScale, aboveTaken && belowTaken, aboveTaken, tickInner)
   }
 
   /** A point in the front-face group's frame (x across, y = height above the ground, z out of the face) in world space. */

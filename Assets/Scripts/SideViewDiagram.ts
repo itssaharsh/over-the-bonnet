@@ -108,7 +108,7 @@ export class SideViewDiagram {
     const age = this.text("SV_AgeLabel")
     if (age) {
       age.text = "age 2"
-      this.setRect("SV_AgeLabel", vec3.zero(), lw, lh, HorizontalAlignment.Right)
+      this.setRect("SV_AgeLabel", vec3.zero(), lw, lh, HorizontalAlignment.Left)
     }
   }
 
@@ -183,11 +183,15 @@ export class SideViewDiagram {
     if (this.youLabel) {
       this.place("SV_YouLabel", new vec3(youX + LENS.sideViewLabelGap + LENS.sideViewLabelWidth / 2, youTop - r, 0.4))
     }
-    // Two-year-old tick at your position, labelled on the other side.
+    // Two-year-old tick at your position, labelled on the right like "you" (the bonnet front is on
+    // the left, close by when you stand near it); just under "you" when the two would meet.
     const ageY = Y(Math.min(ageHeight, (top - bottom) / ys))
     const tick = LENS.sideViewAgeTick / 2
     this.seg("SV_AgeTick", new vec2(youX - tick, ageY), new vec2(youX + tick, ageY), t, 0.25)
-    this.place("SV_AgeLabel", new vec3(youX - LENS.sideViewLabelGap - LENS.sideViewLabelWidth / 2, ageY, 0.4))
+    const youLabelY = youTop - r
+    const underYou = Math.abs(ageY - youLabelY) < LENS.sideViewLabelHeight
+    const ageLabelX = youX + (underYou ? 0 : tick) + LENS.sideViewLabelGap + LENS.sideViewLabelWidth / 2
+    this.place("SV_AgeLabel", new vec3(ageLabelX, underYou ? youLabelY - LENS.sideViewLabelHeight : ageY, 0.4))
   }
 
   private rmv(name: string): RenderMeshVisual | null {

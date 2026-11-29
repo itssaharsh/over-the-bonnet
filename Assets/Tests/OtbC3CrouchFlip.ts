@@ -1,15 +1,13 @@
-/** Done criterion 3: Tall pickup, 1 m in front at full height reads SEEN; sinking to the two-year-old mark flips it to HIDDEN as the head goes under the sight line, with the line drawn over the head; rising flips it back. */
+/** Done criterion 3: large pickup, 1 m in front at full height reads SEEN; sinking to the two-year-old mark flips it to HIDDEN as the head goes under the sight line, with the line drawn over the head; rising flips it back. */
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {
   bonnetFace,
-  chooseVehicle,
   enabled,
   freshStart,
   inFrontOfEdge,
   main,
   moveHeadHeight,
-  OtbInteractor,
   setHead,
   tagNumbers,
   tagWord,
@@ -18,14 +16,12 @@ import {
 @component
 export class OtbC3CrouchFlip extends Scenario {
   async run(): Promise<void> {
-    const ix = new OtbInteractor()
     await freshStart()
-    await chooseVehicle(ix, "TallPickupButton")
 
     await setHead(inFrontOfEdge(0, 150, 100), bonnetFace())
     expect(enabled("StateTag")).toBe(true)
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 150.0 cm\nhidden below 105.5 cm here\n[1, 5, 6]")
+    expect(tagNumbers()).toBe("your head 1.50 m\nhidden below 1.06 m here\nSource 1, 5, 6")
 
     // Hold Q: sink 1 cm a frame to the two-year-old mark (87.1 cm), noting where the tag flips.
     let flippedAt = -1

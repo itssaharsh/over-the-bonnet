@@ -89,9 +89,10 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     }
   }
 
-  setEdgeLabel(pos: vec3, text: string, camera: vec3): void {
+  /** `scale` given: that size factor (the edge label follows the tag's size so it fits beside it at 1 m). */
+  setEdgeLabel(pos: vec3, text: string, camera: vec3, scale?: number): void {
     this.edgeLabel.text = text
-    this.placeFacing(this.edgeLabel.getSceneObject(), pos, camera)
+    this.placeFacing(this.edgeLabel.getSceneObject(), pos, camera, scale)
   }
 
   setTagVisible(on: boolean): void {
@@ -203,14 +204,14 @@ export class BonnetLabelsUI extends BaseScriptComponent {
    * Floating labels face the wearer (yaw only) and grow with distance so they
    * stay readable: authored size at labelReadDistance or closer, larger beyond.
    */
-  private placeFacing(o: SceneObject, pos: vec3, camera: vec3): void {
+  private placeFacing(o: SceneObject, pos: vec3, camera: vec3, scale?: number): void {
     const t = o.getTransform()
     t.setWorldPosition(pos)
     const dir = new vec3(camera.x - pos.x, 0, camera.z - pos.z)
     if (dir.length > 1e-3) {
       t.setWorldRotation(quat.angleAxis(Math.atan2(dir.x, dir.z), vec3.up()))
     }
-    const k = Math.min(LENS.labelMaxScale, Math.max(1, camera.distance(pos) / LENS.labelReadDistance))
+    const k = scale !== undefined ? scale : Math.min(LENS.labelMaxScale, Math.max(1, camera.distance(pos) / LENS.labelReadDistance))
     t.setWorldScale(vec3.one().uniformScale(k))
   }
 }

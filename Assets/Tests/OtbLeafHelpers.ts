@@ -19,7 +19,8 @@ import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {findSceneObjectByName, nextFrame, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {OverTheBonnetMain} from "../Scripts/OverTheBonnetMain"
 import {formatTenthCm} from "../Scripts/SightLine"
-import {Figure} from "../Scripts/VehicleConfig"
+import {StandInBuilder} from "../Scripts/StandInBuilder"
+import {Figure, TALL_PICKUP} from "../Scripts/VehicleConfig"
 
 export class OtbInteractor extends DefaultLeafInteractor {
   /** Pinch a UI Kit button (or any interactable) by its scene object name. */
@@ -50,6 +51,15 @@ export function main(): OverTheBonnetMain {
     throw new Error("OverTheBonnetMain not found on OverTheBonnet")
   }
   return m
+}
+
+export function standIns(): StandInBuilder {
+  const root = findSceneObjectByName("OverTheBonnet")
+  const s = root.getComponent(StandInBuilder.getTypeName()) as StandInBuilder
+  if (!s) {
+    throw new Error("StandInBuilder not found on OverTheBonnet")
+  }
+  return s
 }
 
 function camera(): SceneObject {
@@ -117,7 +127,12 @@ export function tagNumbers(): string {
   return text("StateTagNumbers")
 }
 
-/** Start each scenario from the vehicle buttons with the head at the preview start pose. */
+/**
+ * Start each scenario as Start again leaves it: the large pickup in place
+ * (bonnet edge 6 m ahead of the start pose, published points), head at the
+ * preview start pose. (LEAF resets the Lens first, so this is also first launch
+ * plus Start again; otb-c10 skips it to test first launch with no pinch.)
+ */
 export async function freshStart(): Promise<void> {
   await sleep(1500)
   await setHead(new vec3(0, 0, 0))
@@ -126,10 +141,16 @@ export async function freshStart(): Promise<void> {
   await nextFrame()
 }
 
-/** Pinch a vehicle button from the start pose; the stand-in is placed 2.5 m ahead. */
-export async function chooseVehicle(ix: OtbInteractor, buttonName: string): Promise<void> {
-  await ix.pinch(buttonName)
+/** Walking up to the front (outside the 5 m zone): one pinch on the corner "Switch vehicle" swaps the stand-in. */
+export async function switchVehicle(ix: OtbInteractor): Promise<void> {
+  await setHead(inFrontOfEdge(0, 150, 600), bonnetFace())
+  await ix.pinch("SwitchCornerButton")
   await nextFrame()
+}
+
+/** The large pickup's published driver's eye point (head there = sitting in the driver's seat). */
+export function pickupEyePoint(): vec3 {
+  return inFrontOfEdge(0, TALL_PICKUP.driverEyeHeight.value, -TALL_PICKUP.eyeToEdge.value)
 }
 
 /** Sink (or rise) the head in 1 cm steps, one step per frame, like holding Q (or E). */
@@ -149,7 +170,7 @@ export async function moveHeadHeight(
   }
 }
 
-/** A label as the Lens writes it from a published figure, e.g. "bonnet edge <value> cm [1]". */
+/** A label as the Lens writes it from a published figure: "bonnet edge <value> cm" over "(Source 1)". */
 export function figureLabel(prefix: string, f: Figure): string {
-  return `${prefix} ${formatTenthCm(f.value)} cm ${f.source}`
+  return `${prefix} ${formatTenthCm(f.value)} cm\n(${f.source})`
 }

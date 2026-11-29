@@ -1,17 +1,17 @@
-/** Done criterion 6: Hatchback, 1 m in front with the head at the two-year-old mark reads SEEN; it flips to HIDDEN only below the sight line, 57.6 cm at that spot with the published points. */
+/** Done criterion 6: mid-size hatchback, 1 m in front with the head at the two-year-old mark reads SEEN; it flips to HIDDEN only below the sight line, 57.6 cm at that spot with the published points. */
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {bonnetFace, chooseVehicle, freshStart, inFrontOfEdge, moveHeadHeight, OtbInteractor, setHead, tagNumbers, tagWord} from "./OtbLeafHelpers"
+import {bonnetFace, freshStart, inFrontOfEdge, moveHeadHeight, OtbInteractor, setHead, switchVehicle, tagNumbers, tagWord} from "./OtbLeafHelpers"
 
 @component
 export class OtbC6Hatchback extends Scenario {
   async run(): Promise<void> {
     const ix = new OtbInteractor()
     await freshStart()
-    await chooseVehicle(ix, "HatchbackButton")
+    await switchVehicle(ix) // one pinch on the corner Switch vehicle: the mid-size hatchback
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 87.1 cm\nhidden below 57.6 cm here\n[5, 6, 7]")
+    expect(tagNumbers()).toBe("your head 0.87 m\nhidden below 0.58 m here\nSource 5, 6, 7") // 57.6 cm
 
     let hiddenAbove = false
     await moveHeadHeight(0, 100, 87.1, 57.7, () => {

@@ -42,3 +42,25 @@ Notes
 - The c1 first attempt was aborted from outside, not failed: at 17:08:46, the same second as the RUNS line, Lens Studio refreshed its login tokens (`OAuthController ... Authorized`), the scene editor rebuilt its scene listener, and the preview Lens reset three times at 17:08:49, killing the run (the skill's "aborted by scene reset" pattern). Rerun once, unchanged: passed.
 - The wait between the plugin's "Running scenario" and the Lens-side RUNS line was ~13 to 19 s in this run where I checked it (c1 first attempt, c5 to otb-reach-ik); it was ~105 to 115 s in Run 1.
 - After Run 2, three display-only changes were made while recapturing (session 3 step 5): the side view's "you" label is near-white, its shaded region alpha 0.3 -> 0.2, and the ruler's age label moves to the bar's outer side when the tag reaches down to its height (`OverlayVisuals.setRuler`, `Main.placeRuler`). Smoke reruns on that final build: otb-c3-crouch-flip 17:31:44 PASSED, 16.7 s; otb-c5-step-past-end 17:32:15 PASSED, 7.6 s. The other seven were not rerun on it.
+
+## Run 3 (00:06 to 00:17 IST on 30 Nov, Lens Studio log times; final build after session 5 steps 4 to 7)
+
+Build under test: the driver's-seat return (opaque `OTB_BodySolid`, no marker label in the seat view), the step 5 layout (two-line eye and edge labels left of the sight line, smaller front group, 1 m ruler, age label and tick kept off the tag and its buttons, side view "age 2" on the right) and the step 7 tick fix. Scenarios updated for the new words and flow (large pickup in place, corner Switch vehicle, metres, "Source N"); two added: `otb-c9-seat-return` and `otb-c10-first-launch`. Same plugin (LEAF 2.0.2), target preview, one at a time, `__leaf__timeout_secs` 300 for each. The panel's scenario list was stale (old ids) but the Lens registered the new ids (log: `Register scenario: otb-c9-seat-return`, `otb-c10-first-launch`) and `run_leaf_scenario` ran them by id. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion | Result | Lens-side line (time, duration) |
+|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | 00:06:20.508 PASSED: otb-c1-pickup-and-swap (4.927 s) |
+| otb-c2-save-eye | 2 | pass | 00:07:06.194 PASSED: otb-c2-save-eye (2.638 s) |
+| otb-c3-crouch-flip | 3 | pass | 00:08:14.162 PASSED: otb-c3-crouch-flip (16.289 s) |
+| otb-c4-back-away-282 | 4 | pass | 00:09:29.632 PASSED: otb-c4-back-away-282 (28.917 s) |
+| otb-c5-step-past-end | 5 | pass | 00:10:27.786 PASSED: otb-c5-step-past-end (7.129 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | 00:11:26.842 PASSED: otb-c6-hatchback-57-6 (8.052 s) |
+| otb-c7-drag-handle | 7 | pass | 00:12:24.393 PASSED: otb-c7-drag-handle (5.020 s) |
+| otb-c8-summary | 8 | pass | 00:13:28.793 PASSED: otb-c8-summary (6.087 s) |
+| otb-c9-seat-return | 9 | pass | 00:14:28.349 PASSED: otb-c9-seat-return (6.525 s) |
+| otb-c10-first-launch | 10 | pass | 00:15:41.984 PASSED: otb-c10-first-launch (19.268 s) |
+| otb-reach-ik | reach check (no criterion) | **fail** | 00:16:52.553 FAILED: otb-reach-ik - Error: [IK right] ray failed to converge on "LeaveHeightButton" (9.689 s) |
+
+Notes
+- An earlier pass on the same Lens code (23:45 to 23:53) gave the same eleven results. Between the two I tried a fix for the reach check and took it out again (below), so the final pass above was rerun on the build as it now stands.
+- The reach check is open. The inverse-kinematics arm's targeting ray never settles on the button row under the tag. I tried four things: crouched at 87.1 cm with the head on the bonnet face (fails), crouched looking at the button (fails), the Summary button instead (fails: `ray failed to converge on "SummaryButton"`), and standing at 150 cm (fails). The button's own child collider is registered with SIK (descendant colliders are), so that is not it. I also tried holding the front group still while a row button is hovered (the group follows the head). It did not change the result, so I took it out. The same buttons work with LEAF's default interactor (C1, C8, C9 pinch them) and with the preview hand by world position (session 5, steps 4 and 7). Not yet known: whether the IK ray is blocked or mis-aimed by something in this scene (LEAF's IK also adds its own third-person camera), or whether a real hand would have trouble. Worth checking on device.

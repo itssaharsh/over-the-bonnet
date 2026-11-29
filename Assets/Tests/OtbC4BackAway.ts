@@ -1,20 +1,20 @@
-/** Done criterion 4: Tall pickup, staying at the two-year-old mark and backing away, the tag flips from HIDDEN to SEEN at the my-height mark on the ground, 282 cm from the bonnet edge with the published points, not before. */
+/** Done criterion 4: large pickup, staying at the two-year-old mark and backing away, the tag flips from HIDDEN to SEEN at the my-height mark on the ground, 282 cm from the bonnet edge with the published points, not before. */
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName} from "Leaf.lspkg/Utils/common/Utils"
-import {bonnetFace, chooseVehicle, freshStart, inFrontOfEdge, OtbInteractor, setHead, tagWord, text} from "./OtbLeafHelpers"
+import {bonnetFace, freshStart, inFrontOfEdge, setHead, tagWord, text} from "./OtbLeafHelpers"
 
 @component
 export class OtbC4BackAway extends Scenario {
   async run(): Promise<void> {
-    const ix = new OtbInteractor()
     await freshStart()
-    await chooseVehicle(ix, "TallPickupButton")
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(tagWord()).toBe("HIDDEN")
 
-    // The my-height mark sits 282 cm in front of the edge.
-    expect(text("MyHeightLabel")).toBe("your height now first shows here\n282 cm from the edge [1, 5, 6]")
+    // The my-height mark sits 282 cm (2.8 m) in front of the edge, with the range across published eye heights.
+    expect(text("MyHeightLabel")).toBe(
+      "your height now first shows here:\n2.8 m from the bonnet edge, Source 1, 5, 6\n(2.1 to 4.7 m across published eye heights, Source 6)",
+    )
     const mark = findSceneObjectByName("MyHeightMark").getTransform().getWorldPosition()
     const edgeFoot = inFrontOfEdge(0, 0, 0)
     const markDist = Math.sqrt((mark.x - edgeFoot.x) ** 2 + (mark.z - edgeFoot.z) ** 2)

@@ -1,50 +1,60 @@
 # Over the Bonnet
 
-A Spectacles Lens for drivers and parents. You save where your eyes are in the driver's seat, then stand in front of the vehicle and crouch. The Lens shows whether your own head is hidden from the seat, and how far forward that stays true.
+A Spectacles Lens for drivers and parents. You stand in front of a vehicle and crouch to a two-year-old's height. The Lens shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it.
 
-![Tall pickup, head at a two-year-old's height, tag reads HIDDEN](devpost/images/03-tall-pickup-hidden-at-two-year-old-height.jpg)
-*A real Lens Studio preview frame. No glasses were used.*
+![Large pickup, head at a two-year-old's height, tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg)
+*Crouched 1 m in front of the large pickup. Every image here is a real Lens Studio preview frame. No glasses were used.*
 
-**Finding (a model built from published figures):**
-- **Tall pickup:** a standing two-year-old (87.1 cm [8]) is hidden for 282 cm in front of the bonnet edge [1, 5, 6].
-- **Ordinary hatchback:** a standing two-year-old is never fully hidden. Only lower things are, for example the ground for 432 cm [5, 6, 7].
+| From the driver's seat, the 0.87 m marker is behind the bonnet | A 1.50 m marker in the same spot shows its top 44 cm |
+|---|---|
+| ![From the seat: the marker left at 0.87 m is hidden behind the bonnet](devpost/images/05-from-the-seat-marker-hidden.jpg) | ![From the seat: the top of a marker left at 1.50 m shows above the bonnet edge](devpost/images/06-from-the-seat-tall-marker-seen.jpg) |
+
+**Finding (a model built from published figures, not a measurement of one vehicle):**
+- **Large pickup:** a standing two-year-old (0.87 m, Source 8) is hidden for about 2.8 m in front of the bonnet edge, and between 2.1 m and 4.7 m across the published driver eye heights (Sources 1, 5, 6).
+- **Mid-size hatchback:** a standing two-year-old is never fully hidden. Only lower things are, for example the ground for about 4.3 m (Sources 5, 6, 7).
+
+The source numbers match [devpost/sources.md](devpost/sources.md), which gives each figure as published.
 
 ## Try it in the preview
 
-1. Open the project in Lens Studio 5.23.2 and start the Preview in Interactive mode.
+1. Open `abc.esproj` in Lens Studio 5.23.2 and start the Preview in Interactive mode.
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
-3. Pinch **Tall pickup**.
-4. Optional: walk into the driver's seat and pinch **Save my eye**.
-5. Stand about 1 m in front of the bonnet. The tag reads SEEN.
-6. Hold Q down to the "age 2 · 87 cm [8]" mark on the ruler. The tag flips to HIDDEN, and the side view shows the sight line passing over your head.
-7. Walk back with S. The tag flips to SEEN at the line on the ground, 282 cm from the edge.
-8. Drag a bonnet-edge handle, pinch **Summary**, then **Switch vehicle** to **Hatchback**.
+3. The large pickup is already in place. Walk forward to about 1 m in front of the bonnet. The tag reads SEEN from the driver's seat.
+4. Hold Q down to the "age 2" mark on the ruler. The tag flips to HIDDEN, and the side view shows the sight line passing over your head.
+5. Pinch **Leave my height here**.
+6. Walk forward through the stand-in to the driver's eye point (the yellow dot) and look ahead. The marker is behind the bonnet, and the line above the edge says so.
+7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the marker now shows.
+8. Back in front, at the age-2 height, walk away with S. The tag flips to SEEN about 2.8 m from the edge.
+9. Drag a bonnet-edge handle, pinch **Summary**, then **Switch vehicle** for the mid-size hatchback.
 
 ## How it was planned and built
 
-- Plan: the event's plan-lens skill produced [devpost/design-brief.md](devpost/design-brief.md) (approved). Every number's source is in [devpost/sources.md](devpost/sources.md).
+- Plan: the event's plan-lens skill produced [devpost/design-brief.md](devpost/design-brief.md) (approved; later approved changes are listed at its end). Every number's source is in [devpost/sources.md](devpost/sources.md).
 - Build: one person with a coding agent, using Snap's CLAD plugin (ls-clad 1.1.0) and the Lens Studio MCP server. Scene edits, compiles, camera moves, hand simulation, captures and LEAF runs all went through the MCP.
 - Interaction: Spectacles Interaction Kit and UI Kit.
+- The marker is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag.
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run in the preview (Run 2).
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 3, 30 November).
 
 | # | Done criterion | Result |
 |---|---|---|
-| 1 | Choose and swap vehicle | pass |
+| 1 | Large pickup in place; switching swaps the vehicle | pass |
 | 2 | Save my eye | pass |
-| 3 | Crouch flips SEEN to HIDDEN | pass |
-| 4 | Backing away flips at 282 cm | pass |
-| 5 | Stepping past the edge's end reads SEEN | pass |
-| 6 | Hatchback flips at 57.6 cm | pass |
-| 7 | Dragging a handle updates everything | pass |
+| 3 | Crouching flips SEEN to HIDDEN, rising flips it back | pass |
+| 4 | Backing away flips at the my-height mark (282 cm) | pass |
+| 5 | Stepping past the end of the edge reads SEEN | pass |
+| 6 | Hatchback flips only below the sight line (57.6 cm at 1 m) | pass |
+| 7 | Dragging a handle updates the line, strip and numbers | pass |
 | 8 | Summary numbers | pass |
-| – | Reach check (simulated arm) | pass |
+| 9 | From the seat: 0.87 m marker hidden, 1.50 m marker seen | pass |
+| 10 | First launch, no pinch: crouching in front shows HIDDEN | pass |
+| – | Reach check with LEAF's simulated arm (not a criterion) | **fail** |
 
-The reach check failed once in Run 1 and found a real fault, which was fixed. After Run 2, three display-only changes were made; only criteria 3 and 5 were rerun on that final build (both pass). Full log: [tests/leaf-results.md](tests/leaf-results.md).
+The reach check fails with `[IK right] ray failed to converge on "LeaveHeightButton"`. The same buttons are pinched successfully by LEAF's default interactor in scenarios 1, 8 and 9. The cause is not yet known. Full log of all three runs: [tests/leaf-results.md](tests/leaf-results.md).
 
-Maths test, outside Lens Studio (16 checks pass):
+Maths test, outside Lens Studio (21 checks pass):
 
 ```
 node --test tests/sightline.test.mjs
@@ -52,18 +62,19 @@ node --test tests/sightline.test.mjs
 
 ## Where the numbers come from
 
-Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source number; a check script (`python3 tests/check_config.py`) fails if any other script repeats one. Bonnet heights are published [1, 7]. Eye heights [6] and the eye-to-edge distance [5] are typical values for a class of vehicle, not either vehicle's own seat. See [devpost/sources.md](devpost/sources.md).
+Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source number; a check script (`python3 tests/check_config.py`) fails if any other script repeats one. Bonnet heights are published (Sources 1, 7). Eye heights (Source 6) and the eye-to-edge distance (Source 5) are typical values for a class of vehicle, not either vehicle's own seat, so the Lens shows a range across the published eye heights beside each headline distance. See [devpost/sources.md](devpost/sources.md).
 
 ## Not proven
 
 - It has never run on Spectacles. Carrying the saved eye point from the seat to the bonnet depends on tracking that the preview makes perfect.
+- The simulated-arm reach check fails (above), so reaching the buttons under the tag with a real hand is untested.
 - The hidden distances model a class of vehicle; they do not measure one.
-- Source [6] was opened once and not re-checked.
+- Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
 - It is geometry, not a safety system. It does not replace looking.
 
 ## File map
 
-- `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `VehicleChooserUI.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
-- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC8` scenarios, `OtbReachIK.ts`, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (both LEAF runs)
-- `devpost/`: brief, sources, description, `images/`
+- `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
+- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, `OtbLeafHelpers.ts`
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the three LEAF runs)
+- `devpost/`: brief, sources, description, `images/` (thirteen preview frames)

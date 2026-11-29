@@ -100,13 +100,13 @@ export const LENS = {
   lineCrossLimit: 30,
   /**
    * The tag's size factor is its distance over tagReadDistance, between
-   * tagMinScale and tagMaxScale: same apparent size from 96 to 240 cm, so the
-   * side view, the tag and the ruler fit the view at 1 m and its numbers stay
-   * readable further out.
+   * tagMinScale and tagMaxScale: same apparent size from 96 to 272 cm, so the
+   * side view, the tag and the ruler (with its age label) fit the narrow view
+   * with a margin at 1 m and backing away, and its numbers stay readable.
    */
-  tagReadDistance: 120,
-  tagMinScale: 0.8,
-  tagMaxScale: 2,
+  tagReadDistance: 160,
+  tagMinScale: 0.6,
+  tagMaxScale: 1.7,
   /**
    * Button row under the tag, as wide as the tag column and scaled with it:
    * "Leave my height here" (big, at the left, nearest the line) then "Summary",
@@ -157,8 +157,8 @@ export const LENS = {
   seatLineHalfWidth: 11,
   seatLineHalfHeight: 3,
 
-  /** Slim upright ruler at the bonnet's front corner. */
-  rulerHeight: 150,
+  /** Slim upright ruler on the bonnet front, 1 m tall (ticks at 50 and 100 cm), so it stays under the eye and edge labels. */
+  rulerHeight: 100,
   rulerTickLength: 4,
   ageTickLength: 12,
   /** Half width of the two-line age label rect (cm at scale 1). */
@@ -178,9 +178,21 @@ export const LENS = {
   /** Floating labels keep their authored size up to this distance, then grow with it (up to labelMaxScale). */
   labelReadDistance: 120,
   labelMaxScale: 4,
-  /** Half heights of the authored eye and edge label rects (cm at scale 1), used to keep them apart. */
-  eyeLabelHalfHeight: 1.8,
-  edgeLabelHalfHeight: 2.2,
+  /**
+   * Half sizes of the authored eye and edge label rects (cm at scale 1, two
+   * lines each: the figure, then its source). Both sit left of the sight line
+   * as the wearer sees it, labelLineGap clear of it, so it crosses neither.
+   */
+  eyeLabelHalfWidth: 9.4,
+  eyeLabelHalfHeight: 2.6,
+  edgeLabelHalfWidth: 11.5,
+  edgeLabelHalfHeight: 3.2,
+  /** The edge label's bottom sits this far above the edge (cm at scale 1). */
+  edgeLabelRise: 2,
+  /** (the near end of the sight line looks thick, so the gap is generous) */
+  labelLineGap: 4,
+  /** The edge label ends at least this far short of the edge's end (clear of its handle; cm at scale 1). */
+  edgeLabelEndClear: 7,
   /**
    * Side view on the bonnet front, left of the sight line (cm in the tag's frame,
    * so it grows with the tag). It shows the eye and this far in front of the

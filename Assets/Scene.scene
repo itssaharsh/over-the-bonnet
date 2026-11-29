@@ -1986,10 +1986,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -18.000000
-    bottom: -2.200000
-    right: 18.000000
-    top: 2.200000
+    left: -11.500000
+    bottom: -3.200000
+    right: 11.500000
+    top: 3.200000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -3582,10 +3582,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -14.000000
-    bottom: -1.800000
-    right: 14.000000
-    top: 1.800000
+    left: -9.400000
+    bottom: -2.600000
+    right: 9.400000
+    top: 2.600000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow

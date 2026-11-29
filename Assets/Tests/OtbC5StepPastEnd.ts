@@ -2,14 +2,12 @@
 import {TALL_PICKUP} from "../Scripts/VehicleConfig"
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {bonnetFace, chooseVehicle, freshStart, inFrontOfEdge, OtbInteractor, setHead, tagNumbers, tagWord} from "./OtbLeafHelpers"
+import {bonnetFace, freshStart, inFrontOfEdge, setHead, tagNumbers, tagWord} from "./OtbLeafHelpers"
 
 @component
 export class OtbC5StepPastEnd extends Scenario {
   async run(): Promise<void> {
-    const ix = new OtbInteractor()
     await freshStart()
-    await chooseVehicle(ix, "TallPickupButton")
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(tagWord()).toBe("HIDDEN")
 
@@ -19,6 +17,6 @@ export class OtbC5StepPastEnd extends Scenario {
       await setHead(inFrontOfEdge(x, 87.1, 100), bonnetFace())
     }
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 87.1 cm\npast the bonnet's end:\nnothing here is hidden")
+    expect(tagNumbers()).toBe("your head 0.87 m\npast the bonnet's end:\nnothing here is hidden")
   }
 }
