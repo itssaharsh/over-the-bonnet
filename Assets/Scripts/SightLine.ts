@@ -127,6 +127,42 @@ export function hiddenDistance(eyeHeight: number, edgeHeight: number, eyeToEdge:
   return ((edgeHeight - height) * eyeToEdge) / (eyeHeight - edgeHeight)
 }
 
+/** A hidden distance worked out for several eye heights (cm in front of the edge). */
+export interface DistanceRange {
+  /** Shortest: the highest eye. */
+  near: number
+  /** Longest: the lowest eye (Infinity when the edge is at or above that eye). */
+  far: number
+}
+
+/**
+ * How far something `height` tall stays hidden for each of `eyeHeights`, with
+ * the edge height and the eye-to-edge distance unchanged (2D model): the range
+ * shown beside a hidden distance. Returns null when it is never fully hidden
+ * (at least as tall as the edge) or when no eye height is given.
+ */
+export function hiddenRange(
+  eyeHeights: number[],
+  edgeHeight: number,
+  eyeToEdge: number,
+  height: number,
+): DistanceRange | null {
+  if (eyeHeights.length === 0 || eyeToEdge <= 0) {
+    return null
+  }
+  let near = Infinity
+  let far = -Infinity
+  for (const eyeHeight of eyeHeights) {
+    const d = hiddenDistance(eyeHeight, edgeHeight, eyeToEdge, height)
+    if (d === null) {
+      return null
+    }
+    near = Math.min(near, d)
+    far = Math.max(far, d)
+  }
+  return {near: near, far: far}
+}
+
 interface EdgeFrame {
   along: P3
   forward: P3
@@ -294,6 +330,29 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   }
 }
 
+/**
+ * What the driver sees of an upright marker standing on the ground: read from
+ * evaluate() called with the marker's top as the "head", so it is decided by
+ * exactly the rule that sets the tag (HIDDEN = the top is under the sight line).
+ */
+export interface MarkerView {
+  /** The whole marker is under the sight line, in front of the edge and not past an end. */
+  hidden: boolean
+  /** How much of its top shows above the sight line (cm): 0 when hidden, its full height beside the bonnet. */
+  visibleTop: number
+  /** Its horizontal distance in front of the bonnet edge (cm). */
+  beyondEdge: number
+}
+
+export function markerView(e: SightEvaluation): MarkerView {
+  let visibleTop = 0
+  if (!e.hidden) {
+    const besideOrBehind = e.beyondEnds || e.perpDistance <= 0
+    visibleTop = besideOrBehind ? e.headHeight : Math.min(e.headHeight, e.headHeight - e.lineHeightAtHead)
+  }
+  return {hidden: e.hidden, visibleTop: Math.max(0, visibleTop), beyondEdge: e.perpDistance}
+}
+
 export interface P2 {
   x: number
   y: number
@@ -416,4 +475,28 @@ export function formatTenthCm(v: number): string {
     return "no end"
   }
   return (Math.round(v * 10) / 10).toFixed(1)
+}
+
+/** A height in metres, two decimals: 87.1 cm -> "0.87", 105.51 cm -> "1.06". */
+export function formatHeightM(cm: number): string {
+  if (!isFinite(cm)) {
+    return "no end"
+  }
+  return (Math.round(cm) / 100).toFixed(2)
+}
+
+/** A distance in metres, one decimal: 282.45 cm -> "2.8", 1146.2 cm -> "11.5". */
+export function formatDistanceM(cm: number): string {
+  if (!isFinite(cm)) {
+    return "no end"
+  }
+  return (Math.round(cm / 10) / 10).toFixed(1)
+}
+
+/** A range in metres: "2.1 to 4.7 m", or "8.7 m or more" when the far end never lands. */
+export function formatRangeM(r: DistanceRange): string {
+  if (!isFinite(r.far)) {
+    return `${formatDistanceM(r.near)} m or more`
+  }
+  return `${formatDistanceM(r.near)} to ${formatDistanceM(r.far)} m`
 }

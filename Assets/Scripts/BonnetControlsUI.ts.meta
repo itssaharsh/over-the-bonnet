@@ -28,8 +28,10 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    leaveHeightButton: false
     saveEyeButton: false
     summaryButton: false
+    switchCornerButton: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -41,9 +43,13 @@
   DefaultScriptInputs:
     - saveEyeButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       summaryButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      switchCornerButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      leaveHeightButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
   InputLines:
     - // @input SceneObject saveEyeButton
     - // @input SceneObject summaryButton
+    - // @input SceneObject switchCornerButton
+    - // @input SceneObject leaveHeightButton

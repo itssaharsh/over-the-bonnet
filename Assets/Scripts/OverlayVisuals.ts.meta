@@ -34,10 +34,12 @@
     eyeStalk: false
     handleA: false
     handleB: false
+    heightMarker: false
     hiddenStrip: false
     myHeightMark: false
     sightLine: false
     sightLineFar: false
+    stripMarks: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -57,6 +59,8 @@
       hiddenStrip: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       myHeightMark: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       ageRuler: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      stripMarks: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      heightMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -71,3 +75,5 @@
     - // @input SceneObject hiddenStrip
     - // @input SceneObject myHeightMark
     - // @input SceneObject ageRuler
+    - // @input SceneObject stripMarks
+    - // @input SceneObject heightMarker

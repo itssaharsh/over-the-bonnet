@@ -5,11 +5,15 @@
  * bonnet-edge line and its two grab handles
  * (SIK Interactable + InteractableManipulation, created here on the authored
  * handle objects), the sight line, the tinted hidden strip (a runtime quad),
- * the my-height mark on the ground, and the slim upright ruler with the
- * two-year-old mark.
+ * the my-height mark on the ground, the metre marks on the hidden strip (a
+ * tick and a small "N m" label every metre), the slim upright ruler with the
+ * two-year-old mark, and the marker left at your height (a slim post with a
+ * bright cap, drawn after the stand-in so a solid bonnet really hides it).
  * Expects @inputs: eyeMarker, eyeStalk, edgeLine, handleA, handleB, sightLine,
  * sightLineFar (the sight line is drawn in two pieces, with a gap at the head),
- * hiddenStrip, myHeightMark, ageRuler (all authored in the scene).
+ * hiddenStrip, myHeightMark, ageRuler, stripMarks (all authored in the scene;
+ * stripMarks holds StripTick1..N and StripTickLabel1..N; heightMarker holds
+ * MarkerPost, a unit cylinder, and MarkerCap, a unit sphere).
  * Emits: onHandleGrabbed when either handle is grabbed or moved by hand.
  * All points are world space, centimetres.
  */
@@ -50,6 +54,12 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   @input
   ageRuler: SceneObject
+
+  @input
+  stripMarks: SceneObject
+
+  @input
+  heightMarker: SceneObject
 
   /** Fires when a handle is grabbed or dragged by the wearer. */
   public onHandleGrabbed: Event<void> = new Event<void>()
@@ -111,6 +121,8 @@ export class OverlayVisuals extends BaseScriptComponent {
     if (isNull(this.hiddenStrip)) missing.push("hiddenStrip")
     if (isNull(this.myHeightMark)) missing.push("myHeightMark")
     if (isNull(this.ageRuler)) missing.push("ageRuler")
+    if (isNull(this.stripMarks)) missing.push("stripMarks")
+    if (isNull(this.heightMarker)) missing.push("heightMarker")
     if (missing.length > 0) {
       print("[OverTheBonnet] OverlayVisuals: inputs not wired: " + missing.join(", "))
       return false
@@ -207,6 +219,64 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.hiddenStrip.enabled = on
     this.myHeightMark.enabled = on
     this.ageRuler.enabled = on
+    this.stripMarks.enabled = on
+  }
+
+  /** The marker: a post from the floor point `base` up to `height` cm, with its cap centred at that height. */
+  setMarker(base: vec3, height: number, visible: boolean): void {
+    if (this.heightMarker.enabled !== visible) {
+      this.heightMarker.enabled = visible
+    }
+    if (!visible) {
+      return
+    }
+    const post = findDescendant(this.heightMarker, "MarkerPost")
+    if (post) {
+      const t = post.getTransform()
+      t.setWorldPosition(base.add(new vec3(0, height / 2, 0)))
+      t.setWorldRotation(quat.quatIdentity())
+      t.setWorldScale(new vec3(LENS.markerPostDiameter, Math.max(0.1, height), LENS.markerPostDiameter))
+    }
+    const cap = findDescendant(this.heightMarker, "MarkerCap")
+    if (cap) {
+      const t = cap.getTransform()
+      t.setWorldPosition(base.add(new vec3(0, height, 0)))
+      t.setWorldScale(vec3.one().uniformScale(LENS.markerCapDiameter))
+    }
+  }
+
+  /**
+   * Metre marks on the hidden strip: a tick across the strip every
+   * stripMarkSpacing cm in front of the edge (from the edge foot nearA -> nearB,
+   * out along `forward`), and an upright "N m" label at `labelAlong` cm along
+   * the edge from nearA, facing the wearer and growing with distance like the
+   * other floating labels.
+   */
+  setStripMarks(nearA: vec3, nearB: vec3, forward: vec3, labelAlong: number, camera: vec3): void {
+    const ab = nearB.sub(nearA)
+    const along = ab.length > 1e-3 ? ab.normalize() : vec3.right()
+    const lift = new vec3(0, LENS.groundLift + 0.2, 0)
+    for (let i = 1; i <= LENS.stripMarkCount; i++) {
+      const out = forward.uniformScale(i * LENS.stripMarkSpacing)
+      const tick = findDescendant(this.stripMarks, "StripTick" + i)
+      if (tick) {
+        this.drawSegment(tick, nearA.add(out).add(lift), nearB.add(out).add(lift), LENS.stripTickThickness)
+      }
+      const label = findDescendant(this.stripMarks, "StripTickLabel" + i)
+      if (label) {
+        // Stands on the ground just clear of its tick, facing the wearer, growing with distance.
+        const foot = nearA.add(along.uniformScale(labelAlong)).add(out)
+        const k = Math.min(LENS.labelMaxScale, Math.max(1, camera.distance(foot) / LENS.labelReadDistance))
+        const pos = foot.add(new vec3(0, LENS.groundLift + LENS.stripLabelLift + LENS.stripLabelHalfHeight * k, 0))
+        const t = label.getTransform()
+        t.setWorldPosition(pos)
+        const dir = new vec3(camera.x - pos.x, 0, camera.z - pos.z)
+        if (dir.length > 1e-3) {
+          t.setWorldRotation(quat.angleAxis(Math.atan2(dir.x, dir.z), vec3.up()))
+        }
+        t.setWorldScale(vec3.one().uniformScale(k))
+      }
+    }
   }
 
   /**

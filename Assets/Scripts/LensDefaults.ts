@@ -13,15 +13,30 @@ export const LENS = {
    */
   groundY: -150,
 
-  /** Vehicle buttons: about 1 m in front at the start (110 cm, Specs' best default), a little below eye level. */
-  chooserDistance: 110,
-  chooserDrop: 12,
-  /** At Lens start the chooser is re-placed straight ahead every frame for this many frames (the head pose settles)... */
-  chooserSettleFrames: 10,
-  /** ...and again whenever it ends up this far off the centre of the view (degrees), so it never starts cut off. */
-  chooserRecenterDegrees: 16,
-  /** Where the stand-in's bonnet edge is placed, ahead of where you stand when you pick a vehicle. */
-  vehicleFrontDistance: 250,
+  /**
+   * At launch the large pickup stands with its bonnet edge this far straight
+   * ahead (just outside the 5 m zone, so the first line shows and the whole
+   * stand-in fits the view), placed every frame for startSettleFrames while
+   * the head pose settles, then left where it is.
+   */
+  startFrontDistance: 600,
+  startSettleFrames: 10,
+  /** First line ("What can't the driver see? ..."): about 1 m ahead, a little below eye level... */
+  introDistance: 100,
+  introDrop: 12,
+  /** ...following the head lazily (share of the way closed each frame)... */
+  introFollow: 0.12,
+  /** ...and fading out over this long the first time the wearer is within the zone in front. */
+  introFadeSeconds: 0.6,
+  /**
+   * "Switch vehicle" button on the front face near the left front corner: this
+   * far in from the corner and below the edge. It shows while the wearer is in
+   * front of the vehicle but outside the zone (walking up to it); inside the
+   * zone it would sit at the edge of the view, and the summary card has the same
+   * button.
+   */
+  cornerButtonInset: 14,
+  cornerButtonDrop: 16,
 
   /** Overlays show only in front of the vehicle within this distance of the bonnet edge. */
   zoneDepth: 500,
@@ -55,8 +70,12 @@ export const LENS = {
 
   /** State tag on the bonnet's front face (the word is about 30 cm wide). */
   tagWidth: 30,
-  /** Word (9 cm) over three short lines of numbers (10 cm), with a 1 cm gap. */
-  tagHeight: 20,
+  /**
+   * Word (7 cm), "from the driver's seat" (2.6 cm), three lines of numbers
+   * (10 cm) and, once a marker is left, "Now sit in the driver's seat and look
+   * for it." (2.8 cm), with small gaps (tag-local cm at scale 1).
+   */
+  tagHeight: 26,
   tagTopGap: 4,
   /**
    * The tag, the Summary button and the ruler sit on the bonnet front in line
@@ -71,8 +90,6 @@ export const LENS = {
   tagLineGap: 1.5,
   /** The bonnet-edge label's centre on the front face (left of the wearer's line). */
   tagOffsetX: -9,
-  /** The ruler stands this far right of the wearer's line, just past the tag. */
-  rulerOffsetX: 16,
   /**
    * The tag column starts tagLineGap right of where the sight line crosses the
    * front face as the wearer sees it (the side view ends the same gap left of it);
@@ -90,9 +107,17 @@ export const LENS = {
   tagReadDistance: 120,
   tagMinScale: 0.8,
   tagMaxScale: 2,
-  /** Gap between the tag and the Summary button under it (the button sits at the tag's left, towards the line). */
+  /**
+   * Button row under the tag, as wide as the tag column and scaled with it:
+   * "Leave my height here" (big, at the left, nearest the line) then "Summary",
+   * this gap under the tag and between them (tag-scale cm).
+   */
   summaryButtonGap: 3,
   summaryButtonHeight: 8,
+  leaveButtonWidth: 17,
+  summaryButtonWidth: 10,
+  buttonRowGap: 1,
+  /** (Old single Summary button; read until Main lays out the row.) */
   summaryButtonHalfWidth: 9,
   /** Summary card (about 36 cm wide, so it fits the narrow view): in line with the wearer towards the bonnet front, kept at least this far... */
   summaryCardMinDistance: 95,
@@ -109,7 +134,28 @@ export const LENS = {
   seatHeightBand: 50,
   /** Save my eye button: placed this far ahead of the head and this much lower when it appears in the seat (about 63 cm away, inside the cab). */
   saveButtonAhead: 60,
-  saveButtonDrop: 12,
+  /** (16 cm down at 60 cm keeps it under where a marker 1 m in front would sit, seen from the seat.) */
+  saveButtonDrop: 16,
+
+  /** Marker left at your height: a slim post from the floor with a bright cap at the head height, and its label beside the cap. */
+  markerPostDiameter: 1.6,
+  markerCapDiameter: 5,
+  markerLabelGap: 2,
+  /** The marker's label hides while your head is this close to the post (you are standing at it). */
+  markerLabelHideRadius: 40,
+  /** Back in the driver's seat: head this close to the driver's eye point in use, with a marker left. */
+  seatReturnRadius: 40,
+  /**
+   * The line seen from the seat: this far ahead of the head, its bottom this
+   * many degrees above the bonnet edge as seen from the head, and ending this
+   * far left of the marker's bearing (so it never covers the marker's top).
+   * Its text box is 22 x 6 cm (scene).
+   */
+  seatLineDistance: 100,
+  seatLineRiseDegrees: 1.5,
+  seatLineGap: 3,
+  seatLineHalfWidth: 11,
+  seatLineHalfHeight: 3,
 
   /** Slim upright ruler at the bonnet's front corner. */
   rulerHeight: 150,
@@ -120,6 +166,15 @@ export const LENS = {
   /** Short line on the ground for the my-height mark. */
   markLength: 40,
   markDepth: 3,
+  /** Metre marks on the hidden strip: a tick across it every stripMarkSpacing cm from the edge, stripMarkCount of them... */
+  stripMarkCount: 5,
+  stripMarkSpacing: 100,
+  stripTickThickness: 1,
+  /** ...each with a small upright label this far to the wearer's right of their line (clear of the sight line and the my-height label)... */
+  stripLabelSide: 45,
+  /** ...its bottom this high above the tick (the label rect is 2 x stripLabelHalfHeight tall at scale 1). */
+  stripLabelLift: 1,
+  stripLabelHalfHeight: 2,
   /** Floating labels keep their authored size up to this distance, then grow with it (up to labelMaxScale). */
   labelReadDistance: 120,
   labelMaxScale: 4,

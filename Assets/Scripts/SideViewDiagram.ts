@@ -12,7 +12,7 @@
  */
 import {LENS} from "./LensDefaults"
 import {findDescendant} from "./SceneUtil"
-import {formatWholeCm, P2, SightEvaluation, sideView} from "./SightLine"
+import {formatDistanceM, P2, SightEvaluation, sideView} from "./SightLine"
 
 const PARTS = [
   "SV_Ground",
@@ -91,7 +91,9 @@ export class SideViewDiagram {
     }
     this.moreLabel = this.text("SV_MoreLabel")
     if (this.moreLabel) {
-      this.setRect("SV_MoreLabel", new vec3(W / 4, H / 2 - band / 2, 0.4), W / 2, band, HorizontalAlignment.Right)
+      // Under the drawing (the bonnet front is clear there): where the line lands, and its range across eye heights.
+      const noteH = 2 * LENS.sideViewCaptionBand + 0.4
+      this.setRect("SV_MoreLabel", new vec3(0, -H / 2 - noteH / 2 - 0.6, 0.4), W, noteH, HorizontalAlignment.Left)
       this.moreLabel.textFill.color = new vec4(1, 0.88, 0.35, 1)
     }
     const lw = LENS.sideViewLabelWidth
@@ -110,8 +112,11 @@ export class SideViewDiagram {
     }
   }
 
-  /** Draw the side view for this evaluation; youColor is the tag's colour (seen or hidden). */
-  draw(e: SightEvaluation, groundY: number, ageHeight: number, youColor: vec4): void {
+  /**
+   * Draw the side view for this evaluation; youColor is the tag's colour (seen
+   * or hidden); landNote is the range shown under "line lands at" ("" = none).
+   */
+  draw(e: SightEvaluation, groundY: number, ageHeight: number, youColor: vec4, landNote: string = ""): void {
     if (!this.ok) {
       return
     }
@@ -139,15 +144,16 @@ export class SideViewDiagram {
     this.seg("SV_Line", at(sv.eye), at(sv.lineEnd), t, 0.15)
     this.setHidden(sv.hiddenRegion.map((p) => at(p)))
 
-    // The line runs on past the drawing: an arrowhead at its end and where it lands.
+    // The line runs on past the drawing: an arrowhead at its end. Under the drawing: where it lands.
     this.parts["SV_More1"].enabled = sv.continues
     this.parts["SV_More2"].enabled = sv.continues
     if (this.moreLabel) {
-      this.moreLabel.getSceneObject().enabled = sv.continues
-      if (sv.continues) {
-        this.moreLabel.text = isFinite(sv.landDistance)
-          ? `line lands at ${formatWholeCm(sv.landDistance)} cm`
-          : "line never lands"
+      const lands = !e.beyondEnds
+      this.moreLabel.getSceneObject().enabled = lands
+      if (lands) {
+        this.moreLabel.text =
+          (isFinite(sv.landDistance) ? `line lands at ${formatDistanceM(sv.landDistance)} m` : "line never lands") +
+          (landNote ? `\n(${landNote})` : "")
       }
     }
     if (sv.continues) {
@@ -199,7 +205,7 @@ export class SideViewDiagram {
     if (!tx) {
       return
     }
-    tx.worldSpaceRect = Rect.create(-w / 2, w / 2, -h / 2, h / 2)
+    tx.layoutRect = Rect.create(-w / 2, w / 2, -h / 2, h / 2)
     tx.horizontalAlignment = align
     this.place(name, pos)
   }

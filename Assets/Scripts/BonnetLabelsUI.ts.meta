@@ -31,9 +31,14 @@
     ageLabel: false
     edgeLabel: false
     eyeLabel: false
+    introLabel: false
+    markerLabel: false
     myHeightLabel: false
+    seatLine: false
     stateTag: false
+    tagNext: false
     tagNumbers: false
+    tagWho: false
     tagWord: false
   ScriptTypesHidden:
     {}
@@ -48,9 +53,14 @@
       edgeLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       stateTag: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       tagWord: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      tagWho: !<reference.Text> 00000000-0000-0000-0000-000000000000
       tagNumbers: !<reference.Text> 00000000-0000-0000-0000-000000000000
       myHeightLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       ageLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      introLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      tagNext: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      markerLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      seatLine: !<reference.Text> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -59,6 +69,11 @@
     - // @input Component.Text edgeLabel
     - // @input SceneObject stateTag
     - // @input Component.Text tagWord
+    - // @input Component.Text tagWho
     - // @input Component.Text tagNumbers
     - // @input Component.Text myHeightLabel
     - // @input Component.Text ageLabel
+    - // @input Component.Text introLabel
+    - // @input Component.Text tagNext
+    - // @input Component.Text markerLabel
+    - // @input Component.Text seatLine

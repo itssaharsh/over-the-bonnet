@@ -1,8 +1,12 @@
 /**
  * BonnetLabelsUI — every world-space text label of Over the Bonnet.
  *
- * Owns: the eye label, the bonnet-edge label, the state tag (SEEN / HIDDEN and
- * its two numbers), the my-height label and the two-year-old label. Labels
+ * Owns: the eye label, the bonnet-edge label, the state tag (SEEN / HIDDEN,
+ * "from the driver's seat" under it, and its numbers), the my-height label and
+ * the two-year-old label, the first line shown at launch ("What can't
+ * the driver see? Walk to the front and crouch."), the tag's added line once
+ * a marker is left, the marker's height label (depth-tested, so the bonnet
+ * hides it with the marker), and the line seen from the driver's seat. Labels
  * that float in the world turn to face the wearer (yaw only).
  * Expects @inputs: the Text components and the StateTag container, authored in
  * the scene. The main controller pushes strings and positions; this module
@@ -13,6 +17,9 @@ import {LENS} from "./LensDefaults"
 /** The tag's colours (the side view's "you" marker takes the same). */
 export const SEEN_COLOR = new vec4(0.55, 1, 0.65, 1)
 export const HIDDEN_COLOR = new vec4(1, 0.45, 0.35, 1)
+/** Lighter tints of the same for "from the driver's seat", so the small line stays legible. */
+const SEEN_TINT = new vec4(0.82, 1, 0.85, 1)
+const HIDDEN_TINT = new vec4(1, 0.74, 0.68, 1)
 
 @component
 export class BonnetLabelsUI extends BaseScriptComponent {
@@ -28,6 +35,10 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   tagWord: Text
 
+  /** Second line of the tag's word: "from the driver's seat", in the word's colour. */
+  @input
+  tagWho: Text
+
   @input
   tagNumbers: Text
 
@@ -36,6 +47,22 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   @input
   ageLabel: Text
+
+  /** The first line at launch, about 1 m ahead; fades once the wearer is in front of the vehicle. */
+  @input
+  introLabel: Text
+
+  /** The tag's added line once a marker is left: "Now sit in the driver's seat and look for it." */
+  @input
+  tagNext: Text
+
+  /** The marker's height ("0.87 m") beside its cap. Depth-tested and drawn after the stand-in, so the bonnet hides it too. */
+  @input
+  markerLabel: Text
+
+  /** From the driver's seat: whether the marker is hidden, how much shows, how far it stands. */
+  @input
+  seatLine: Text
 
   private readonly seenColor = SEEN_COLOR
   private readonly hiddenColor = HIDDEN_COLOR
@@ -55,6 +82,13 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     this.placeFacing(this.eyeLabel.getSceneObject(), pos, camera)
   }
 
+  /** The edge label alone (it steps back in the driver's seat, where the seat line sits just above the edge). */
+  setEdgeLabelVisible(on: boolean): void {
+    if (this.edgeLabel.getSceneObject().enabled !== on) {
+      this.edgeLabel.getSceneObject().enabled = on
+    }
+  }
+
   setEdgeLabel(pos: vec3, text: string, camera: vec3): void {
     this.edgeLabel.text = text
     this.placeFacing(this.edgeLabel.getSceneObject(), pos, camera)
@@ -71,10 +105,15 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
-  /** The big word and the two numbers under it. */
+  /** The big word, "from the driver's seat" under it, and the numbers. */
   setTag(hidden: boolean, numbers: string): void {
+    const color = hidden ? this.hiddenColor : this.seenColor
     this.tagWord.text = hidden ? "HIDDEN" : "SEEN"
-    this.tagWord.textFill.color = hidden ? this.hiddenColor : this.seenColor
+    this.tagWord.textFill.color = color
+    if (this.tagWho) {
+      this.tagWho.text = "from the driver's seat"
+      this.tagWho.textFill.color = hidden ? HIDDEN_TINT : SEEN_TINT
+    }
     this.tagNumbers.text = numbers
   }
 
@@ -101,6 +140,63 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     if (o.enabled !== on) {
       o.enabled = on
     }
+  }
+
+  /** The tag's added line ("" hides it). */
+  setTagNext(text: string): void {
+    if (!this.tagNext) {
+      return
+    }
+    this.tagNext.text = text
+    const on = text.length > 0
+    if (this.tagNext.getSceneObject().enabled !== on) {
+      this.tagNext.getSceneObject().enabled = on
+    }
+  }
+
+  setMarkerLabel(pos: vec3, text: string, camera: vec3, visible: boolean): void {
+    this.setFloating(this.markerLabel, pos, text, camera, visible)
+  }
+
+  setSeatLine(pos: vec3, text: string, camera: vec3, visible: boolean): void {
+    this.setFloating(this.seatLine, pos, text, camera, visible)
+  }
+
+  getSeatLine(): string {
+    return this.seatLine && this.seatLine.getSceneObject().enabled ? this.seatLine.text : ""
+  }
+
+  private setFloating(label: Text, pos: vec3, text: string, camera: vec3, visible: boolean): void {
+    if (!label) {
+      return
+    }
+    const o = label.getSceneObject()
+    if (o.enabled !== visible) {
+      o.enabled = visible
+    }
+    if (!visible) {
+      return
+    }
+    label.text = text
+    this.placeFacing(o, pos, camera)
+  }
+
+  /** The first line at a world point facing the wearer, at this opacity (0 hides it). */
+  setIntro(pos: vec3, camera: vec3, alpha: number): void {
+    if (!this.introLabel) {
+      return
+    }
+    const o = this.introLabel.getSceneObject()
+    const on = alpha > 0.01
+    if (o.enabled !== on) {
+      o.enabled = on
+    }
+    if (!on) {
+      return
+    }
+    const c = this.introLabel.textFill.color
+    this.introLabel.textFill.color = new vec4(c.x, c.y, c.z, alpha)
+    this.placeFacing(o, pos, camera)
   }
 
   /**

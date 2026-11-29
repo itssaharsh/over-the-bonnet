@@ -2,9 +2,12 @@
  * StandInBuilder — shapes the two plain stand-in vehicle bodies from VehicleConfig.
  *
  * Owns: the transforms of the authored body parts under TallPickupStandIn and
- * HatchbackStandIn (unit boxes and cylinders), and which stand-in is visible.
+ * HatchbackStandIn (unit boxes and cylinders), which stand-in is visible, and
+ * whether the bonnet and body (the LowerBody box) are drawn clear or solid.
+ * Solid = solidBodyMaterial, which writes depth: drawn before the marker
+ * (render order 0 against the marker's 10), it really hides what is behind it.
  * Expects @inputs: pickupRoot, hatchbackRoot (authored SceneObjects whose
- * children are named Pickup_* / Hatch_*). Vehicle frame: origin on the ground
+ * children are named Pickup_* / Hatch_*), solidBodyMaterial. Vehicle frame: origin on the ground
  * under the centre of the bonnet's front edge, +Z out of the front, +Y up.
  * Every size comes from VehicleConfig.ts; nothing here is a vehicle number.
  */
@@ -19,7 +22,14 @@ export class StandInBuilder extends BaseScriptComponent {
   @input
   hatchbackRoot: SceneObject
 
+  /** The bonnet and body when they must hide the marker for real (light, mostly opaque, writes depth). */
+  @input
+  solidBodyMaterial: Material
+
   private built = false
+  private solid = false
+  /** Each LowerBody's own (clear) material, kept to switch back. */
+  private clearMaterials: Material[] = []
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.ensureBuilt())
@@ -37,6 +47,30 @@ export class StandInBuilder extends BaseScriptComponent {
     this.shape(TALL_PICKUP, this.pickupRoot, "Pickup_")
     this.shape(HATCHBACK, this.hatchbackRoot, "Hatch_")
     this.built = true
+  }
+
+  /** Bonnet and body solid (hiding what is behind them for real) or clear (the usual look). */
+  setSolidBody(on: boolean): void {
+    if (on === this.solid || isNull(this.solidBodyMaterial)) {
+      return
+    }
+    const bodies = [findDescendant(this.pickupRoot, "Pickup_LowerBody"), findDescendant(this.hatchbackRoot, "Hatch_LowerBody")]
+    for (let i = 0; i < bodies.length; i++) {
+      const part = bodies[i]
+      const rmv = part ? (part.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+      if (!rmv) {
+        continue
+      }
+      if (!this.clearMaterials[i]) {
+        this.clearMaterials[i] = rmv.mainMaterial
+      }
+      rmv.mainMaterial = on ? this.solidBodyMaterial : this.clearMaterials[i]
+    }
+    this.solid = on
+  }
+
+  isSolidBody(): boolean {
+    return this.solid
   }
 
   /** Show one stand-in ("tallPickup" / "hatchback") or none (null). */

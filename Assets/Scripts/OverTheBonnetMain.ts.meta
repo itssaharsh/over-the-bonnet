@@ -29,7 +29,6 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     cameraObject: false
-    chooser: false
     controls: false
     frontFace: false
     labels: false
@@ -53,8 +52,7 @@
       visuals: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
       labels: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
       controls: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
-      chooser: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
-      summary: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
+      summary: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -66,5 +64,4 @@
     - // @input AssignableType_2 visuals
     - // @input AssignableType_3 labels
     - // @input AssignableType_4 controls
-    - // @input AssignableType_5 chooser
-    - // @input AssignableType_6 summary
+    - // @input AssignableType_5 summary

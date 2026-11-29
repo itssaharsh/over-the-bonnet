@@ -44,13 +44,59 @@ const zone = {zoneDepth: 500, lateralMargin: 150, maxLineLength: 3000}
 const heights = CFG.SUMMARY_ROWS.map((r) => r.height)
 
 check("config holds the published figures", () => {
-  assert.equal(P.bonnetEdgeHeight.value, 115.6); assert.equal(P.bonnetEdgeHeight.source, "[1]")
-  assert.equal(P.driverEyeHeight.value, 140.2); assert.equal(P.driverEyeHeight.source, "[6]")
-  assert.equal(P.eyeToEdge.value, 243.8); assert.equal(P.eyeToEdge.source, "[5]")
-  assert.equal(P.edgeWidth.value, 189.4); assert.equal(P.edgeWidth.source, "[10]")
-  assert.equal(H.bonnetEdgeHeight.value, 75); assert.equal(H.bonnetEdgeHeight.source, "[7]")
+  assert.equal(P.label, "Large pickup"); assert.equal(H.label, "Mid-size hatchback")
+  assert.equal(P.bonnetEdgeHeight.value, 115.6); assert.equal(P.bonnetEdgeHeight.source, "Source 1")
+  assert.equal(P.driverEyeHeight.value, 140.2); assert.equal(P.driverEyeHeight.source, "Source 6")
+  assert.equal(P.eyeToEdge.value, 243.8); assert.equal(P.eyeToEdge.source, "Source 5")
+  assert.equal(P.edgeWidth.value, 189.4); assert.equal(P.edgeWidth.source, "Source 10")
+  assert.equal(H.bonnetEdgeHeight.value, 75); assert.equal(H.bonnetEdgeHeight.source, "Source 7")
   assert.equal(H.driverEyeHeight.value, 117.3); assert.equal(H.eyeToEdge.value, 243.8)
-  assert.equal(child, 87.1); assert.equal(CFG.CHILD_AGE_2.source, "[8]")
+  assert.equal(child, 87.1); assert.equal(CFG.CHILD_AGE_2.source, "Source 8")
+})
+
+check("config holds the published eye-height range (sources.md), each Source 6", () => {
+  // Values as published in [6]: 4.28 / 4.86 ft (multipurpose vehicles), 3.59 / 3.89 ft (passenger cars).
+  const ft = (f) => Math.round(f * 30.48 * 10) / 10
+  assert.equal(P.driverEyeHeightLow.value, ft(4.28)); assert.equal(P.driverEyeHeightHigh.value, ft(4.86))
+  assert.equal(H.driverEyeHeightLow.value, ft(3.59)); assert.equal(H.driverEyeHeightHigh.value, ft(3.89))
+  for (const v of [P, H]) {
+    assert.equal(v.driverEyeHeightLow.source, "Source 6"); assert.equal(v.driverEyeHeightHigh.source, "Source 6")
+    assert.ok(v.driverEyeHeightLow.value < v.driverEyeHeight.value && v.driverEyeHeight.value < v.driverEyeHeightHigh.value)
+  }
+})
+
+const eyesOf = (v) => [v.driverEyeHeightLow.value, v.driverEyeHeightHigh.value]
+
+check("range: pickup two-year-old 2.1 to 4.7 m; hatchback ground 4.2 to 5.3 m (sources.md)", () => {
+  const rp = SL.hiddenRange(eyesOf(P), P.bonnetEdgeHeight.value, P.eyeToEdge.value, child)
+  assert.equal(SL.formatDistanceM(rp.near), "2.1"); assert.equal(SL.formatDistanceM(rp.far), "4.7")
+  assert.equal(SL.formatRangeM(rp), "2.1 to 4.7 m")
+  // Independent: the high eye gives the near end, the low eye the far end.
+  assert.ok(Math.abs(rp.near - independentHidden(P.driverEyeHeightHigh.value, 115.6, 243.8, child)) < 1e-6)
+  assert.ok(Math.abs(rp.far - independentHidden(P.driverEyeHeightLow.value, 115.6, 243.8, child)) < 1e-6)
+  const rh = SL.hiddenRange(eyesOf(H), H.bonnetEdgeHeight.value, H.eyeToEdge.value, 0)
+  assert.equal(SL.formatRangeM(rh), "4.2 to 5.3 m")
+  assert.ok(Math.abs(rh.near - independentHidden(H.driverEyeHeightHigh.value, 75, 243.8, 0)) < 1e-6)
+  assert.ok(Math.abs(rh.far - independentHidden(H.driverEyeHeightLow.value, 75, 243.8, 0)) < 1e-6)
+  // The headline figure sits inside its range.
+  const mid = independentHidden(140.2, 115.6, 243.8, child)
+  assert.ok(rp.near < mid && mid < rp.far)
+})
+
+check("range: pickup ground 8.7 to 18.9 m; hatchback two-year-old never fully hidden (no range)", () => {
+  const rg = SL.hiddenRange(eyesOf(P), P.bonnetEdgeHeight.value, P.eyeToEdge.value, 0)
+  assert.equal(SL.formatRangeM(rg), "8.7 to 18.9 m")
+  assert.equal(SL.hiddenRange(eyesOf(H), H.bonnetEdgeHeight.value, H.eyeToEdge.value, child), null)
+  // An edge dragged above the low eye: the far end never lands.
+  const up = SL.hiddenRange(eyesOf(P), 135, P.eyeToEdge.value, 0)
+  assert.equal(up.far, Infinity); assert.equal(SL.formatRangeM(up), "25.1 m or more")
+})
+
+check("metres on screen: heights two decimals, distances one", () => {
+  assert.equal(SL.formatHeightM(87.1), "0.87"); assert.equal(SL.formatHeightM(150), "1.50")
+  assert.equal(SL.formatHeightM(105.5098), "1.06"); assert.equal(SL.formatHeightM(57.6497), "0.58")
+  assert.equal(SL.formatDistanceM(282.45), "2.8"); assert.equal(SL.formatDistanceM(1146.2), "11.5")
+  assert.equal(SL.formatDistanceM(100), "1.0")
 })
 
 for (const [v, expect] of [[P, ["1,146", "848", "650", "282"]], [H, ["432", "259", "144", null]]]) {
@@ -161,6 +207,30 @@ check("side view agrees with the tag and clamps at 450 cm", () => {
   assert.equal(svh.lineEnd.y, 0)
   assert.equal(svh.youHidden, false)
   assert.ok(Math.abs(svh.lineAtYou - 57.6497) < 1e-3)
+})
+
+check("criterion 9: marker 1 m in front of the pickup, seen from the published eye: 0.87 m hidden, 1.50 m shows its top 44 cm", () => {
+  const pt = points(P)
+  const seen = (h) => SL.markerView(SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(0, h, 100), g, zone))
+  const low = seen(child)
+  assert.equal(low.hidden, true); assert.equal(low.visibleTop, 0); assert.ok(Math.abs(low.beyondEdge - 100) < 1e-6)
+  const tall = seen(150)
+  assert.equal(tall.hidden, false)
+  // Independent: the line is (B - x (E - B) / d) high at x = 100 cm; the marker shows above it.
+  const lineAt100 = 115.6 - (100 * (140.2 - 115.6)) / 243.8
+  assert.ok(Math.abs(tall.visibleTop - (150 - lineAt100)) < 1e-6)
+  assert.equal(Math.round(tall.visibleTop), 44)
+  // Same rule as the tag: the marker is hidden exactly when a head at its top would read HIDDEN.
+  for (const h of [100, 105.4, 105.6, 120]) {
+    const e = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(0, h, 100), g, zone)
+    assert.equal(SL.markerView(e).hidden, e.hidden)
+  }
+  // Beside the bonnet the whole marker shows; the hatchback shows the top of a 0.87 m marker.
+  const beside = SL.markerView(SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(P.edgeWidth.value / 2 + 100, child, 100), g, zone))
+  assert.equal(beside.hidden, false); assert.ok(Math.abs(beside.visibleTop - child) < 1e-6)
+  const ph = points(H)
+  const hv = SL.markerView(SL.evaluate(ph.eye, ph.a, ph.b, ph.toWorld(0, child, 100), g, zone))
+  assert.equal(hv.hidden, false); assert.equal(Math.round(hv.visibleTop), 29)
 })
 
 check("format", () => {

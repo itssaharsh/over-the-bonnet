@@ -30,6 +30,7 @@
   ScriptInputsHidden:
     hatchbackRoot: false
     pickupRoot: false
+    solidBodyMaterial: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -41,9 +42,11 @@
   DefaultScriptInputs:
     - pickupRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       hatchbackRoot: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      solidBodyMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
   InputLines:
     - // @input SceneObject pickupRoot
     - // @input SceneObject hatchbackRoot
+    - // @input Asset.Material solidBodyMaterial
