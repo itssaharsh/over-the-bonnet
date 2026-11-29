@@ -38,8 +38,12 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   /** Eye and edge labels: shown once a vehicle is chosen. */
   setVehicleLabelsVisible(on: boolean): void {
-    this.eyeLabel.getSceneObject().enabled = on
-    this.edgeLabel.getSceneObject().enabled = on
+    if (this.eyeLabel.getSceneObject().enabled !== on) {
+      this.eyeLabel.getSceneObject().enabled = on
+    }
+    if (this.edgeLabel.getSceneObject().enabled !== on) {
+      this.edgeLabel.getSceneObject().enabled = on
+    }
   }
 
   setEyeLabel(pos: vec3, text: string, camera: vec3): void {
@@ -54,6 +58,13 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   setTagVisible(on: boolean): void {
     this.stateTag.enabled = on
+  }
+
+  /** Tag pose on the front face (local to FrontFace) and its size factor (1 = authored size). */
+  placeTag(localPos: vec3, scale: number): void {
+    const t = this.stateTag.getTransform()
+    t.setLocalPosition(localPos)
+    t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
   /** The big word and the two numbers under it. */
@@ -79,6 +90,13 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   setAgeLabel(text: string): void {
     this.ageLabel.text = text
+  }
+
+  setAgeLabelVisible(on: boolean): void {
+    const o = this.ageLabel.getSceneObject()
+    if (o.enabled !== on) {
+      o.enabled = on
+    }
   }
 
   /**

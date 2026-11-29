@@ -15,7 +15,7 @@ export class OtbC8Summary extends Scenario {
     expect(pickup.includes("the ground: 1,146 cm [1, 5, 6]")).toBe(true)
     expect(pickup.includes("a 30 cm thing: 848 cm [1, 5, 6]")).toBe(true)
     expect(pickup.includes("a 50 cm thing: 650 cm [1, 5, 6]")).toBe(true)
-    expect(pickup.includes("a standing two-year-old (87.1 cm [8]): 282 cm [1, 5, 6]")).toBe(true)
+    expect(pickup.includes("a standing two-year-old [8]: 282 cm [1, 5, 6]")).toBe(true)
 
     await ix.pinch("SummaryButton") // pinching again hides it
     expect(enabled("SummaryPanel")).toBe(false)

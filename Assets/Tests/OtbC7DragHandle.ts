@@ -1,7 +1,18 @@
 /** Done criterion 7: dragging a bonnet-edge handle up or down moves the sight line, the hidden strip and the numbers at once, and the edge's source number changes to "set by you". */
+import {TALL_PICKUP} from "../Scripts/VehicleConfig"
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {chooseVehicle, freshStart, inFrontOfEdge, main, OtbInteractor, setHead, tagNumbers, text} from "./OtbLeafHelpers"
+import {
+  chooseVehicle,
+  figureLabel,
+  freshStart,
+  inFrontOfEdge,
+  main,
+  OtbInteractor,
+  setHead,
+  tagNumbers,
+  text,
+} from "./OtbLeafHelpers"
 
 @component
 export class OtbC7DragHandle extends Scenario {
@@ -9,10 +20,11 @@ export class OtbC7DragHandle extends Scenario {
     const ix = new OtbInteractor()
     await freshStart()
     await chooseVehicle(ix, "TallPickupButton")
-    await setHead(inFrontOfEdge(60, 87.1, 100), inFrontOfEdge(94.7, 115.6, 0))
+    const halfWidth = TALL_PICKUP.edgeWidth.value / 2
+    await setHead(inFrontOfEdge(60, 87.1, 100), inFrontOfEdge(halfWidth, TALL_PICKUP.bonnetEdgeHeight.value, 0))
     const before = main().getLastEvaluation()!
     const numbersBefore = tagNumbers()
-    expect(text("EdgeLabel")).toBe("bonnet edge 115.6 cm [1]")
+    expect(text("EdgeLabel")).toBe(figureLabel("bonnet edge", TALL_PICKUP.bonnetEdgeHeight))
     expect(main().isEdgeSetByYou()).toBe(false)
 
     await ix.dragBy("EdgeHandleRight", new vec3(0, 10, 0), 600)

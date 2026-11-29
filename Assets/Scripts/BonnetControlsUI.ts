@@ -59,6 +59,11 @@ export class BonnetControlsUI extends BaseScriptComponent {
     return this.saveEyeButton.enabled
   }
 
+  /** Summary button pose on the front face (local to FrontFace), under the tag. */
+  placeSummary(localPos: vec3): void {
+    this.summaryButton.getTransform().setLocalPosition(localPos)
+  }
+
   setSummaryVisible(on: boolean): void {
     if (this.summaryButton.enabled !== on) {
       this.summaryButton.enabled = on

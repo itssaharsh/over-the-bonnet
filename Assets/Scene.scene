@@ -4,8 +4,10 @@
     - !<own> 00000000-0000-0065-0000-000000000064
     - !<own> 0005641c-028d-459a-0000-000000014b4d
     - !<own> f5d74682-203a-4970-81ea-9fa7b88c96bb
-    - !<own> 62e21b4a-ac58-41d8-af19-496cac86152a
     - !<own> 2a7b190b-1596-49e4-85f9-792a8d7c0b4e
+    - !<own> 04e5882a-8a02-448e-9cec-e16e4609906c
+    - !<own> 98bdc9a2-e97a-40d9-a2a1-fc4978665e8b
+    - !<own> 5fb5f8a3-8766-4dd6-89b2-2c51f8ffa0b8
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -228,10 +230,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -6.500000
-    bottom: -2.000000
-    right: 6.500000
-    top: 2.000000
+    left: -6.800000
+    bottom: -1.100000
+    right: 6.800000
+    top: 1.100000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -290,6 +292,21 @@
     CapitalizationOverride: None
   DepthTest: false
   TwoSided: false
+- !<SceneObject/04e5882a-8a02-448e-9cec-e16e4609906c>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5411592e-abe3-4afd-87ac-3186e6091f68
 - !<SceneObject/05147ea1-cb6b-4629-9484-199a4aa4d92a>
   PrefabRemaps:
     []
@@ -562,7 +579,7 @@
       _themeOverride: Inherited
       autoShowHide: false
       _appearance: ""
-      _innerSize: !<Vec2> {x: 60.000000, y: 26.000000}
+      _innerSize: !<Vec2> {x: 40.000000, y: 24.000000}
       _padding: !<Vec2> {x: 0.000000, y: 0.000000}
       _allowScaling: false
       allowNonUniformScaling: false
@@ -621,7 +638,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -5.500000, z: 0.000000}
+    Position: {x: 0.000000, y: -5.000000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -981,22 +998,6 @@
     []
   Components:
     - !<own> c9d07bb0-0752-40cb-bb90-09be611bc275
-- !<ScriptComponent/1ce44773-7b52-4947-9a8e-bf2d47ad8f67>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<RenderMeshVisual/1e22da0e-6bd5-4dcd-8e0f-45215d366421>
   PrefabRemaps:
     []
@@ -1180,7 +1181,7 @@
   ScriptInputs:
     "":
       _renderOrder: 0
-      _size: !<Vec3> {x: 22.000000, y: 9.000000, z: 2.000000}
+      _size: !<Vec3> {x: 17.000000, y: 8.000000, z: 2.000000}
       _inactive: false
       _playAudio: false
       _hasShadow: false
@@ -1225,10 +1226,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -26.000000
-    bottom: -2.500000
-    right: 26.000000
-    top: 2.500000
+    left: -17.000000
+    bottom: -2.300000
+    right: 17.000000
+    top: 2.300000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -1433,6 +1434,8 @@
     - !<own> c57f1760-37a2-4614-ab8d-a4bd49e4f75f
     - !<own> 6b403e63-46a2-4603-b9b5-be7177e3ce25
     - !<own> f83f60c5-a5d8-4768-ac51-bb765f2cad48
+    - !<own> ddad34b4-b74f-4698-a809-5125de4fe63f
+    - !<own> 3b936862-127c-4a36-9e31-2159f58b012e
   Components:
     - !<own> 55c85f7f-2e6e-4233-be22-2107d22caca6
     - !<own> f6d593a0-5b01-4a90-a838-3c21fd3aa43b
@@ -1461,10 +1464,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -9.000000
-    bottom: -2.600000
-    right: 9.000000
-    top: 2.600000
+    left: -7.000000
+    bottom: -2.300000
+    right: 7.000000
+    top: 2.300000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -1649,7 +1652,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -1812,6 +1815,21 @@
     - !<own> 54130007-65c1-48d3-b9df-0866d8112e01
   Components:
     []
+- !<SceneObject/3b936862-127c-4a36-9e31-2159f58b012e>
+  PrefabRemaps:
+    []
+  Name: SightLineFar
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.800000, y: 0.800000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 45841623-5b91-4935-814e-23de651d2336
 - !<SceneObject/3d74f507-df96-40c9-93b8-1c2686c8d71a>
   PrefabRemaps:
     - 3d74f507-df96-40c9-93b8-1c2686c8d71a: 60d82add-1f3a-47cb-6725-9701fafd3dfd
@@ -1822,7 +1840,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 17.000000, y: -1.000000, z: 0.500000}
+    Position: {x: 9.500000, y: -1.000000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1860,6 +1878,22 @@
     - !<own> 7aa85bd8-d423-42cd-b190-473711e94929
   Components:
     []
+- !<ScriptComponent/408b7bcb-0fd5-41bd-b110-a1cf45f8723b>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/415e924a-5522-4677-a407-06ce86cf7b1b>
   PrefabRemaps:
     []
@@ -1885,7 +1919,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -11.500000, y: -12.000000, z: 0.500000}
+    Position: {x: -8.500000, y: -12.000000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -1923,6 +1957,26 @@
     []
   Components:
     []
+- !<RenderMeshVisual/45841623-5b91-4935-814e-23de651d2336>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: -50
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> 30700174-b9e2-4b89-9262-d9ab4b345312
+  Mesh: !<reference> ae3ecf89-5d67-402b-a6ee-7449ec1d1e2f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/463cca91-e394-4d27-b232-72768cc4459c>
   PrefabRemaps:
     []
@@ -2013,7 +2067,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2063,7 +2117,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2144,6 +2198,22 @@
     - !<own> 8363e9a6-cd83-4889-abd4-6521e394f244
   Components:
     []
+- !<ScriptComponent/5411592e-abe3-4afd-87ac-3186e6091f68>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/54130007-65c1-48d3-b9df-0866d8112e01>
   PrefabRemaps:
     []
@@ -2196,7 +2266,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2231,7 +2301,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2246,6 +2316,22 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<ScriptComponent/5bea2d8f-278c-4bc8-bcf2-5c287ba63233>
+  PrefabRemaps:
+    []
+  Name: LeafIndex
+  Enabled: true
+  ScriptAsset: !<reference> 681be237-ca48-42c0-b37b-9076055e97a3
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/5c959b00-8e1a-4317-9c7c-fdee03e52758>
   PrefabRemaps:
     - 25e7897a-2bd2-4e36-bf31-58f08a8898cd: 14be6101-4afd-4eaa-59a2-6c1d0fa0afa5
@@ -2256,7 +2342,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: -17.000000, y: -1.000000, z: 0.500000}
+    Position: {x: -9.500000, y: -1.000000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2303,6 +2389,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/5fb5f8a3-8766-4dd6-89b2-2c51f8ffa0b8>
+  PrefabRemaps:
+    []
+  Name: LeafIndex
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5bea2d8f-278c-4bc8-bcf2-5c287ba63233
 - !<ScriptComponent/62967490-d66e-4479-8829-e5c9da5b5b57>
   PrefabRemaps:
     []
@@ -2342,21 +2443,6 @@
     []
   Components:
     - !<own> 483c8b6e-5aa1-4e28-b867-e04d025de5e6
-- !<SceneObject/62e21b4a-ac58-41d8-af19-496cac86152a>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 1ce44773-7b52-4947-9a8e-bf2d47ad8f67
 - !<SceneObject/6489541b-9138-4bde-a8e8-508387ea37d2>
   PrefabRemaps:
     []
@@ -2497,7 +2583,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2546,7 +2632,6 @@
     _tiltUpThreshold: true
     _tiltDownThreshold: true
     _following: true
-    _showCloseButton: true
     _enableInteractionPlane: true
     _interactionPlaneOffset: true
     _interactionPlanePadding: true
@@ -2558,7 +2643,7 @@
       _themeOverride: Inherited
       autoShowHide: false
       _appearance: ""
-      _innerSize: !<Vec2> {x: 42.000000, y: 34.000000}
+      _innerSize: !<Vec2> {x: 36.000000, y: 31.000000}
       _padding: !<Vec2> {x: 0.000000, y: 0.000000}
       _allowScaling: false
       allowNonUniformScaling: false
@@ -2587,7 +2672,7 @@
       _tiltUpThreshold: !<float> 25.000000
       _tiltDownThreshold: !<float> 35.000000
       _following: false
-      _showCloseButton: false
+      _showCloseButton: true
       _enableInteractionPlane: true
       _interactionPlaneOffset: !<Vec3> {x: 0.000000, y: 0.000000, z: 0.000000}
       _interactionPlanePadding: !<Vec2> {x: 0.000000, y: 0.000000}
@@ -2602,7 +2687,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 4.000000, z: 0.000000}
+    Position: {x: 0.000000, y: 5.500000, z: 0.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -2638,7 +2723,7 @@
   ScriptInputs:
     "":
       _renderOrder: 0
-      _size: !<Vec3> {x: 15.000000, y: 6.500000, z: 2.000000}
+      _size: !<Vec3> {x: 15.000000, y: 6.000000, z: 2.000000}
       _inactive: false
       _playAudio: false
       _hasShadow: false
@@ -2749,7 +2834,7 @@
   ScriptInputs:
     "":
       _renderOrder: 0
-      _size: !<Vec3> {x: 15.000000, y: 6.500000, z: 2.000000}
+      _size: !<Vec3> {x: 15.000000, y: 6.000000, z: 2.000000}
       _inactive: false
       _playAudio: false
       _hasShadow: false
@@ -2792,7 +2877,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -2893,10 +2978,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -6.500000
-    bottom: -2.000000
-    right: 6.500000
-    top: 2.000000
+    left: -6.800000
+    bottom: -1.100000
+    right: 6.800000
+    top: 1.100000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -3022,10 +3107,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -20.000000
-    bottom: -7.500000
-    right: 20.000000
-    top: 7.500000
+    left: -17.000000
+    bottom: -8.500000
+    right: 17.000000
+    top: 8.500000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -3134,6 +3219,22 @@
     - !<own> f666b5eb-6a03-4db0-9d84-5b34c6e8905a
   Components:
     []
+- !<ScriptComponent/75eaa19c-7a3a-4937-9b10-94012dfec718>
+  PrefabRemaps:
+    []
+  Name: AgentInteractScript
+  Enabled: true
+  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/7605c62c-4c45-4fc0-b364-2d76d26f2b82>
   PrefabRemaps:
     []
@@ -3398,7 +3499,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -3483,10 +3584,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -9.000000
-    bottom: -2.600000
-    right: 9.000000
-    top: 2.600000
+    left: -7.000000
+    bottom: -2.300000
+    right: 7.000000
+    top: 2.300000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -3635,10 +3736,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -10.000000
-    bottom: -2.600000
-    right: 10.000000
-    top: 2.600000
+    left: -6.000000
+    bottom: -2.000000
+    right: 6.000000
+    top: 2.000000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -3719,7 +3820,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 1.500000, z: 0.500000}
+    Position: {x: 0.000000, y: 0.500000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -3819,6 +3920,22 @@
     - !<own> a4de4ce7-f468-4966-8a06-e29eea60c023
   Components:
     []
+- !<SceneObject/98bdc9a2-e97a-40d9-a2a1-fc4978665e8b>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 408b7bcb-0fd5-41bd-b110-a1cf45f8723b
+    - !<own> 75eaa19c-7a3a-4937-9b10-94012dfec718
 - !<SceneObject/99670426-4afb-4276-abc7-0800100f47dd>
   PrefabRemaps:
     []
@@ -3915,7 +4032,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -3933,9 +4050,9 @@
   PreferredStyle: Regular
   LayoutRect:
     left: -15.000000
-    bottom: -5.000000
+    bottom: -4.500000
     right: 15.000000
-    top: 5.000000
+    top: 4.500000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -4204,7 +4321,7 @@
   ScriptInputs:
     "":
       _renderOrder: 0
-      _size: !<Vec3> {x: 24.000000, y: 9.000000, z: 2.000000}
+      _size: !<Vec3> {x: 14.000000, y: 6.500000, z: 2.000000}
       _inactive: false
       _playAudio: false
       _hasShadow: false
@@ -4232,7 +4349,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -4249,10 +4366,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -12.000000
-    bottom: -2.000000
-    right: 12.000000
-    top: 2.000000
+    left: -5.000000
+    bottom: -2.600000
+    right: 5.000000
+    top: 2.600000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -4326,6 +4443,26 @@
     - !<own> f6687ab7-52ac-408d-a892-8a9559125450
   Components:
     []
+- !<RenderMeshVisual/acb05fd2-7875-4d49-8795-836ca7a2fa9d>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: -50
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> f89fe550-6b42-497c-b4d5-8a782ad1162d
+  Mesh: !<reference> ae3ecf89-5d67-402b-a6ee-7449ec1d1e2f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<SceneObject/af006091-b612-462e-a010-3d1daff4f9a7>
   PrefabRemaps:
     []
@@ -4617,7 +4754,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -4639,7 +4776,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 8.000000, z: 0.500000}
+    Position: {x: 0.000000, y: 7.500000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -4800,7 +4937,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -5092,7 +5229,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -5201,6 +5338,21 @@
     - !<own> d4a9c5e3-fe96-4824-9b20-59f5ad39eabd
   Components:
     []
+- !<SceneObject/ddad34b4-b74f-4698-a809-5125de4fe63f>
+  PrefabRemaps:
+    []
+  Name: EyeStalk
+  Enabled: false
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: -10.000000, z: -494.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 0.350000, y: 0.350000, z: 10.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> acb05fd2-7875-4d49-8795-836ca7a2fa9d
 - !<RenderMeshVisual/e1031f7e-3474-489f-a529-282f7192f812>
   PrefabRemaps:
     []
@@ -5275,10 +5427,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -28.000000
-    bottom: -3.500000
-    right: 28.000000
-    top: 3.500000
+    left: -18.000000
+    bottom: -2.600000
+    right: 18.000000
+    top: 2.600000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -5420,7 +5572,7 @@
     []
   Name: Text
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: 20
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -5437,10 +5589,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -17.000000
-    bottom: -3.500000
-    right: 17.000000
-    top: 3.500000
+    left: -18.000000
+    bottom: -5.000000
+    right: 18.000000
+    top: 5.000000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -5524,7 +5676,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 11.500000, y: -12.000000, z: 0.500000}
+    Position: {x: 8.500000, y: -12.000000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -5539,7 +5691,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 13.000000, z: 0.500000}
+    Position: {x: 0.000000, y: 12.500000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -5568,7 +5720,7 @@
     []
   Name: Render Mesh Visual
   Enabled: true
-  RenderOrder: 0
+  RenderOrder: -50
   StretchMode: Stretch
   VerticalAlignment: Center
   HorizontalAlignment: Center
@@ -5605,10 +5757,10 @@
   FontSource: !<reference> 00000000-0000-0000-0000-000000000000
   PreferredStyle: Regular
   LayoutRect:
-    left: -20.000000
-    bottom: -2.200000
-    right: 20.000000
-    top: 2.200000
+    left: -17.000000
+    bottom: -2.000000
+    right: 17.000000
+    top: 2.000000
   DebugRenderLayoutRect: false
   OverflowVertical: Overflow
   OverflowHorizontal: Overflow
@@ -5850,7 +6002,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -9.500000, z: 0.500000}
+    Position: {x: 0.000000, y: -8.500000, z: 0.500000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -5871,10 +6023,12 @@
   ScriptInputs:
     "":
       eyeMarker: !<reference.SceneObject> b96a1f20-bf2f-4fb2-8fc3-0ee5da5c9ee6
+      eyeStalk: !<reference.SceneObject> ddad34b4-b74f-4698-a809-5125de4fe63f
       edgeLine: !<reference.SceneObject> 498ab0ba-6544-437e-a1ef-d58ebc116fce
       handleA: !<reference.SceneObject> 7f7b3413-47fb-4ede-86cf-362713583ba8
       handleB: !<reference.SceneObject> 415e924a-5522-4677-a407-06ce86cf7b1b
       sightLine: !<reference.SceneObject> d7675240-cf84-47e8-b00d-60acb5f26083
+      sightLineFar: !<reference.SceneObject> 3b936862-127c-4a36-9e31-2159f58b012e
       hiddenStrip: !<reference.SceneObject> f7d8f385-8f01-4746-b8ce-9837b2525bd2
       myHeightMark: !<reference.SceneObject> c57f1760-37a2-4614-ab8d-a4bd49e4f75f
       ageRuler: !<reference.SceneObject> 519bc732-2b72-4de4-8e03-30ad20af16c3
@@ -5954,7 +6108,7 @@
   ScriptInputs:
     "":
       _renderOrder: 0
-      _size: !<Vec3> {x: 22.000000, y: 9.000000, z: 2.000000}
+      _size: !<Vec3> {x: 17.000000, y: 8.000000, z: 2.000000}
       _inactive: false
       _playAudio: false
       _hasShadow: false

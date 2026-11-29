@@ -1,12 +1,14 @@
 /**
  * OverlayVisuals — the drawn geometry of Over the Bonnet (no text).
  *
- * Owns: the driver's eye marker, the bonnet-edge line and its two grab handles
+ * Owns: the driver's eye marker (and the thin stalk up to its label), the
+ * bonnet-edge line and its two grab handles
  * (SIK Interactable + InteractableManipulation, created here on the authored
  * handle objects), the sight line, the tinted hidden strip (a runtime quad),
  * the my-height mark on the ground, and the slim upright ruler with the
  * two-year-old mark.
- * Expects @inputs: eyeMarker, edgeLine, handleA, handleB, sightLine,
+ * Expects @inputs: eyeMarker, eyeStalk, edgeLine, handleA, handleB, sightLine,
+ * sightLineFar (the sight line is drawn in two pieces, with a gap at the head),
  * hiddenStrip, myHeightMark, ageRuler (all authored in the scene).
  * Emits: onHandleGrabbed when either handle is grabbed or moved by hand.
  * All points are world space, centimetres.
@@ -23,6 +25,9 @@ export class OverlayVisuals extends BaseScriptComponent {
   eyeMarker: SceneObject
 
   @input
+  eyeStalk: SceneObject
+
+  @input
   edgeLine: SceneObject
 
   @input
@@ -33,6 +38,9 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   @input
   sightLine: SceneObject
+
+  @input
+  sightLineFar: SceneObject
 
   @input
   hiddenStrip: SceneObject
@@ -94,10 +102,12 @@ export class OverlayVisuals extends BaseScriptComponent {
   private checkInputs(): boolean {
     const missing: string[] = []
     if (isNull(this.eyeMarker)) missing.push("eyeMarker")
+    if (isNull(this.eyeStalk)) missing.push("eyeStalk")
     if (isNull(this.edgeLine)) missing.push("edgeLine")
     if (isNull(this.handleA)) missing.push("handleA")
     if (isNull(this.handleB)) missing.push("handleB")
     if (isNull(this.sightLine)) missing.push("sightLine")
+    if (isNull(this.sightLineFar)) missing.push("sightLineFar")
     if (isNull(this.hiddenStrip)) missing.push("hiddenStrip")
     if (isNull(this.myHeightMark)) missing.push("myHeightMark")
     if (isNull(this.ageRuler)) missing.push("ageRuler")
@@ -144,6 +154,9 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   setVehicleMarkersVisible(on: boolean): void {
     this.eyeMarker.enabled = on
+    if (!on) {
+      this.eyeStalk.enabled = false
+    }
     this.edgeLine.enabled = on
     this.handleA.enabled = on
     this.handleB.enabled = on
@@ -151,6 +164,14 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   setEye(p: vec3): void {
     this.eyeMarker.getTransform().setWorldPosition(p)
+  }
+
+  /** Thin upright stalk from the eye marker to its raised label (hidden when the label sits just above the dot). */
+  setEyeStalk(from: vec3, to: vec3, visible: boolean): void {
+    this.eyeStalk.enabled = visible
+    if (visible) {
+      this.drawSegment(this.eyeStalk, from, to, LENS.stalkThickness)
+    }
   }
 
   /** World positions of the two edge ends (the handles). */
@@ -182,13 +203,38 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   setOverlaysVisible(on: boolean): void {
     this.sightLine.enabled = on
+    this.sightLineFar.enabled = on
     this.hiddenStrip.enabled = on
     this.myHeightMark.enabled = on
     this.ageRuler.enabled = on
   }
 
-  setSightLine(from: vec3, to: vec3): void {
-    this.drawSegment(this.sightLine, from, to, LENS.lineThickness)
+  /**
+   * Sight line from `from` (the eye) to `to` (where it meets the ground). It is
+   * drawn in two pieces with a gap of `gap` cm (horizontal) either side of the
+   * head, so a line passing right by the head does not fill the view with its
+   * own thickness. gap = 0 draws it whole.
+   */
+  setSightLine(from: vec3, to: vec3, head: vec3, gap: number): void {
+    const d = to.sub(from)
+    const len = Math.hypot(d.x, d.z)
+    if (gap <= 0 || len < 1e-3) {
+      this.drawSegment(this.sightLine, from, to, LENS.lineThickness)
+      this.sightLineFar.enabled = false
+      return
+    }
+    const at = (p: number): vec3 => from.add(d.uniformScale(p / len))
+    const t = ((head.x - from.x) * d.x + (head.z - from.z) * d.z) / len
+    const nearEnd = Math.min(len, t - gap)
+    const farStart = Math.max(0, t + gap)
+    this.sightLine.enabled = nearEnd > 0
+    if (nearEnd > 0) {
+      this.drawSegment(this.sightLine, from, at(nearEnd), LENS.lineThickness)
+    }
+    this.sightLineFar.enabled = farStart < len
+    if (farStart < len) {
+      this.drawSegment(this.sightLineFar, at(farStart), to, LENS.lineThickness)
+    }
   }
 
   /** corners: near A, near B, far B, far A (world, on the ground). */
@@ -223,10 +269,11 @@ export class OverlayVisuals extends BaseScriptComponent {
   }
 
   /**
-   * Slim upright ruler at a bonnet front corner. `base` is the ground point,
-   * `facing` the horizontal direction the ruler faces (out of the vehicle).
+   * Slim upright ruler on the bonnet front, beside the state tag. `base` is the
+   * ground point, `facing` the horizontal direction the ruler faces (out of the
+   * vehicle). Heights stay true; only the age label grows by `labelScale`.
    */
-  setRuler(base: vec3, facing: vec3, ageHeight: number): void {
+  setRuler(base: vec3, facing: vec3, ageHeight: number, labelScale: number): void {
     const t = this.ageRuler.getTransform()
     t.setWorldPosition(base)
     const flat = new vec3(facing.x, 0, facing.z)
@@ -238,7 +285,11 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.placeLocal("AgeMarkTick", new vec3(0, ageHeight, 0), new vec3(LENS.ageTickLength, 1, 1))
     const label = findDescendant(this.ageRuler, "AgeMarkLabel")
     if (label) {
-      label.getTransform().setLocalPosition(new vec3(LENS.ageTickLength / 2 + 13, ageHeight, 0))
+      const lt = label.getTransform()
+      // Left of the bar (towards the tag, inside the view), just above the tick.
+      lt.setLocalPosition(new vec3(-(LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + 1 + 2.6 * labelScale, 0))
+      lt.setLocalRotation(quat.quatIdentity())
+      lt.setLocalScale(vec3.one().uniformScale(labelScale))
     }
   }
 

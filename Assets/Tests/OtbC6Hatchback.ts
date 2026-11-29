@@ -11,7 +11,7 @@ export class OtbC6Hatchback extends Scenario {
     await chooseVehicle(ix, "HatchbackButton")
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 87.1 cm\nnothing below 57.6 cm shows here [5, 6, 7]")
+    expect(tagNumbers()).toBe("your head 87.1 cm\nhidden below 57.6 cm here\n[5, 6, 7]")
 
     let hiddenAbove = false
     await moveHeadHeight(0, 100, 87.1, 57.7, () => {

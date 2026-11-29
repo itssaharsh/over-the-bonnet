@@ -31,11 +31,13 @@
     ageRuler: false
     edgeLine: false
     eyeMarker: false
+    eyeStalk: false
     handleA: false
     handleB: false
     hiddenStrip: false
     myHeightMark: false
     sightLine: false
+    sightLineFar: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -46,10 +48,12 @@
     []
   DefaultScriptInputs:
     - eyeMarker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      eyeStalk: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       edgeLine: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       handleA: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       handleB: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       sightLine: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      sightLineFar: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       hiddenStrip: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       myHeightMark: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       ageRuler: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
@@ -58,10 +62,12 @@
       {}
   InputLines:
     - // @input SceneObject eyeMarker
+    - // @input SceneObject eyeStalk
     - // @input SceneObject edgeLine
     - // @input SceneObject handleA
     - // @input SceneObject handleB
     - // @input SceneObject sightLine
+    - // @input SceneObject sightLineFar
     - // @input SceneObject hiddenStrip
     - // @input SceneObject myHeightMark
     - // @input SceneObject ageRuler

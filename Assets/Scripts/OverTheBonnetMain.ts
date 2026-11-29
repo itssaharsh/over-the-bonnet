@@ -61,6 +61,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private edgeSetByYou = false
   private last: SightEvaluation | null = null
   private lastSummaryRows: string[] = []
+  /** Frames since the Lens started (the chooser is re-placed every frame while the head pose settles). */
+  private chooserFrames = 0
+  /** Where the front-face group sits: world point on the edge in line with the wearer, and its size factor. */
+  private frontPoint: vec3 = vec3.zero()
+  private frontEdgeHeight = 0
+  private frontScale = 1
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
@@ -87,7 +93,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.onSummary.add(() => this.toggleSummary())
     this.summary.onSwitchVehicle.add(() => this.switchVehicle())
     this.summary.onStartAgain.add(() => this.startAgain())
-    this.labels.setAgeLabel(`age 2 · ${Math.round(CHILD_AGE_2.value)} cm ${CHILD_AGE_2.source}`)
+    this.labels.setAgeLabel(`age 2\n${Math.round(CHILD_AGE_2.value)} cm ${CHILD_AGE_2.source}`)
     this.ready = true
     this.startAgain()
     print("[OverTheBonnet] ready")
@@ -112,6 +118,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.setSummaryVisible(false)
     this.summary.hide()
     this.chooser.hide()
+    // Placed once on the next frame. (The per-frame settle window only runs at Lens
+    // start, while the head pose settles; after Start again the pose is good, and a
+    // chooser that followed the head would move away from a reaching hand.)
     this.chooserPending = true
   }
 
@@ -119,6 +128,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   switchVehicle(): void {
     this.summary.hide()
     this.placeChooser()
+    this.chooserFrames = LENS.chooserSettleFrames
   }
 
   chooseVehicle(id: string): void {
@@ -138,9 +148,6 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.visuals.setVehicleMarkersVisible(true)
     this.labels.setVehicleLabelsVisible(true)
     this.controls.setSummaryVisible(true)
-    this.frontFace
-      .getTransform()
-      .setLocalPosition(new vec3(0, v.bonnetEdgeHeight.value - LENS.tagTopGap - LENS.tagHeight / 2, 1))
     const anchorRot = this.vehicleAnchor.getTransform().getWorldRotation()
     this.controls.placeSaveEye(
       this.localToWorld(
@@ -178,13 +185,18 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.summary.hide()
       return
     }
-    const v = this.vehicle
-    const pos = this.localToWorld(
-      new vec3(-(v.edgeWidth.value / 2 + LENS.summaryCardSideGap), LENS.summaryCardHeight, LENS.summaryCardAhead),
-    )
+    // In line with the wearer towards the bonnet front, 0.75 to 1.1 m away and a
+    // little below eye level, so the card (a control) is inside the narrow view.
     const head = this.headPosition()
+    const flat = new vec3(this.frontPoint.x - head.x, 0, this.frontPoint.z - head.z)
+    const dir = flat.length > 1 ? flat.normalize() : this.flatForward()
+    const d = Math.min(
+      LENS.summaryCardMaxDistance,
+      Math.max(LENS.summaryCardMinDistance, flat.length - LENS.summaryCardFrontGap),
+    )
+    const pos = new vec3(head.x + dir.x * d, head.y - LENS.summaryCardDropRatio * d, head.z + dir.z * d)
     this.refreshSummary()
-    this.summary.showAt(pos, yawTowards(head.sub(pos)))
+    this.summary.showAt(pos, yawTowards(dir.uniformScale(-1)))
   }
 
   // ---------------- per frame ----------------
@@ -193,12 +205,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     if (!this.ready) {
       return
     }
-    if (this.chooserPending && !this.vehicle) {
-      this.placeChooser()
-      this.chooserPending = false
-    }
     const v = this.vehicle
     if (!v) {
+      this.keepChooserInView()
       return
     }
     const head = this.headPosition()
@@ -213,6 +222,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     this.visuals.setEye(eye)
     this.visuals.drawEdge(ends[0], ends[1])
+    this.layoutFront(ends, head)
 
     const e = evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(head), LENS.groundY, {
       zoneDepth: LENS.zoneDepth,
@@ -224,20 +234,29 @@ export class OverTheBonnetMain extends BaseScriptComponent {
 
     const eyeSrc = this.eyeSaved ? `(${SET_BY_YOU})` : v.driverEyeHeight.source
     const edgeSrc = this.edgeSetByYou ? `(${SET_BY_YOU})` : v.bonnetEdgeHeight.source
-    this.labels.setEyeLabel(eye.add(new vec3(0, 5, 0)), `driver's eye ${formatTenthCm(s.eyeHeight)} cm ${eyeSrc}`, head)
-    const mid = ends[0].add(ends[1]).uniformScale(0.5)
+    this.placeEyeLabel(eye, head, e.inFront, `driver's eye ${formatTenthCm(s.eyeHeight)} cm ${eyeSrc}`)
     this.labels.setEdgeLabel(
-      mid.add(new vec3(0, 7, 0)),
+      this.frontFaceToWorld(new vec3(LENS.tagOffsetX * this.frontScale, this.frontEdgeHeight + 6 * this.frontScale, 0)),
       `bonnet edge ${formatTenthCm(s.edgeHeight)} cm ${edgeSrc}`,
       head,
     )
 
+    // While the summary card is open, the floating labels and the tag step back
+    // (they draw on top of everything and would land on the card).
+    const cardOpen = this.summary.isOpen()
+    this.labels.setVehicleLabelsVisible(!cardOpen)
+    this.labels.setAgeLabelVisible(!cardOpen)
     const show = e.inFront
     this.visuals.setOverlaysVisible(show)
-    this.labels.setTagVisible(show)
+    this.labels.setTagVisible(show && !cardOpen)
     if (show) {
       const srcs = this.lineSources(v)
-      this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd))
+      // Gap round the head: up to lineGapMax cm each side when the line passes within lineGapBand cm of the head.
+      const miss = Math.abs(e.lineHeightAtHead - e.headHeight)
+      // Always split at the head (lineGapMin): the piece in front of the wearer then sorts
+      // behind the tag text instead of drawing over it.
+      const gap = Math.max(LENS.lineGapMin, LENS.lineGapMax * Math.max(0, Math.min(1, 1 - miss / LENS.lineGapBand)))
+      this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap)
       this.visuals.setHiddenStrip(e.stripCorners.map((c) => toVec3(c)))
       const rayDir = new vec3(head.x - eye.x, 0, head.z - eye.z)
       const markVisible = !e.beyondEnds
@@ -247,17 +266,26 @@ export class OverTheBonnetMain extends BaseScriptComponent {
         e.headHeight >= s.edgeHeight
           ? `your height now: never fully hidden\n(taller than the edge)`
           : `your height now first shows here\n${formatWholeCm(e.myHeightDistance)} cm from the edge ${srcs}`
-      this.labels.setMyHeightLabel(mark.add(new vec3(0, 9, 0)), markText, head, markVisible)
-      this.placeRuler(ends, e)
-      const second = e.beyondEnds
-        ? `past the end of the bonnet edge: nothing here is hidden`
-        : `nothing below ${formatTenthCm(e.lineHeightAtHead)} cm shows here ${srcs}`
-      this.labels.setTag(e.hidden, `your head ${formatTenthCm(e.headHeight)} cm\n${second}`)
+      this.labels.setMyHeightLabel(mark.add(new vec3(0, 9, 0)), markText, head, markVisible && !cardOpen)
+      this.placeRuler()
+      const numbers = e.beyondEnds
+        ? `your head ${formatTenthCm(e.headHeight)} cm\npast the bonnet's end:\nnothing here is hidden`
+        : `your head ${formatTenthCm(e.headHeight)} cm\nhidden below ${formatTenthCm(e.lineHeightAtHead)} cm here\n${srcs}`
+      this.labels.setTag(e.hidden, numbers)
     } else {
       this.labels.setMyHeightLabel(vec3.zero(), "", head, false)
     }
 
-    this.controls.setSaveEyeVisible(!this.eyeSaved && this.inDriverSeat(head, v))
+    // Save my eye: appears in front of the head when you sit in the seat (placed once, then it stays put).
+    const wantSave = !this.eyeSaved && this.inDriverSeat(head, v)
+    if (wantSave && !this.controls.isSaveEyeVisible()) {
+      const f = this.flatForward()
+      this.controls.placeSaveEye(
+        head.add(f.uniformScale(LENS.saveButtonAhead)).add(new vec3(0, -LENS.saveButtonDrop, 0)),
+        yawTowards(f.uniformScale(-1)),
+      )
+    }
+    this.controls.setSaveEyeVisible(wantSave)
     if (this.summary.isOpen()) {
       this.refreshSummary()
     }
@@ -278,19 +306,20 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const rows: string[] = []
     for (let i = 0; i < SUMMARY_ROWS.length; i++) {
       const r = SUMMARY_ROWS[i]
-      const label = r.heightSource ? `${r.label} (${formatTenthCm(r.height)} cm ${r.heightSource})` : r.label
+      const label = r.heightSource ? `${r.label} ${r.heightSource}` : r.label
       const value = values[i]
       if (value === null) {
-        rows.push(`${label}: never fully hidden (taller than the ${formatTenthCm(s.edgeHeight)} cm edge ${edgeSrc})`)
+        rows.push(`${label}: never fully hidden`)
+        rows.push(`    (taller than the ${formatTenthCm(s.edgeHeight)} cm edge ${edgeSrc})`)
       } else {
         rows.push(`${label}: ${formatWholeCm(value)} cm ${srcs}`)
       }
     }
     rows.push("")
-    rows.push("Worked out from the eye point and the two edge ends.")
+    rows.push("Worked out live from the eye and edge points.")
     rows.push("Geometry only: it does not replace looking.")
     this.lastSummaryRows = rows
-    this.summary.setContent(`${v.label}: how far in front of the bonnet edge stays hidden`, rows)
+    this.summary.setContent(`${v.label}: hidden in front of the bonnet edge`, rows)
   }
 
   // ---------------- placement helpers ----------------
@@ -310,6 +339,68 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const f = this.flatForward()
     const pos = head.add(f.uniformScale(LENS.chooserDistance)).add(new vec3(0, -LENS.chooserDrop, 0))
     this.chooser.showAt(pos, yawTowards(f.uniformScale(-1)))
+    this.chooserPending = false
+  }
+
+  /**
+   * Start state: the vehicle buttons sit straight ahead. They are re-placed
+   * every frame while the head pose settles at start, and again if they end up
+   * off the centre of the view (or out of reach), so they never start cut off.
+   */
+  private keepChooserInView(): void {
+    if (this.chooserPending || this.chooserFrames < LENS.chooserSettleFrames) {
+      this.placeChooser()
+      this.chooserFrames++
+      return
+    }
+    if (!this.chooser.isShown()) {
+      return
+    }
+    const head = this.headPosition()
+    const p = this.chooser.getSceneObject().getTransform().getWorldPosition()
+    const to = new vec3(p.x - head.x, 0, p.z - head.z)
+    const d = to.length
+    const f = this.flatForward()
+    const cos = d > 1e-3 ? to.uniformScale(1 / d).dot(f) : -1
+    const off = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI
+    if (off > LENS.chooserRecenterDegrees || d < 60 || d > 160) {
+      this.placeChooser()
+    }
+  }
+
+  /**
+   * Lays out the front-face group in line with the wearer: the state tag (left of
+   * the line) with the Summary button under it, and the ruler just right of it,
+   * so all three fit the narrow view. The tag grows with distance so its numbers
+   * stay readable; the ruler's heights stay true.
+   */
+  private layoutFront(ends: vec3[], head: vec3): void {
+    const a = this.worldToLocal(ends[0])
+    const b = this.worldToLocal(ends[1])
+    const h = this.worldToLocal(head)
+    const lo = Math.min(a.x, b.x) + LENS.frontEndMargin
+    const hi = Math.max(a.x, b.x) - LENS.frontEndMargin
+    const x = lo <= hi ? Math.max(lo, Math.min(hi, h.x)) : (a.x + b.x) / 2
+    const t = Math.abs(b.x - a.x) > 1e-3 ? (x - a.x) / (b.x - a.x) : 0.5
+    const edgeH = a.y + (b.y - a.y) * t
+    const edgeZ = a.z + (b.z - a.z) * t
+    this.frontPoint = this.localToWorld(new vec3(x, edgeH, edgeZ))
+    this.frontEdgeHeight = edgeH
+    const k = Math.min(LENS.tagMaxScale, Math.max(1, head.distance(this.frontPoint) / LENS.tagReadDistance))
+    this.frontScale = k
+    // The group stands on the bonnet front and turns to face the wearer (yaw
+    // only, at most frontMaxYaw), so its spacing holds when seen from the side.
+    const ft = this.frontFace.getTransform()
+    ft.setLocalPosition(new vec3(x, 0, edgeZ + 1))
+    const yawMax = (LENS.frontMaxYawDegrees * Math.PI) / 180
+    const yaw = Math.max(-yawMax, Math.min(yawMax, Math.atan2(h.x - x, Math.max(1, h.z - edgeZ))))
+    ft.setLocalRotation(quat.angleAxis(yaw, vec3.up()))
+    const tagX = LENS.tagOffsetX * k
+    const tagTop = edgeH - LENS.tagTopGap
+    this.labels.placeTag(new vec3(tagX, tagTop - (k * LENS.tagHeight) / 2, 0), k)
+    this.controls.placeSummary(
+      new vec3(tagX, tagTop - k * LENS.tagHeight - LENS.summaryButtonGap - LENS.summaryButtonHeight / 2, 0.5),
+    )
   }
 
   /** Stand-in placed ahead of the wearer, its front facing them, on the ground. */
@@ -329,6 +420,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     return t.getWorldPosition().add(t.getWorldRotation().multiplyVec3(p))
   }
 
+  private worldToLocal(p: vec3): vec3 {
+    const t = this.vehicleAnchor.getTransform()
+    return t.getWorldRotation().invert().multiplyVec3(p.sub(t.getWorldPosition()))
+  }
+
   private publishedEyeLocal(v: VehicleSpec): vec3 {
     return new vec3(v.eyeLateral.value, v.driverEyeHeight.value, -v.eyeToEdge.value)
   }
@@ -346,16 +442,47 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     return Math.sqrt(dx * dx + dz * dz) <= LENS.seatRadius && Math.abs(head.y - eye.y) <= LENS.seatHeightBand
   }
 
-  /** Ruler at the bonnet front corner on the wearer's right (seen from the front). */
-  private placeRuler(ends: vec3[], e: SightEvaluation): void {
-    const f = toVec3(e.forward)
-    const right = f.uniformScale(-1).cross(vec3.up())
-    const mid = ends[0].add(ends[1]).uniformScale(0.5)
-    const corner = ends[0].sub(mid).dot(right) > ends[1].sub(mid).dot(right) ? ends[0] : ends[1]
-    const out = new vec3(corner.x - mid.x, 0, corner.z - mid.z)
-    const outDir = out.length > 1e-3 ? out.normalize() : right
-    const base = new vec3(corner.x, LENS.groundY, corner.z).add(outDir.uniformScale(LENS.rulerSideGap)).add(f.uniformScale(2))
-    this.visuals.setRuler(base, f, CHILD_AGE_2.value)
+  /**
+   * Eye label. In the seat it floats ahead of the head (the dot is at the head).
+   * From in front it sits above the dot, raised on a thin stalk when needed so
+   * that, seen from the head, it clears the bonnet-edge label instead of
+   * landing on the tag (the dot shows through the clear stand-in body).
+   */
+  private placeEyeLabel(eye: vec3, head: vec3, inFront: boolean, text: string): void {
+    if (head.distance(eye) < LENS.eyeLabelNearDistance) {
+      const pos = head
+        .add(this.flatForward().uniformScale(LENS.eyeLabelSeatAhead))
+        .add(new vec3(0, LENS.eyeLabelSeatRise, 0))
+      this.labels.setEyeLabel(pos, text, head)
+      this.visuals.setEyeStalk(eye, eye, false)
+      return
+    }
+    let lift = LENS.eyeLabelLift
+    const flatEdge = Math.hypot(this.frontPoint.x - head.x, this.frontPoint.z - head.z)
+    const flatEye = Math.hypot(eye.x - head.x, eye.z - head.z)
+    if (inFront && flatEdge > 1 && flatEye > flatEdge) {
+      const edgeLabelScale = Math.min(LENS.labelMaxScale, Math.max(1, flatEdge / LENS.labelReadDistance))
+      const edgeLabelTop = this.frontPoint.y + 6 * this.frontScale + LENS.edgeLabelHalfHeight * edgeLabelScale
+      const eyeLabelScale = Math.min(LENS.labelMaxScale, Math.max(1, flatEye / LENS.labelReadDistance))
+      const clearY = head.y + ((edgeLabelTop + LENS.eyeLabelClearance - head.y) * flatEye) / flatEdge
+      lift = Math.max(lift, clearY + LENS.eyeLabelHalfHeight * eyeLabelScale - eye.y)
+    }
+    const pos = eye.add(new vec3(0, lift, 0))
+    this.labels.setEyeLabel(pos, text, head)
+    const raised = lift > LENS.eyeLabelLift + 3
+    this.visuals.setEyeStalk(eye, pos.add(new vec3(0, -LENS.eyeLabelHalfHeight, 0)), raised)
+  }
+
+  /** Ruler on the bonnet front, just right of the tag as the wearer sees it, in line with the wearer. */
+  private placeRuler(): void {
+    const base = this.frontFaceToWorld(new vec3(LENS.rulerOffsetX * this.frontScale, 0, 2))
+    const facing = this.frontFace.getTransform().getWorldRotation().multiplyVec3(vec3.forward())
+    this.visuals.setRuler(base, facing, CHILD_AGE_2.value, this.frontScale)
+  }
+
+  /** A point in the front-face group's frame (x across, y = height above the ground, z out of the face) in world space. */
+  private frontFaceToWorld(p: vec3): vec3 {
+    return this.frontFace.getTransform().getWorldTransform().multiplyPoint(p)
   }
 
   /** Source numbers behind the sight-line numbers, e.g. "[1, 5, 6]" or "[1] · eye set by you". */

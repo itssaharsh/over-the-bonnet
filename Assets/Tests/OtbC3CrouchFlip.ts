@@ -25,7 +25,7 @@ export class OtbC3CrouchFlip extends Scenario {
     await setHead(inFrontOfEdge(0, 150, 100), bonnetFace())
     expect(enabled("StateTag")).toBe(true)
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 150.0 cm\nnothing below 105.5 cm shows here [1, 5, 6]")
+    expect(tagNumbers()).toBe("your head 150.0 cm\nhidden below 105.5 cm here\n[1, 5, 6]")
 
     // Hold Q: sink 1 cm a frame to the two-year-old mark (87.1 cm), noting where the tag flips.
     let flippedAt = -1

@@ -1,11 +1,11 @@
 /**
  * OtbLeafHelpers — shared steps for the Over the Bonnet LEAF scenarios.
  *
- * STAGED OUTSIDE Assets/ ON PURPOSE: the installed LEAF 4.0.0 imports
- * InteractionKit.lspkg (4.0) while this project runs the legacy
- * SpectaclesInteractionKit 0.18, so Leaf.lspkg does not compile here. Move this
- * folder to Assets/Tests/ once a LEAF build that matches the installed SIK is in
- * the project (see .work/build-report-1.md).
+ * Runs on LEAF 2.0.2, the LEAF release built for the legacy
+ * SpectaclesInteractionKit this project uses (0.18 code, package 2.0.0).
+ * Vehicle figures come from VehicleConfig.ts (the only file that holds them);
+ * the expected outcomes (105.5, 282, 57.6, 1,146 cm ...) are the brief's done
+ * criteria, worked out independently in devpost/sources.md.
  *
  * How the "head" moves: the scenarios play the wearer by driving the camera, the
  * way WASD / Q / E do in Interactive Preview. They switch off the camera's
@@ -18,6 +18,8 @@ import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLe
 import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {findSceneObjectByName, nextFrame, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {OverTheBonnetMain} from "../Scripts/OverTheBonnetMain"
+import {formatTenthCm} from "../Scripts/SightLine"
+import {Figure} from "../Scripts/VehicleConfig"
 
 export class OtbInteractor extends DefaultLeafInteractor {
   /** Pinch a UI Kit button (or any interactable) by its scene object name. */
@@ -145,4 +147,9 @@ export async function moveHeadHeight(
     await setHead(inFrontOfEdge(lateral, h, inFront), bonnetFace())
     onStep(h)
   }
+}
+
+/** A label as the Lens writes it from a published figure, e.g. "bonnet edge <value> cm [1]". */
+export function figureLabel(prefix: string, f: Figure): string {
+  return `${prefix} ${formatTenthCm(f.value)} cm ${f.source}`
 }

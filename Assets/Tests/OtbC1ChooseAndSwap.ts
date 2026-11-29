@@ -1,7 +1,8 @@
 /** Done criterion 1: pinching Tall pickup or Hatchback shows that vehicle with its eye marker and bonnet edge, each labelled with its height and source number; pinching the other swaps it. */
+import {HATCHBACK, TALL_PICKUP} from "../Scripts/VehicleConfig"
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {chooseVehicle, enabled, freshStart, OtbInteractor, text} from "./OtbLeafHelpers"
+import {chooseVehicle, enabled, figureLabel, freshStart, OtbInteractor, text} from "./OtbLeafHelpers"
 
 @component
 export class OtbC1ChooseAndSwap extends Scenario {
@@ -16,8 +17,8 @@ export class OtbC1ChooseAndSwap extends Scenario {
     expect(enabled("HatchbackStandIn")).toBe(false)
     expect(enabled("EyeMarker")).toBe(true)
     expect(enabled("EdgeLine")).toBe(true)
-    expect(text("EyeLabel")).toBe("driver's eye 140.2 cm [6]")
-    expect(text("EdgeLabel")).toBe("bonnet edge 115.6 cm [1]")
+    expect(text("EyeLabel")).toBe(figureLabel("driver's eye", TALL_PICKUP.driverEyeHeight))
+    expect(text("EdgeLabel")).toBe(figureLabel("bonnet edge", TALL_PICKUP.bonnetEdgeHeight))
     expect(enabled("ChooserPanel")).toBe(false)
 
     // Vehicle buttons come back from the summary card.
@@ -28,7 +29,7 @@ export class OtbC1ChooseAndSwap extends Scenario {
     await ix.pinch("HatchbackButton")
     expect(enabled("HatchbackStandIn")).toBe(true)
     expect(enabled("TallPickupStandIn")).toBe(false)
-    expect(text("EyeLabel")).toBe("driver's eye 117.3 cm [6]")
-    expect(text("EdgeLabel")).toBe("bonnet edge 75.0 cm [7]")
+    expect(text("EyeLabel")).toBe(figureLabel("driver's eye", HATCHBACK.driverEyeHeight))
+    expect(text("EdgeLabel")).toBe(figureLabel("bonnet edge", HATCHBACK.bonnetEdgeHeight))
   }
 }

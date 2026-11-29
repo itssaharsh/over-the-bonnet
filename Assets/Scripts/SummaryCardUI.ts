@@ -2,12 +2,14 @@
  * SummaryCardUI — the summary card beside the bonnet's front.
  *
  * Owns: the SummaryPanel (a UI Kit Frame about 40 cm wide) with its title, the
- * rows of hidden distances, and the "Switch vehicle" and "Start again"
- * buttons. Script lives on the SummaryCard host and toggles the panel child.
+ * rows of hidden distances, the "Switch vehicle" and "Start again" buttons, and
+ * the Frame's own close button (so the card can be dismissed even when it sits
+ * in front of the Summary button). Script lives on the SummaryCard host and toggles the panel child.
  * Emits onSwitchVehicle and onStartAgain. Content is pushed by the main
  * controller (worked out live from the current points).
  */
 import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
+import {Frame} from "SpectaclesUIKit.lspkg/Scripts/Components/Frame/Frame"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
 
 @component
@@ -37,6 +39,17 @@ export class SummaryCardUI extends BaseScriptComponent {
   private onStart(): void {
     this.bind(this.switchVehicleButton, () => this.onSwitchVehicle.invoke())
     this.bind(this.startAgainButton, () => this.onStartAgain.invoke())
+    const frame = this.panel.getComponent(Frame.getTypeName()) as Frame
+    if (!frame) {
+      print("[OverTheBonnet] SummaryCardUI: no UI Kit Frame on " + this.panel.name)
+      return
+    }
+    frame.onInitialized.add(() => {
+      const close = frame.closeButton
+      if (close) {
+        close.onTriggerUp.add(() => this.hide())
+      }
+    })
   }
 
   private bind(obj: SceneObject, fn: () => void): void {
