@@ -1,70 +1,81 @@
 ---
-status: draft
+status: approved
 ---
 
 # Design brief: Over the Bonnet
 
 ## The one spatial moment
-I have sat in the driver's seat of my own car once and pinched to save where my eyes are. Now I stand in front of the car and lower my head to a small child's height. A line of light runs from the driver's eye, over the front edge of the bonnet, down to the ground. When my head drops under that line, the Lens tells me I am hidden from the seat, and shows how far in front of the car that stays true.
+I have sat in the driver's seat of a tall pickup and pinched to save where my eyes are. Now I stand in front of it and crouch to the height of a two-year-old. A line of light runs from the driver's eye, over the front edge of the bonnet, and passes over my head: the Lens shows that I am hidden from the seat, and how far in front of the vehicle that stays true. Then I switch to an ordinary car and do the same, and see that it hides only low things.
 
 ## Why it belongs on glasses
-- Uses: draws in the world (the sight line and the hidden strip sit on the car and the ground they are about); leaves your body free (my own head is the thing being tested, so I walk and crouch with nothing in my hands).
-- Why it's better than the phone or laptop version: the test object is my head. The glasses know where my head is and how high it is, both in the seat and in front of the car, so I can be the driver's eye and then the child, alone. A phone would have to be held at the child's height and read at the same time, and a second person would have to sit in the seat.
+- Uses: draws in the world (the sight line and the hidden strip sit on the vehicle and the ground they are about); leaves your body free (my own head is the thing being tested, so I walk and crouch with nothing in my hands).
+- Why it's better than the phone or laptop version: the Lens tests where my own head is, so I play both the driver and the child, alone, with no second person. That is my design call. A phone would have to be held at the child's height and read at the same time, and someone else would have to sit in the seat.
 
 ## Product or overlay
-- Type: overlay: it responds to something real, my own car.
+- Type: overlay: it responds to something real, a vehicle.
 - What the real version would sense: nothing is recognized. I give it three points by pinching: my eye position in the seat, and the two ends of the bonnet's front edge. After that it uses only where my head is and how high.
-- Stand-in for the preview: a plain virtual car built to my own car's numbers stands in for the real one. Eye height in the seat 120 cm, bonnet front-edge height 80 cm, eye-to-front-edge distance 210 cm, bonnet width 130 cm. These four are my estimates for my own car, not taped. Overall size is 399.5 cm long, 168 cm wide, 152 cm high, wheelbase 245 cm. The three pinched points are placed on this car for real, and everything the Lens shows is worked out from them and from my head.
+- Stand-in for the preview: two plain virtual vehicles, both selectable in the Lens, built from published figures. None of the numbers is my own measurement. Every number is listed with its source in `devpost/sources.md` and carries its source number on screen.
+  - Tall pickup: bonnet front edge 115.6 cm high [1], driver eye 140.2 cm high [6, typical], eye to front edge 243.8 cm [5, typical], edge width 189.4 cm [10].
+  - Ordinary hatchback: bonnet 75 cm high [7], driver eye 117.3 cm high [6, typical], eye to front edge 243.8 cm [5, typical].
+  - A standing two-year-old is 87.1 cm tall [8].
+  - The pinched points start at these published positions and can be saved or dragged for real; everything the Lens shows is worked out from the points and from my head.
+- All vehicle numbers live in one config file, so measured numbers can replace them later without touching anything else.
 
 ## Where things live
 - Where the user is looking during the main task: at the front of the bonnet and the ground just in front of it, from 0.5 to 3 m away, head low.
-- Driver's eye marker: a small bright dot at the saved eye point inside the car, 120 cm above the ground, about 3 cm across (default).
-- Bonnet edge: a thin line between the two pinched ends, 130 cm long, 80 cm above the ground, with a grab handle about 6 cm across at each end (default).
-- Sight line: a thin bright line from the driver's eye marker, over the bonnet edge, down to where it meets the ground, drawn in line with where I am standing. For my car it meets the ground 420 cm in front of the bonnet edge (worked out by the Lens, not typed in).
+- Vehicle choice: two big buttons, Tall pickup and Hatchback, about 1 m in front of me at the start, a little below eye level (default).
+- Driver's eye marker: a small bright dot at the eye point inside the vehicle, about 3 cm across (default), with its height in cm and source number.
+- Bonnet edge: a thin line between the two ends of the bonnet's front edge, with a grab handle about 6 cm across at each end (default), and its height in cm with source number.
+- Sight line: a thin bright line from the driver's eye marker, over the bonnet edge, down to where it meets the ground, drawn in line with where I am standing.
 - Hidden strip: the ground between the bonnet and the point where the sight line lands, tinted, as wide as the bonnet edge (default).
-- State tag: one big word, SEEN or HIDDEN, on the front face of the bonnet where I am already looking, about 30 cm wide (default), with two numbers under it: my head height now, and the height below which nothing shows at the spot where I stand. At 100 cm in front of the edge that height is 61 cm for my car.
+- State tag: one big word, SEEN or HIDDEN, on the front face of the bonnet where I am already looking, about 30 cm wide (default), with two numbers under it: my head height now, and the height below which nothing shows at the spot where I stand.
+- Two-year-old mark: a short line at 87.1 cm on a slim upright ruler at the bonnet's front corner, labelled "age 2 · 87 cm [8]" (default), so I can see when my head is at a two-year-old's height.
 - My-height mark: a short line on the ground at the distance where something as tall as my head is now would first show from the seat (default).
-- Summary card: beside the bonnet's front, about 40 cm wide (default), listing how far in front of the bonnet edge things of 0, 30, 50 and 75 cm stay hidden. For my car: 420, 262, 157 and 26 cm.
+- Summary card: beside the bonnet's front, about 40 cm wide (default), listing how far in front of the bonnet edge the ground, a 30 cm thing, a 50 cm thing and a standing two-year-old stay hidden, each number with its source numbers. Tall pickup: 1,146, 848, 650 and 282 cm. Hatchback: 432, 259 and 144 cm, and "never fully hidden" for the two-year-old.
 
 ## Hands and input
-- Save my eye: pinch one big button while sitting in the driver's seat.
-- Bonnet edge ends: grab and drag the two handles onto the ends of the bonnet's front edge. Dragging them up or down later changes the edge height.
+- Choose vehicle: pinch one of two big buttons.
+- Save my eye: pinch one big button while sitting in the driver's seat. Until I do, the eye marker sits at the published typical eye point.
+- Bonnet edge ends: grab and drag the two handles. Dragging them up or down changes the edge height.
 - Summary: pinch one big button on the bonnet's front face (default).
-- Start again: pinch one big button on the summary card (default).
+- Switch vehicle and Start again: big buttons on the summary card (default).
 - Targets are big and highlight when aimed at.
 - Voice (if any) and the button that does the same job: no voice.
 
 ## When things show
-- Save my eye button: shows until the eye is saved, then hides.
-- Driver's eye marker and bonnet edge line: show once set, and stay.
-- Sight line, hidden strip, state tag and my-height mark: show only when both the eye and the edge are set and I am in front of the car, within 5 m of the bonnet edge (default). They hide when I walk away or round to the side.
+- Vehicle buttons: show at the start, and again from the summary card.
+- Save my eye button: shows when I am in the driver's seat and have not saved yet, then hides.
+- Driver's eye marker and bonnet edge line: show once a vehicle is chosen, and stay.
+- Sight line, hidden strip, state tag, two-year-old mark and my-height mark: show only when I am in front of the vehicle, within 5 m of the bonnet edge (default). They hide when I walk away or round to the side.
 - State tag reads SEEN when my head is above the sight line, HIDDEN when it is below, and SEEN again when I step sideways past either end of the bonnet edge.
+- A number changes its source number to "set by you" when I have saved my own eye or dragged a handle.
 - Summary card: shows when I pinch Summary, hides when I pinch it again or start again (default).
 - If something needs attention out of view: none.
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
-1. Sitting in the driver's seat, pinching Save my eye drops a marker at my head and shows its height above the ground, 120 cm for the stand-in car.
-2. Standing 1 m in front of the bonnet at full height, the tag reads SEEN. Holding Q to sink, it flips to HIDDEN as my head goes under the sight line, and the line is drawn passing over my head. Rising flips it back.
-3. Staying low and backing away, the tag flips from HIDDEN to SEEN at the my-height mark on the ground, not before.
-4. Staying low and stepping sideways past the end of the bonnet edge, the tag reads SEEN.
-5. Dragging the bonnet-edge handles up or down moves the sight line, the hidden strip and the numbers at once.
-6. Pinching Summary shows hidden distances for things 0, 30, 50 and 75 cm high, worked out from the saved points: 420, 262, 157 and 26 cm for my car.
+1. Pinching Tall pickup or Hatchback shows that vehicle with its eye marker and bonnet edge, each labelled with its height and source number; pinching the other swaps it.
+2. Tall pickup: sitting in the driver's seat, pinching Save my eye moves the eye marker to my head and shows its height above the ground.
+3. Tall pickup: standing 1 m in front of the bonnet at full height, the tag reads SEEN. Holding Q to sink to the two-year-old mark, it flips to HIDDEN as my head goes under the sight line, and the line is drawn passing over my head. Rising flips it back.
+4. Tall pickup: staying at the two-year-old mark and backing away, the tag flips from HIDDEN to SEEN at the my-height mark on the ground, 282 cm from the bonnet edge with the published points, not before.
+5. Staying low and stepping sideways past the end of the bonnet edge, the tag reads SEEN.
+6. Hatchback: standing 1 m in front with my head at the two-year-old mark, the tag reads SEEN; it flips to HIDDEN only when I sink below the sight line, 57.6 cm at that spot with the published points.
+7. Dragging a bonnet-edge handle up or down moves the sight line, the hidden strip and the numbers at once, and the edge's source number changes to "set by you".
+8. Pinching Summary shows the hidden distances for the chosen vehicle, worked out from the current points: 1,146, 848, 650 and 282 cm for the tall pickup; 432, 259, 144 cm and "never fully hidden" for the hatchback.
 
 ## Out of scope
-- Recognizing the car or anything else.
-- The sides and rear of the car, the windscreen pillars, mirrors and cameras.
-- Any other vehicle's real dimensions.
+- Recognizing a vehicle or anything else.
+- The sides and rear of the vehicle, the windscreen pillars, mirrors and cameras.
 - Remembering the saved points between sessions.
 - Any person other than the wearer. Nobody is recorded, identified or followed.
 - Any safety claim. This is geometry from three points and my head; it does not replace looking.
 
 ## Risks and open questions
-- The four car numbers are my estimates, not taped. A 30 cm object first showing at about 260 cm is also my estimate; the Lens works out 262 cm from the other three numbers, so the two agree, but that is not an independent check until I tape it.
-- With a bonnet edge at 80 cm, anything taller than 80 cm is never fully hidden in front of this car. What this car hides is what is lower: a crawling child, a child bending for a ball, a pet.
-- At 1 m in front of the bonnet my head has to go below 61 cm to be hidden. In the preview that is the Q key; whether a person kneels that low in real use is feel unproven.
-- Carrying the saved eye point from the seat to the front of the car depends on tracking that the preview makes perfect. Feel unproven.
-- A plain stand-in car can look like a classroom exercise; the live numbers and the moving handles have to show that it is worked out, not scripted.
+- The eye heights and the eye-to-edge distance are typical published values for a class of vehicle, not either vehicle's own seat. The bonnet heights are the published ones. So the hidden distances are a model of that kind of vehicle, not a measurement of one.
+- The ordinary car hides low things (a crawling child, a child bending for a ball, a pet), never a standing two-year-old. The Lens and the write-up say so plainly.
+- Carrying the saved eye point from the seat to the front of the vehicle depends on tracking that the preview makes perfect. Feel unproven.
+- A plain stand-in vehicle can look like a classroom exercise; the live numbers, the source numbers and the moving handles have to show that it is worked out, not scripted.
+- Vehicle and publisher names stay out of the Lens itself (the video must not show third-party trademarks); they are in `devpost/sources.md`.
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
@@ -75,6 +86,8 @@ Each one can be checked in Lens Studio's preview.
 - Get the basic flow working first, then add detail.
 - Write LEAF scenarios for each done criterion, run them in preview, and report which pass. Say which criteria have no test.
 - Don't record, identify, or follow people.
+- Keep every vehicle number and its source number in one config file that the scripts read; nothing else holds a vehicle number.
+- On screen, name the vehicles only as "Tall pickup" and "Hatchback"; show source numbers in square brackets, not publisher or maker names.
 
 ## After the build: judge it
 This part is for you, after CLAD finishes.
