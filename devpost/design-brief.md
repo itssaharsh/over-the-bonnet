@@ -77,6 +77,16 @@ Each one can be checked in Lens Studio's preview.
 - A plain stand-in vehicle can look like a classroom exercise; the live numbers, the source numbers and the moving handles have to show that it is worked out, not scripted.
 - Vehicle and publisher names stay out of the Lens itself (the video must not show third-party trademarks); they are in `devpost/sources.md`.
 
+## Changes I approved after the first review (29 November)
+- The driver's-seat return: after crouching in front, I pinch to leave a marker at my head height where I stand. Then I go back to the driver's seat and look: the bonnet hides the marker, and the Lens says so from the same calculation. A marker left at full adult height stays in sight. So I play the child and then the driver, alone.
+- The Lens starts with the large pickup already in place, so the main moment is reachable in about ten seconds with no setup. Switching vehicle is one pinch.
+- Plain words: the tag reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat"; the first thing I read says what to do (walk to the front and crouch).
+- Distances are in metres, with a range across the published eye heights instead of one bare number (see `devpost/sources.md`).
+- The hidden strip on the ground carries metre marks.
+- Vehicles are named by type only, "Large pickup" and "Mid-size hatchback". Each number carries a short label, "Source 1", "Source 2", matching `devpost/sources.md`.
+- Less clutter: no label crosses another or the sight line in the main views.
+- New done criteria: 9. With a marker left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat shows the marker hidden behind the bonnet and the Lens says it is hidden; a marker left at 150 cm is in sight and the Lens says so. 10. On first launch, with no pinch at all, walking to 1 m in front of the large pickup and sinking to the two-year-old mark shows HIDDEN.
+
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
 - Use Spectacles Interaction Kit (SIK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.

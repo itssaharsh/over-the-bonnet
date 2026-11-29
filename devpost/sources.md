@@ -2,7 +2,7 @@
 
 All pages were opened on 29 November 2026. No number in the Lens is the builder's own measurement. Each figure below is quoted as published, with its conversion to centimetres. "Re-checked" means the page was downloaded a second time and the quoted words were found in it. "Opened once" means the research tool opened the page and quoted it, but a second download from the builder's machine was refused or timed out, so the quote was not re-checked.
 
-On screen, each number carries the bracketed source number from this file.
+On screen, each number carries a short label, "Source 1", "Source 2" and so on, that matches the numbers in this file. The Lens and the video name the vehicles only by type ("Large pickup", "Mid-size hatchback") and show no maker or publisher names.
 
 ## Sources
 
@@ -39,6 +39,21 @@ On screen, each number carries the bracketed source number from this file.
 | Driver eye height | 117.3 cm | Typical value, not this vehicle | [6] Michigan field data for passenger cars, mean 3.85 ft. 3.85 ft = 117.3 cm. Same method as above. |
 | Eye to front edge, horizontal | 243.8 cm | Typical upper bound, not this vehicle | [5] as above. |
 | Front-edge width, body length, height, wheelbase | 178.9, 428.4, 145.6, 263.6 cm | Not confirmed; for the stand-in's shape only | Volkswagen Newsroom, "The technical data of the new Golf": the page did not open, and these values were seen only in a search-result excerpt. They set the look of the stand-in and are not shown as numbers in the Lens. |
+
+### The range shown beside the headline distance
+
+The hidden distance depends strongly on the driver's eye height, and no source gives it for either vehicle. So the Lens shows a range across the published eye heights in [6], not one bare number.
+
+| Vehicle | Eye height | What it is | Words as published in [6] |
+|---|---|---|---|
+| Large pickup | 130.5 cm (low) | Michigan field data, multipurpose vehicles, 15th percentile | 4.28 ft |
+| Large pickup | 140.2 cm (used for the main figure) | Michigan field data, multipurpose vehicles, mean | 4.60 ft |
+| Large pickup | 148.1 cm (high) | NCHRP Report 400 (1997) as reported in [6], multipurpose vehicles, mean | 4.86 ft |
+| Mid-size hatchback | 109.4 cm (low) | NCHRP Report 400 as reported in [6], passenger cars, 15th percentile | 3.59 ft |
+| Mid-size hatchback | 117.3 cm (used for the main figure) | Michigan field data, passenger cars, mean | 3.85 ft |
+| Mid-size hatchback | 118.6 cm (high) | Pennsylvania field data in [6], passenger cars, mean | 3.89 ft |
+
+Worked out from these: a standing two-year-old (87.1 cm [8]) is hidden in front of the large pickup for about 2.8 m, and between 2.1 m (eye at 148.1 cm) and 4.7 m (eye at 130.5 cm). In front of the hatchback the ground is hidden for about 4.3 m, between 4.2 m and 5.3 m.
 
 ### Child
 
