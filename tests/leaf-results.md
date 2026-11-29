@@ -1,0 +1,44 @@
+# LEAF results: Over the Bonnet (preview, 29 Nov 2026)
+
+Setup: LEAF 2.0.2 (`Leaf.lspkg`, built for SpectaclesInteractionKit 2.0.0 = this project's SIK 0.18 code), Lens Studio 5.23.2, global "[ChatTool] LEAF Plugin" 5.23.0 panel. Scenarios in `Assets/Tests/` (moved from `tests/leaf/`), registered by `Assets/Tests/LeafIndex.ts` on a root scene object `LeafIndex`. Run with `run_leaf_scenario` (target: preview), one at a time, each after a Lens reset by LEAF. Pass/fail below is the Lens-side `DefaultLeafScenarioManager` line (the authoritative one), with its run time.
+
+## Run 1 (15:46 to 16:11 IST, Lens Studio log times; build as of step 5)
+
+| Scenario | Done criterion | Result | Lens-side line (time, duration) | What it asserts |
+|---|---|---|---|---|
+| otb-c1-choose-and-swap | 1 | pass | 15:46:59 PASSED, 9.0 s | Chooser shown and no stand-in at start; pinching Tall pickup shows the pickup stand-in (not the hatchback), eye marker and edge line on, eye label = "driver's eye 140.2 cm [6]" and edge label = "bonnet edge 115.6 cm [1]" (built from VehicleConfig), chooser hidden; Summary -> Switch vehicle -> Hatchback swaps to the hatchback with "driver's eye 117.3 cm [6]" / "bonnet edge 75.0 cm [7]". |
+| otb-c2-save-eye | 2 | pass | 15:48:50 PASSED, 4.3 s | Save my eye hidden until the head is in the seat; with the head 6 cm right, 8.2 cm below and 5.8 cm ahead of the published eye point it shows; pinching it saves the eye, the eye marker is at the head (within 0.1 cm), the label reads "driver's eye 132.0 cm (set by you)", and the button hides. |
+| otb-c3-crouch-flip | 3 | pass | 15:51:06 PASSED, 23.1 s | 1 m in front at 150 cm: tag shown, SEEN, numbers "your head 150.0 cm / hidden below 105.5 cm here / [1, 5, 6]"; sinking 1 cm a frame to 87.1 cm (holding Q): flips to HIDDEN between 104.4 and 105.6 cm, ends HIDDEN, the sight line's height at the head is above the head, the sight line is drawn; rising to 120 cm: SEEN. |
+| otb-c4-back-away-282 | 4 | pass | 15:53:39 PASSED, 40.6 s | At 87.1 cm, 1 m in front: HIDDEN; my-height label "your height now first shows here / 282 cm from the edge [1, 5, 6]" and the mark 282.45 cm from the edge (to 0 decimals); backing away 1 cm a frame from 100 cm, the first SEEN is at 283 cm (HIDDEN at 282). |
+| otb-c5-step-past-end | 5 | pass | 15:55:47 PASSED, 11.6 s | At 87.1 cm, 1 m in front: HIDDEN; stepping sideways 5 cm a frame to 1 m past the right end: SEEN, numbers "your head 87.1 cm / past the bonnet's end: / nothing here is hidden". |
+| otb-c6-hatchback-57-6 | 6 | pass | 15:58:01 PASSED, 13.1 s (MCP call timed out at 120 s, see note); rerun 16:00:33 PASSED, 13.0 s (MCP: succeeded) | Hatchback, 1 m in front at 87.1 cm: SEEN, "your head 87.1 cm / hidden below 57.6 cm here / [5, 6, 7]"; never HIDDEN while sinking to 57.7 cm; HIDDEN at 57.5 cm. |
+| otb-c7-drag-handle | 7 | pass | 16:02:43 PASSED, 9.5 s | Head 87.1 cm, 1 m in front, 60 cm right; edge label "bonnet edge 115.6 cm [1]", edge not set by you; LEAF drags the right handle up 10 cm: edge set by you, edge label contains "(set by you)", sight-line height at the head went up, the hidden strip's far corner moved, tag numbers changed and contain "edge set by you"; dragging 20 cm down lowers the line again. |
+| otb-c8-summary | 8 | pass | 16:04:51 PASSED, 13.6 s | Summary opens the card; pickup rows contain "the ground: 1,146 cm [1, 5, 6]", "a 30 cm thing: 848 cm [1, 5, 6]", "a 50 cm thing: 650 cm [1, 5, 6]", "a standing two-year-old [8]: 282 cm [1, 5, 6]"; Summary again hides it; Switch vehicle -> Hatchback -> Summary: "432 cm [5, 6, 7]", "259 cm [5, 6, 7]", "144 cm [5, 6, 7]", "never fully hidden"; Start again hides the card and shows the chooser. |
+| otb-reach-ik | reach check (no criterion) | fail, then pass after a fix | 16:07:08 FAILED, 12.5 s: `Error: [IK right] ray failed to converge on "TallPickupButton"`; after the fix 16:11:23 PASSED, 6.7 s | An inverse-kinematics arm and head (Bitmoji avatar) reach for and pinch the Tall pickup button from the start pose the way a standing wearer would; the pickup stand-in then shows. |
+
+Notes
+- The IK failure was a real Lens issue: after Start again the chooser re-placed itself in front of the head every frame for 10 frames, so when the IK head turned toward the button inside that window the panel (and the button) moved with it and the arm's ray never converged. Fixed in `OverTheBonnetMain.ts`: that settle window now runs only at Lens start; Start again places the chooser once (it still re-centres if it ends up more than 16 degrees off the view). Rerun passed.
+- Every run spends ~105-115 s in the LEAF plugin between "Running scenario" and the Lens-side RUNS line. With a 120 s timeout, C6 passed Lens-side 5 s after the MCP call had given up; reruns used 300 s.
+- No criterion is without a test; criteria 1-8 each have one scenario. Scenarios drive the head the way WASD / Q / E do (camera DeviceTracking off, camera moved) and pinch / drag through LEAF's DefaultLeafInteractor; only otb-reach-ik uses a simulated arm.
+
+## Run 2 (17:08 to 17:19 IST, Lens Studio log times; build after session 3 steps 1 to 3)
+
+Build under test: the live side view on the bonnet front (`SideView` under `StateTag`, `SideViewDiagram.ts`, `SightLine.sideView()`), the tag moved to the right of where the sight line crosses the front face (`OverTheBonnetMain.layoutFront`), narrower tag text boxes, the age label kept at most its authored size, and the restyled stand-ins (windscreen panes, cab / glass materials). Same scenarios as Run 1, unchanged; same plugin, target preview, one at a time, `__leaf__timeout_secs` 300 for each.
+
+| Scenario | Done criterion | Result | Lens-side line (time, duration) |
+|---|---|---|---|
+| otb-c1-choose-and-swap | 1 | pass (2nd attempt) | 1st attempt: 17:08:46 RUNS, then three Lens resets at 17:08:49 and no PASSED/FAILED line; the MCP call timed out at 300 s. 2nd attempt: 17:14:42 PASSED, 5.3 s |
+| otb-c2-save-eye | 2 | pass | 17:15:05 PASSED, 3.6 s |
+| otb-c3-crouch-flip | 3 | pass | 17:15:41 PASSED, 16.8 s |
+| otb-c4-back-away-282 | 4 | pass | 17:16:30 PASSED, 27.4 s |
+| otb-c5-step-past-end | 5 | pass | 17:16:59 PASSED, 8.3 s |
+| otb-c6-hatchback-57-6 | 6 | pass | 17:17:30 PASSED, 7.9 s |
+| otb-c7-drag-handle | 7 | pass | 17:18:01 PASSED, 5.8 s |
+| otb-c8-summary | 8 | pass | 17:18:32 PASSED, 8.2 s |
+| otb-reach-ik | reach check (no criterion) | pass | 17:19:05 PASSED, 7.4 s |
+
+Notes
+- Result: 9 of 9 pass; all 8 done criteria pass. No scenario and no Lens code was changed for this run: none failed because of the session-3 changes, and none of the expected strings changed (the tag's words and numbers are the same strings; only their text boxes and place on the bonnet front changed).
+- The c1 first attempt was aborted from outside, not failed: at 17:08:46, the same second as the RUNS line, Lens Studio refreshed its login tokens (`OAuthController ... Authorized`), the scene editor rebuilt its scene listener, and the preview Lens reset three times at 17:08:49, killing the run (the skill's "aborted by scene reset" pattern). Rerun once, unchanged: passed.
+- The wait between the plugin's "Running scenario" and the Lens-side RUNS line was ~13 to 19 s in this run where I checked it (c1 first attempt, c5 to otb-reach-ik); it was ~105 to 115 s in Run 1.
+- After Run 2, three display-only changes were made while recapturing (session 3 step 5): the side view's "you" label is near-white, its shaded region alpha 0.3 -> 0.2, and the ruler's age label moves to the bar's outer side when the tag reaches down to its height (`OverlayVisuals.setRuler`, `Main.placeRuler`). Smoke reruns on that final build: otb-c3-crouch-flip 17:31:44 PASSED, 16.7 s; otb-c5-step-past-end 17:32:15 PASSED, 7.6 s. The other seven were not rerun on it.
