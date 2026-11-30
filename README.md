@@ -1,6 +1,8 @@
 # Over the Bonnet
 
-A Spectacles Lens for drivers and parents. You stand in front of a vehicle and crouch to a two-year-old's height. The Lens shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it.
+A Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood). One published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 4.6 m for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
+
+With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone.
 
 ![Large pickup, head at a two-year-old's height, tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg)
 *Crouched 1 m in front of the large pickup. Every image here is a real Lens Studio preview frame. No glasses were used.*
@@ -29,9 +31,11 @@ The source numbers match [devpost/sources.md](devpost/sources.md), which gives e
 
 ## How it was planned and built
 
-- Plan: the event's plan-lens skill produced [devpost/design-brief.md](devpost/design-brief.md) (approved; later approved changes are listed at its end). Every number's source is in [devpost/sources.md](devpost/sources.md).
+- Plan: the Devpost Learn skill pack (its plan-lens skill, in `.agents/skills/plan-lens/`) produced [devpost/design-brief.md](devpost/design-brief.md) (approved; later approved changes are listed at its end). Every number's source is in [devpost/sources.md](devpost/sources.md).
 - Build: one person with a coding agent, using Snap's CLAD plugin (ls-clad 1.1.0) and the Lens Studio MCP server. Scene edits, compiles, camera moves, hand simulation, captures and LEAF runs all went through the MCP.
 - Interaction: Spectacles Interaction Kit and UI Kit.
+- Pre-existing work: the project started from Lens Studio's Specs Base Template, with its Spectacles Interaction Kit 0.18 and Spectacles UI Kit packages, plus the LEAF 2.0.2 package for the tests. Nothing else existed before the submission period: every file in `Assets/Scripts/`, `Assets/Tests/`, `Assets/OverTheBonnet/`, `tests/`, `tools/` and `devpost/` was written for this entry, from 29 November 2026.
+- Video: real-time screen recordings of the Lens Studio preview while the camera, pinches and a handle drag were sent through the MCP. The narration is a synthetic voice: Piper `en_US-ljspeech-high`, trained on the LJ Speech dataset, which its model card lists as public domain.
 - The marker is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag.
 
 ## Tests
@@ -78,6 +82,9 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 - The Lens size and its frame rate on Spectacles were not measured. `Assets/` is 2.3 MB and `Packages/` 4.1 MB on disk; the limit for a Spectacles Lens is 25 MB.
 - The hidden distances model a class of vehicle; they do not measure one. No source found gives a measured front blind zone together with the same vehicle's bonnet and eye heights, so there is no like-for-like check. Against published class figures the model sits above one tester's range (1.5 to 3.0 m for most SUVs, minivans and pickups with a 29-inch cone, where the model gives 4.2 m) and inside another's (up to 4.6 m for a full-size pickup). It may overstate the distance for a typical vehicle; the likely causes are in [devpost/sources.md](devpost/sources.md).
 - Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
+- The range beside each distance covers the driver's eye height only. The eye-to-edge distance is fixed at 8 feet, which Source 5 gives as an upper limit, so every distance here is the long end.
+- The eye point sits on the vehicle's centreline, not offset to a driver's seat. The model is a side-on section and ignores that offset. The vehicle's sides, wings and pillars are not modelled either.
+- The floor is taken as 1.50 m below where the head starts, which is how the Lens Studio preview begins. Finding the floor on glasses is not built.
 - It is geometry, not a safety system. It does not replace looking.
 
 ## File map

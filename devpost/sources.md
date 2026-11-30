@@ -21,7 +21,9 @@ On screen, each number carries a short label, "Source 1", "Source 2" and so on, 
 
 ## Figures used by the Lens
 
-### Tall pickup (modelled on the Jeep Gladiator)
+### Large pickup (bonnet height and body size of the Jeep Gladiator)
+
+The Lens labels this stand-in "Large pickup". The model whose bonnet height is used is sold in the United States as a mid-size pickup. Full-size and heavy-duty pickups are taller still: [1] gives 55 inches or more for the front edge of some. Only the bonnet height and the body's outline come from this model; the eye position is typical for the class.
 
 | Figure | Value in the Lens | Kind | Source and words as published |
 |---|---|---|---|
@@ -31,7 +33,9 @@ On screen, each number carries a short label, "Source 1", "Source 2" and so on, 
 | Front-edge width | 189.4 cm | Published overall width, used as the edge width | [10] "Overall Width (1,894)" mm. |
 | Body length, height, wheelbase | 559.1, 190.5, 348.8 cm | Published, for the stand-in's shape only | [10] "Overall Length (5,591)", "Overall Height — Hardtop (1,905)", "Wheelbase (3,488)" mm. |
 
-### Ordinary hatchback (modelled on the Volkswagen Golf)
+### Mid-size hatchback (bonnet height of the Volkswagen Golf)
+
+The Lens labels this stand-in "Mid-size hatchback". The model whose bonnet height is used is sold as a compact, or small family, car.
 
 | Figure | Value in the Lens | Kind | Source and words as published |
 |---|---|---|---|
@@ -65,7 +69,7 @@ Worked out from these: a standing two-year-old (87.1 cm [8]) is hidden in front 
 
 With eye height E, front-edge height B and horizontal eye-to-edge distance d, the driver's sight line over the edge drops (E − B) / d for every centimetre forward. Something of height h is hidden from the edge out to (B − h) × d / (E − B), and anything taller than B is never fully hidden.
 
-| | Tall pickup | Ordinary hatchback |
+| | Large pickup | Mid-size hatchback |
 |---|---|---|
 | Ground hidden for | 1,146 cm | 432 cm |
 | A 30 cm thing hidden for | 848 cm | 259 cm |
@@ -73,7 +77,7 @@ With eye height E, front-edge height B and horizontal eye-to-edge distance d, th
 | A standing two-year-old (87.1 cm) hidden for | 282 cm | never fully hidden (taller than the 75 cm bonnet) |
 | Height of the sight line 100 cm in front of the edge | 105.5 cm | 57.6 cm |
 
-These come from typical eye positions, not from either vehicle's own seat, so they are a model of that class of vehicle and not a measurement of one.
+These come from typical eye positions, not from either vehicle's own seat, so they are a model of that class of vehicle and not a measurement of one. The 0.30 m and 0.50 m heights are round example heights, not published figures. The eye-to-edge distance is a published upper limit [5] used as one fixed value, so the distances are the long end: with 180 cm in its place and the same eye heights, the standing two-year-old's 282 cm becomes 209 cm.
 
 ## Published measurements the model can be compared with
 

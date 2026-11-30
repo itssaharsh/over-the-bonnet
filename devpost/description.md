@@ -1,6 +1,8 @@
 ## What it does
 
-Over the Bonnet is a Spectacles Lens. I stand in front of a vehicle and crouch to a two-year-old's height. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a marker at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation.
+Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 4.6 m for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
+
+I stand in front of a vehicle and crouch to a two-year-old's height. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a marker at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation.
 
 There are two stand-in vehicles built from published figures. In front of the large pickup, a standing two-year-old (0.87 m, Source 8) is hidden for about 2.8 m from the bonnet edge, and between 2.1 m and 4.7 m across the published driver eye heights (Sources 1, 5, 6). The mid-size hatchback, with a 75 cm bonnet (Source 7), never fully hides a standing two-year-old. It hides only lower things, such as the ground for about 4.3 m (Sources 5, 6, 7). The Lens says so plainly. The source numbers match `devpost/sources.md` in the repository.
 
@@ -10,7 +12,7 @@ Drivers and parents who want to see, at full scale, what a tall bonnet hides. My
 
 ## How I built it
 
-I planned it with the event's plan-lens skill, which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
+I planned it with the Devpost Learn skill pack (its plan-lens skill), which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2, starting from the Specs Base Template with its Interaction Kit and UI Kit packages; nothing else existed before the submission period. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
 
 Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (21 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, three scenarios for bugs found in a sweep of every path, and two for a hand lost mid-pinch and mid-drag: 16 of 16 pass on the current build.
 
