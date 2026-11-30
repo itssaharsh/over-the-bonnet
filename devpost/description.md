@@ -1,6 +1,6 @@
 ## What it does
 
-Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 4.6 m for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
+Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
 I stand in front of a vehicle and crouch to a two-year-old's height. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a marker at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation.
 
