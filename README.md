@@ -2,7 +2,7 @@
 
 A Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood). One published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 4.6 m for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
-With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone.
+With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone. Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2); here you are the cone, and the answer is for your own height where you stand.
 
 ![Large pickup, head at a two-year-old's height, tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg)
 *Crouched 1 m in front of the large pickup. Every image here is a real Lens Studio preview frame. No glasses were used.*
@@ -86,6 +86,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 - The hidden distances model a class of vehicle; they do not measure one. No source found gives a measured front blind zone together with the same vehicle's bonnet and eye heights, so there is no like-for-like check. Against published class figures the model sits above one tester's range (1.5 to 3.0 m for most SUVs, minivans and pickups with a 29-inch cone, where the model gives 4.2 m) and inside another's (up to 4.6 m for a full-size pickup). It may overstate the distance for a typical vehicle; the likely causes are in [devpost/sources.md](devpost/sources.md).
 - Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
 - The range beside each distance covers the driver's eye height only. The eye-to-edge distance is fixed at 8 feet, which Source 5 gives as an upper limit, so every distance here is the long end.
+- "Your head" is the height of the glasses, which sit at the eyes. The top of a real head is higher, so close to the line a head the Lens calls hidden may show its top.
 - The eye point sits on the vehicle's centreline, not offset to a driver's seat. The model is a side-on section and ignores that offset. The vehicle's sides, wings and pillars are not modelled either.
 - The floor is taken as 1.50 m below where the head starts, which is how the Lens Studio preview begins. Finding the floor on glasses is not built.
 - It is geometry, not a safety system. It does not replace looking.
