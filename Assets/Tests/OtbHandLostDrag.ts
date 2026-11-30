@@ -2,7 +2,7 @@ import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {LeafHandInteractor} from "Leaf.lspkg/Interactors/interactor/LeafTwoHandInteractor"
-import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
+import {findSceneObjectByName, nextFrame, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {SIK} from "SpectaclesInteractionKit.lspkg/SIK"
 import {LENS} from "../Scripts/LensDefaults"
 import {bonnetFace, enabled, freshStart, inFrontOfEdge, main, setHead, text} from "./OtbLeafHelpers"
@@ -30,9 +30,10 @@ export class OtbHandLostDrag extends Scenario {
     await setHead(head, start.add(new vec3(0, 20, 0)))
 
     const dragging = right.drag(handle, new vec3(0, 40, 0), 5000).catch((e) => print(`[otb-hand-lost-drag] drag ended: ${e}`))
-    // Wait until the drag has really begun (the hand first travels to the handle; the preview runs at about 5 fps).
-    for (let i = 0; i < 20 && pos().distance(start) < 3; i++) {
-      await sleep(300)
+    // Wait until the drag has really begun (the hand first travels to the handle), looking every frame: LEAF's hand
+    // goes on rising, and at a low frame rate it can leave the view by itself before the head turns.
+    for (let i = 0; i < 100 && pos().distance(start) < 3; i++) {
+      await nextFrame()
       const h = SIK.HandInputData.getHand("right")
       print(
         `[otb-hand-lost-drag] t${i}: handle +${pos().sub(start).length.toFixed(1)} cm, hand tracked ${h.isTracked()}, ` +

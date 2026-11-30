@@ -40,7 +40,7 @@ export class OtbHandLostPinch extends Scenario {
     for (let i = 0; i < 10 && !main().isHandLost(); i++) {
       await sleep(300)
       print(
-        `[otb-hand-lost-pinch] t${i}: hand in view ${right.hand.inFOV()}, tracked ${SIK.HandInputData.getHand("right").isTracked()}, ` +
+        `[otb-hand-lost-pinch] t${i}: hand in view ${right.hand.inFOV()}, tracked ${SIK.HandInputData.getHand("right").isTracked()}, left tracked ${SIK.HandInputData.getHand("left").isTracked()}, ` +
           `pressed ${main().isButtonPressedByHand()}, hint ${main().isHandLost()}, marker ${main().getMarker() !== null}`,
       )
     }

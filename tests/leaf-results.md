@@ -68,14 +68,14 @@ Notes
 
 ## Run 4 (02:40 to 03:18 IST on 30 Nov, Lens Studio log times; final build after session 5's hardening pass)
 
-Build under test: everything in `.work/build-report-5.md`:
+Build under test: the build after the hardening pass of 30 Nov, with
 - handle limits; "hidden at any distance" wording; Save my eye again;
 - the smaller seat-view Save my eye, off the marker's bearing, and the eye label stepping back in the seat;
 - Spectacles fit: colliders 1.12 x visual, 1-degree gaps, a corner button that grows with distance, 8 cm handles, grey backgrounds on floating text, the first line raised;
 - lost-hand hint and state keeping;
 - `v1.0.0` on the card and in the start log.
 
-Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. The test helper's look-at now keeps world up (`quat.lookAt`), and the reach check creates its IK body first (cause in build-report-5, step 1). Lens-side lines from `DefaultLeafScenarioManager` (no FAILED line, no error, no IK diagnostic summary in the run):
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. The test helper's look-at now keeps world up (`quat.lookAt`), and the reach check creates its IK body first (cause: a new IK body was used on its first frames, before its model had loaded). Lens-side lines from `DefaultLeafScenarioManager` (no FAILED line, no error, no IK diagnostic summary in the run):
 
 | Scenario | Done criterion / purpose | Result | Lens-side line (time, duration) |
 |---|---|---|---|
@@ -98,6 +98,43 @@ Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0
 
 Notes
 - 16 of 16 passed. The ten criterion scenarios are unchanged in what they assert, apart from the shared look-at fix in `OtbLeafHelpers.setHead`. The reach check now reaches two buttons (Leave my height here crouched, Summary standing) instead of one.
-- `otb-hand-lost-pinch` failed twice during development (earlier versions, at the hint check; build-report-5, step 5). This run is its third pass. At the preview's 5 to 9 fps it may be timing-sensitive.
+- `otb-hand-lost-pinch` failed twice during development (earlier versions, at the hint check). This run is its third pass. At the preview's 5 to 9 fps it may be timing-sensitive.
 - After the run, `python3 tests/check_config.py` flagged a vehicle figure (115.6) in a comment of `OtbBugNoEndText.ts`, and `OtbBugSaveEyeAgain.ts` held a literal eye label derived from a published figure. Both scenarios now derive the values from the helpers and the config (test files only; no Lens change). Both were re-run on this final state: `03:21:02.218 PASSED: otb-bug-no-end-text (7.013 s)` and `03:23:21.194 PASSED: otb-bug-save-eye-again (6.677 s)`. Their first Run 4 passes, before the edit, were 03:10:15.845 and 03:12:42.312.
 
+## Run 5 (07:10 to 08:17 IST on 30 Nov, Lens Studio log times; final build after the judge-panel fix pass)
+
+Build under test: the Run 4 build, with
+- the whole tag (word, "from the driver's seat", its lines) on one rounded grey plate with a bar in the state's colour along its top, brighter word colours, and the tag column moved half a centimetre (tag scale) further from the sight line; the age tick stops short of the plate;
+- the driver's eye dot shrinking within 1 m of the head and gone within 45 cm;
+- past the end of the bonnet edge, the tag's lines reading "past the bonnet's end: / the sides are not modelled", and the seat line saying the same for a marker left there (it said "You can see all of ...");
+- from the seat after a dragged edge, the solid body standing on the edge the calculation uses; the marker's cap with its top (not its centre) at the marker's height.
+
+Test changes: `otb-bug-seat-after-drag` is new; `otb-c5-step-past-end` expects the new line; `otb-hand-lost-drag` looks every frame (not every 0.3 s) for the start of the drag, and `otb-hand-lost-pinch` logs the left hand too (both after a failed first attempt, see notes). Nothing in the Lens changed during the run.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. Lens-side lines from `DefaultLeafScenarioManager` (no other error line in the run):
+
+| Scenario | Done criterion / purpose | Result | Lens-side line (time, duration) |
+|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | 07:10:13.077 PASSED: otb-c1-pickup-and-swap (4.682 s) |
+| otb-c2-save-eye | 2 | pass | 07:12:47.138 PASSED: otb-c2-save-eye (5.966 s) |
+| otb-c3-crouch-flip | 3 | pass | 07:15:31.205 PASSED: otb-c3-crouch-flip (18.531 s) |
+| otb-c4-back-away-282 | 4 | pass | 07:18:28.704 PASSED: otb-c4-back-away-282 (24.818 s) |
+| otb-c5-step-past-end | 5 | pass | 07:21:07.241 PASSED: otb-c5-step-past-end (10.190 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | 07:23:40.607 PASSED: otb-c6-hatchback-57-6 (11.128 s) |
+| otb-c7-drag-handle | 7 | pass | 07:26:21.322 PASSED: otb-c7-drag-handle (8.181 s) |
+| otb-c8-summary | 8 | pass | 07:29:02.382 PASSED: otb-c8-summary (6.084 s) |
+| otb-c9-seat-return | 9 | pass | 07:31:47.181 PASSED: otb-c9-seat-return (6.295 s) |
+| otb-c10-first-launch | 10 | pass | 07:34:41.810 PASSED: otb-c10-first-launch (21.110 s) |
+| otb-reach-ik | reach check | pass | 07:37:43.230 PASSED: otb-reach-ik (17.866 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | 07:40:42.422 PASSED: otb-bug-handle-limits (16.465 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | 07:43:27.704 PASSED: otb-bug-no-end-text (7.591 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | 07:46:15.909 PASSED: otb-bug-save-eye-again (3.371 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | 07:49:24.347 PASSED: otb-bug-seat-after-drag (23.922 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass on the second attempt | 08:17:14.234 PASSED: otb-hand-lost-pinch (15.190 s) (first attempt FAILED; see notes) |
+| otb-hand-lost-drag | lost hand mid-drag | pass on the second attempt | 08:07:37.745 PASSED: otb-hand-lost-drag (18.709 s) (first attempt FAILED; see notes) |
+
+Notes
+- 17 of 17 have a PASSED line on the final build; 15 at the first attempt.
+- `otb-hand-lost-pinch` is intermittent. First attempt: `07:52:12.763 FAILED: otb-hand-lost-pinch - AssertionError: Expected: "true" - Received: "false"` (the "Raise your hand" hint did not show in 3 s, with the right hand lost and still pressing). Then, with one more field in its log line, five passes in a row: 07:57:00.241 (15.022 s), 08:03:12.207 (15.189 s), 08:10:57.137 (11.050 s), 08:14:06.261 (16.443 s), 08:17:14.234 (15.190 s). The cause is not proven: in the Lens the hint is hidden while either hand is tracked, so the left hand probably counted as tracked in that run, but the failed run did not log it. In the five passing runs the Lens logged "press not counted, the hand was lost"; in the failed run no marker had been left when it stopped. The log of its development shows three earlier failures (02:15:40, 02:18:48, 02:21:54), one more than the Run 4 note says.
+- `otb-hand-lost-drag`, first attempt: `08:00:10.736 FAILED: otb-hand-lost-drag - AssertionError: Expected: "false" - Received: "true"`. LEAF's hand had carried itself out of view between two of the test's 0.3 s samples, before the test turned the head; the Lens had already shown the hint, as it should. The test now samples every frame.
+- `otb-bug-seat-after-drag` failed on the build before its fix (`06:51:29.608 FAILED`): with the right handle dragged up, the seat line said a 1.15 m marker was hidden while the top 9.5 cm of it showed over the body. Now, cm of the marker's top that the sentence gives / that the picture shows: edge up, 0.87 m 0.0 / 0.0; 1.15 m 0.0 / 0.0; 1.50 m 25.3 / 25.5; 1.50 m to the right 16.6 / 17.0; edge down, 1.00 m 61.7 / 62.0; to the right 91.8 / 92.0; published edge, 1.50 m 44.5 / 44.5. Past the published edge's end the body's side hides all of a 0.87 m marker, and the seat line now makes no claim there.

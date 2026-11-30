@@ -63,6 +63,9 @@ export const LENS = {
   maxLineLength: 3000,
 
   eyeMarkerDiameter: 3,
+  /** The eye dot shrinks as the head comes nearer than eyeMarkerFadeFrom and is gone by eyeMarkerFadeTo, so it never fills the view on the way to the seat. */
+  eyeMarkerFadeFrom: 100,
+  eyeMarkerFadeTo: 45,
   /** Eye label: this far above the dot... */
   eyeLabelLift: 5,
   /** ...raised further on a thin stalk when, seen from in front, it would land on the tag (it clears the edge label by this margin). */
@@ -120,7 +123,7 @@ export const LENS = {
   frontMaxYawDegrees: 70,
   /** Half the width of the tag column (its numbers' text box), and the clear gap kept each side of the sight line. */
   tagHalfWidth: 14,
-  tagLineGap: 1.5,
+  tagLineGap: 2,
   /** The bonnet-edge label's centre on the front face (left of the wearer's line). */
   tagOffsetX: -9,
   /**
@@ -270,6 +273,20 @@ export const LENS = {
   /** Background behind floating text (first line, seat line, marker and my-height labels, metre marks): grey like the UI Kit buttons. */
   labelBackground: [0.16, 0.17, 0.2, 0.9],
   labelBackgroundMargin: 0.8,
+  /**
+   * The same kind of plate behind the tag (word, "from the driver's seat", numbers
+   * and the added line), in a darker shade of that grey: on the labels' own grey
+   * even pure white measures only 5.1:1, so no coloured word could reach 4.5:1.
+   * As wide as the tag column plus tagPlateMargin each side (short of the sight
+   * line, which is tagLineGap left of the column), from the tag's top down to
+   * tagPlateBottom, or to tagPlateBottomNext while the added line shows
+   * (tag-local cm). A bar in the state's colour runs along its top edge.
+   */
+  tagPlateColor: [0.03, 0.032, 0.038, 0.97],
+  tagPlateBar: 0.8,
+  tagPlateMargin: 0.6,
+  tagPlateBottom: -8.4,
+  tagPlateBottomNext: -12.8,
 
   /** Lost hand: while no hand is tracked during a pinch or a handle drag, this line shows about 70 cm ahead, a little low. */
   handHintText: "Raise your hand to keep going",

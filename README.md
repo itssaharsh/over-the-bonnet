@@ -40,7 +40,7 @@ The source numbers match [devpost/sources.md](devpost/sources.md), which gives e
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 4, 30 November). 16 of 16 pass.
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 5, 30 November). All 17 have a PASSED line on this build; 15 passed at the first attempt and the two lost-hand scenarios at the second.
 
 | Scenario | What it checks | Result |
 |---|---|---|
@@ -58,10 +58,13 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | Bug: handle limits | A dragged handle stops at sensible limits (it could go under the floor or above the eye) | pass |
 | Bug: "no end" text | An edge above the eye reads "hidden at any distance" | pass |
 | Bug: save eye again | Save my eye can be used a second time | pass |
-| Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
-| Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
+| Bug: seat after a drag | From the seat, the sentence and the picture agree after the edge is dragged | pass |
+| Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass at the second attempt |
+| Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass at the second attempt |
 
-Scenarios 1 to 10 are the ten done criteria in the design brief. The four bugs came from a sweep of every path with the console read after each. In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens, and the check now reaches two buttons instead of one. The hand-lost pinch scenario failed twice while it was being written and may be sensitive to timing at the preview's frame rate. Full log of all four runs: [tests/leaf-results.md](tests/leaf-results.md).
+Scenarios 1 to 10 are the ten done criteria in the design brief. The bugs came from a sweep of every path with the console read after each, and from a judge panel's review (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
+
+The two lost-hand scenarios are the weak spot. In Run 5 the drag one failed first on a timing race in the test, which was then fixed. The pinch one failed once (the "Raise your hand" hint did not show within 3 seconds) and then passed five times in a row; the cause is not proven, so treat it as intermittent. Full log of all five runs: [tests/leaf-results.md](tests/leaf-results.md).
 
 To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
@@ -90,7 +93,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 ## File map
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
-- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, three `OtbBug*` and two `OtbHandLost*` scenarios, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the four LEAF runs)
+- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbLeafHelpers.ts`
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the five LEAF runs)
 - `devpost/`: brief, sources, description, `images/` (thirteen preview frames)
 - `tools/make_icon.py`: draws the Lens icon from plain shapes

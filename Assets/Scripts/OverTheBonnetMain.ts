@@ -288,6 +288,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       }
     }
     this.visuals.setEye(eye)
+    this.visuals.fadeEyeNear(head)
     this.visuals.drawEdge(ends[0], ends[1])
     this.layoutFront(ends, head, eye)
 
@@ -318,6 +319,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     // for real) and the edge label steps back for the line just above the edge.
     this.seatView = this.markerBase !== null && head.distance(eye) <= LENS.seatReturnRadius
     this.standIns.setSolidBody(this.seatView)
+    // ...and stands on the edge in use when it was dragged, so what the eye sees is what the seat line says.
+    this.standIns.setSolidEdge(v, this.seatView && this.edgeSetByYou ? ends.map((p) => this.worldToLocal(p)) : null)
     if (this.seatView) {
       // The edge label steps back for the seat line; the eye label too (the eye is where the wearer is).
       this.labels.setEdgeLabelVisible(false)
@@ -366,7 +369,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.labels.setMyHeightLabel(mark.add(new vec3(0, 9, 0)), markText, head, markVisible && !cardOpen)
       this.placeRuler()
       const numbers = e.beyondEnds
-        ? `your head ${formatHeightM(e.headHeight)} m\npast the bonnet's end:\nnothing here is hidden`
+        ? `your head ${formatHeightM(e.headHeight)} m\npast the bonnet's end:\nthe sides are not modelled`
         : `your head ${formatHeightM(e.headHeight)} m\nhidden below ${formatHeightM(e.lineHeightAtHead)} m here\n${srcs}`
       this.labels.setTag(e.hidden, numbers)
       if (this.sideView) {
@@ -777,7 +780,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       : mv.visibleTop >= this.markerHeight - 0.5
         ? `You can see all of\nyour ${h} m marker.`
         : `You can see the top ${Math.round(mv.visibleTop)} cm\nof your ${h} m marker.`
-    const text = `${first}\nIt stands ${formatDistanceM(mv.beyondEdge)} m beyond the edge.`
+    // Past an end (or not in front of a dragged edge) the calculation says nothing about the body's sides.
+    const text = m.beyondEnds
+      ? `Your ${h} m marker is past\nthe bonnet's end: the sides\nare not modelled.`
+      : m.perpDistance <= 0
+        ? `Your ${h} m marker is not\nin front of the bonnet edge.`
+        : `${first}\nIt stands ${formatDistanceM(mv.beyondEdge)} m beyond the edge.`
     this.labels.setSeatLine(this.seatLinePosition(head, toVec3(m.edgePoint)), text, head, true)
   }
 
@@ -819,7 +827,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const belowTaken = taken(CHILD_AGE_2.value - 1 - 2 * 2.6 * labelScale, CHILD_AGE_2.value - 1)
     // The tick stops short of the tag and its buttons when they are at its height (1.5 cm margin).
     const tickInner = taken(CHILD_AGE_2.value - 1.5, CHILD_AGE_2.value + 1.5)
-      ? Math.max(0.5, LENS.tagRulerGap * this.frontScale - 0.8)
+      ? Math.max(0.5, (LENS.tagRulerGap - LENS.tagPlateMargin) * this.frontScale - 0.8)
       : LENS.ageTickLength / 2
     this.visuals.setRuler(base, facing, CHILD_AGE_2.value, labelScale, aboveTaken && belowTaken, aboveTaken, tickInner)
   }

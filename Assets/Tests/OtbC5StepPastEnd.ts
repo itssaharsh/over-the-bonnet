@@ -17,6 +17,6 @@ export class OtbC5StepPastEnd extends Scenario {
       await setHead(inFrontOfEdge(x, 87.1, 100), bonnetFace())
     }
     expect(tagWord()).toBe("SEEN")
-    expect(tagNumbers()).toBe("your head 0.87 m\npast the bonnet's end:\nnothing here is hidden")
+    expect(tagNumbers()).toBe("your head 0.87 m\npast the bonnet's end:\nthe sides are not modelled")
   }
 }

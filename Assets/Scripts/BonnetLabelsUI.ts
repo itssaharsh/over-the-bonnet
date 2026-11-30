@@ -7,19 +7,25 @@
  * the driver see? Walk to the front and crouch."), the tag's added line once
  * a marker is left, the marker's height label (depth-tested, so the bonnet
  * hides it with the marker), and the line seen from the driver's seat. Labels
- * that float in the world turn to face the wearer (yaw only).
+ * that float in the world turn to face the wearer (yaw only). The tag's texts
+ * stand on one grey plate (TagPlate, authored under StateTag; its rounded mesh
+ * is built here), a darker shade of the floating text's backgrounds.
  * Expects @inputs: the Text components and the StateTag container, authored in
  * the scene. The main controller pushes strings and positions; this module
  * holds no vehicle numbers.
  */
 import {LENS} from "./LensDefaults"
+import {findDescendant} from "./SceneUtil"
 
-/** The tag's colours (the side view's "you" marker takes the same). */
+/** The state colours: the bar on the tag's plate (the side view's "you" marker takes the same). */
 export const SEEN_COLOR = new vec4(0.55, 1, 0.65, 1)
 export const HIDDEN_COLOR = new vec4(1, 0.45, 0.35, 1)
-/** Lighter tints of the same for "from the driver's seat", so the small line stays legible. */
+/** The word's colours: the same hues, bright enough to measure at least 4.5:1 on the plate (captures 03 and 07). */
+const SEEN_WORD = new vec4(0.62, 1, 0.7, 1)
+const HIDDEN_WORD = new vec4(1, 0.82, 0.7, 1)
+/** "from the driver's seat" under it, a little lighter still, so the small line stays legible. */
 const SEEN_TINT = new vec4(0.82, 1, 0.85, 1)
-const HIDDEN_TINT = new vec4(1, 0.74, 0.68, 1)
+const HIDDEN_TINT = new vec4(1, 0.88, 0.8, 1)
 
 @component
 export class BonnetLabelsUI extends BaseScriptComponent {
@@ -64,13 +70,17 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   seatLine: Text
 
-  private readonly seenColor = SEEN_COLOR
-  private readonly hiddenColor = HIDDEN_COLOR
   /** The first line's own text (the label also carries the lost-hand hint). */
   private introText = ""
   private hintShown = false
+  /** The plate behind the tag's texts, and where its lower edge is now (tag-local y). */
+  private plateVisual: RenderMeshVisual | null = null
+  private plateBottom = 0
+  /** The bar along the plate's top, in the state's colour. */
+  private plateBar: Material | null = null
 
   onAwake() {
+    this.buildTagPlate()
     // Floating text (not on the stand-in's face or a panel) gets a grey background, like the UI Kit buttons.
     const c = LENS.labelBackground
     for (const t of [this.introLabel, this.seatLine, this.markerLabel, this.myHeightLabel]) {
@@ -137,14 +147,87 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   /** The big word, "from the driver's seat" under it, and the numbers. */
   setTag(hidden: boolean, numbers: string): void {
-    const color = hidden ? this.hiddenColor : this.seenColor
     this.tagWord.text = hidden ? "HIDDEN" : "SEEN"
-    this.tagWord.textFill.color = color
+    this.tagWord.textFill.color = hidden ? HIDDEN_WORD : SEEN_WORD
+    if (this.plateBar) {
+      this.plateBar.mainPass.baseColor = hidden ? HIDDEN_COLOR : SEEN_COLOR
+    }
     if (this.tagWho) {
       this.tagWho.text = "from the driver's seat"
       this.tagWho.textFill.color = hidden ? HIDDEN_TINT : SEEN_TINT
     }
     this.tagNumbers.text = numbers
+  }
+
+  /** The tag's plate: its own copy of the authored material in the plate's grey, drawn just behind the texts. */
+  private buildTagPlate(): void {
+    const o = findDescendant(this.stateTag, "TagPlate")
+    const rmv = o ? (o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+    if (!rmv) {
+      print("[OverTheBonnet] BonnetLabelsUI: no TagPlate under the tag")
+      return
+    }
+    const c = LENS.tagPlateColor
+    const m = rmv.mainMaterial.clone()
+    m.mainPass.baseColor = new vec4(c[0], c[1], c[2], c[3])
+    rmv.mainMaterial = m
+    // Just behind the texts (they are at z = 0), in front of the bonnet's face (1 cm behind them).
+    o.getTransform().setLocalPosition(new vec3(0, 0, -0.3))
+    this.plateVisual = rmv
+    this.shapeTagPlate(LENS.tagPlateBottom)
+    const bar = findDescendant(this.stateTag, "TagPlateBar")
+    const barVisual = bar ? (bar.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+    if (barVisual) {
+      bar.getTransform().setLocalPosition(new vec3(0, 0, 0.1))
+      barVisual.mesh = this.roundedRect(LENS.tagHeight / 2 - LENS.tagPlateBar, LENS.tagHeight / 2, 0)
+      this.plateBar = barVisual.mainMaterial.clone()
+      barVisual.mainMaterial = this.plateBar
+    }
+  }
+
+  /** The plate from the tag's top down to `bottom` (tag-local y); rebuilt only when that changes. */
+  private shapeTagPlate(bottom: number): void {
+    if (!this.plateVisual || this.plateBottom === bottom) {
+      return
+    }
+    this.plateVisual.mesh = this.roundedRect(bottom, LENS.tagHeight / 2, LENS.labelBackgroundMargin)
+    this.plateBottom = bottom
+  }
+
+  /** A flat rectangle as wide as the plate, from `bottom` to `top`: rounded top corners, bottom corners rounded by `rBottom`. */
+  private roundedRect(bottom: number, top: number, rBottom: number): RenderMesh {
+    const hw = LENS.tagHalfWidth + LENS.tagPlateMargin
+    const r = LENS.labelBackgroundMargin
+    const steps = 6
+    const verts: number[] = []
+    // Corner centres and radii, anticlockwise from the top right, each with its quarter turn.
+    const corners = [
+      [hw - r, top - r, r, 0],
+      [-hw + r, top - r, r, 1],
+      [-hw + rBottom, bottom + rBottom, rBottom, 2],
+      [hw - rBottom, bottom + rBottom, rBottom, 3],
+    ]
+    for (const [cx, cy, cr, q] of corners) {
+      for (let i = 0; i <= steps; i++) {
+        const a = ((q + i / steps) * Math.PI) / 2
+        verts.push(cx + cr * Math.cos(a), cy + cr * Math.sin(a), 0, 0, 0, 1, 0, 0)
+      }
+    }
+    const idx: number[] = []
+    for (let i = 1; i < verts.length / 8 - 1; i++) {
+      idx.push(0, i, i + 1)
+    }
+    const mb = new MeshBuilder([
+      {name: "position", components: 3},
+      {name: "normal", components: 3},
+      {name: "texture0", components: 2},
+    ])
+    mb.topology = MeshTopology.Triangles
+    mb.indexType = MeshIndexType.UInt16
+    mb.appendVerticesInterleaved(verts)
+    mb.appendIndices(idx)
+    mb.updateMesh()
+    return mb.getMesh()
   }
 
   getTagWord(): string {
@@ -179,6 +262,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     }
     this.tagNext.text = text
     const on = text.length > 0
+    this.shapeTagPlate(on ? LENS.tagPlateBottomNext : LENS.tagPlateBottom)
     if (this.tagNext.getSceneObject().enabled !== on) {
       this.tagNext.getSceneObject().enabled = on
     }

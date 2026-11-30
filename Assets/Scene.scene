@@ -2446,6 +2446,21 @@
   BlendNormals: false
   BlendShapes:
     {}
+- !<SceneObject/46007a67-29c1-434e-8520-af4204b00ffe>
+  PrefabRemaps:
+    []
+  Name: TagPlate
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    - !<own> c677c641-52d0-4c22-bbf0-c04733a6b652
+  Components:
+    - !<own> c2c7bc54-50bd-44b0-87a3-f51bbf9a285a
 - !<RenderMeshVisual/463cca91-e394-4d27-b232-72768cc4459c>
   PrefabRemaps:
     []
@@ -2954,6 +2969,26 @@
   Materials:
     - !<reference> 53a4642c-6997-4c18-9664-7d2bd0259797
   Mesh: !<reference> ae3ecf89-5d67-402b-a6ee-7449ec1d1e2f
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
+- !<RenderMeshVisual/5bdf4029-1b96-44e2-b9e8-dd1c0a3ddc85>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 16
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d27e504f-9c89-47a8-aff1-835c088989cd
+  Mesh: !<reference> 00000000-0000-0000-0000-000000000000
   Skin: !<reference> 00000000-0000-0000-0000-000000000000
   BlendShapesEnabled: true
   BlendNormals: false
@@ -4992,6 +5027,7 @@
     - !<own> ccd0a982-af35-40be-a7ea-3ee76f97ad5e
     - !<own> 51cb1ff4-0bb6-480a-9714-132d77d7df01
     - !<own> 5ed690fb-504f-4c99-b14c-f046f3e07d3b
+    - !<own> 46007a67-29c1-434e-8520-af4204b00ffe
   Components:
     []
 - !<SceneObject/96ce49d5-20b4-431f-b7b1-2e1e501fc52a>
@@ -6122,6 +6158,26 @@
     - !<own> 7792ed0e-ee59-4b5e-a23b-1fb045a5e060
   Components:
     []
+- !<RenderMeshVisual/c2c7bc54-50bd-44b0-87a3-f51bbf9a285a>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 15
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d27e504f-9c89-47a8-aff1-835c088989cd
+  Mesh: !<reference> 00000000-0000-0000-0000-000000000000
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<RenderMeshVisual/c3819308-0001-4e79-a0f0-72b63d7b266b>
   PrefabRemaps:
     []
@@ -6157,6 +6213,21 @@
     []
   Components:
     - !<own> cd13912b-3bac-4c7a-a11a-7cf21763e051
+- !<SceneObject/c677c641-52d0-4c22-bbf0-c04733a6b652>
+  PrefabRemaps:
+    []
+  Name: TagPlateBar
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5bdf4029-1b96-44e2-b9e8-dd1c0a3ddc85
 - !<ScriptComponent/c8e031d3-a8a1-468a-a419-427f8556de4c>
   PrefabRemaps:
     []

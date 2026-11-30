@@ -263,6 +263,20 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.eyeMarker.getTransform().setWorldPosition(p)
   }
 
+  /** Shrinks the eye dot as the head comes near it, to nothing at eyeMarkerFadeTo (the dot stays where it is). */
+  fadeEyeNear(head: vec3): void {
+    const t = this.eyeMarker.getTransform()
+    const d = head.distance(t.getWorldPosition())
+    const k = Math.max(0, Math.min(1, (d - LENS.eyeMarkerFadeTo) / (LENS.eyeMarkerFadeFrom - LENS.eyeMarkerFadeTo)))
+    const visual = this.eyeMarker.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    if (visual && visual.enabled !== k > 0) {
+      visual.enabled = k > 0
+    }
+    if (k > 0) {
+      t.setLocalScale(vec3.one().uniformScale(LENS.eyeMarkerDiameter * k))
+    }
+  }
+
   /** Thin upright stalk from the eye marker to its raised label (hidden when the label sits just above the dot). */
   setEyeStalk(from: vec3, to: vec3, visible: boolean): void {
     this.eyeStalk.enabled = visible
@@ -307,7 +321,7 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.stripMarks.enabled = on
   }
 
-  /** The marker: a post from the floor point `base` up to `height` cm, with its cap centred at that height. */
+  /** The marker: a post from the floor point `base` up to `height` cm, the top of its cap at that height (so nothing of it shows above a line it is under). */
   setMarker(base: vec3, height: number, visible: boolean): void {
     if (this.heightMarker.enabled !== visible) {
       this.heightMarker.enabled = visible
@@ -315,17 +329,18 @@ export class OverlayVisuals extends BaseScriptComponent {
     if (!visible) {
       return
     }
+    const capCentre = height - LENS.markerCapDiameter / 2
     const post = findDescendant(this.heightMarker, "MarkerPost")
     if (post) {
       const t = post.getTransform()
-      t.setWorldPosition(base.add(new vec3(0, height / 2, 0)))
+      t.setWorldPosition(base.add(new vec3(0, capCentre / 2, 0)))
       t.setWorldRotation(quat.quatIdentity())
-      t.setWorldScale(new vec3(LENS.markerPostDiameter, Math.max(0.1, height), LENS.markerPostDiameter))
+      t.setWorldScale(new vec3(LENS.markerPostDiameter, Math.max(0.1, capCentre), LENS.markerPostDiameter))
     }
     const cap = findDescendant(this.heightMarker, "MarkerCap")
     if (cap) {
       const t = cap.getTransform()
-      t.setWorldPosition(base.add(new vec3(0, height, 0)))
+      t.setWorldPosition(base.add(new vec3(0, capCentre, 0)))
       t.setWorldScale(vec3.one().uniformScale(LENS.markerCapDiameter))
     }
   }

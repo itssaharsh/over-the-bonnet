@@ -5,7 +5,9 @@
  * HatchbackStandIn (unit boxes and cylinders), which stand-in is visible, and
  * whether the bonnet and body (the LowerBody box) are drawn clear or solid.
  * Solid = solidBodyMaterial, which writes depth: drawn before the marker
- * (render order 0 against the marker's 10), it really hides what is behind it.
+ * (render order 0 against the marker's 10), it really hides what is behind it,
+ * and setSolidEdge puts its front top edge on the edge in use, so the picture
+ * from the seat and the sentence (worked out from that edge) agree.
  * Expects @inputs: pickupRoot, hatchbackRoot (authored SceneObjects whose
  * children are named Pickup_* / Hatch_*), solidBodyMaterial. Vehicle frame: origin on the ground
  * under the centre of the bonnet's front edge, +Z out of the front, +Y up.
@@ -28,6 +30,8 @@ export class StandInBuilder extends BaseScriptComponent {
 
   private built = false
   private solid = false
+  /** The solid body stands on a dragged edge (setSolidEdge), not the published one. */
+  private edgeMoved = false
   /** Each LowerBody's own (clear) material, kept to switch back. */
   private clearMaterials: Material[] = []
 
@@ -69,6 +73,41 @@ export class StandInBuilder extends BaseScriptComponent {
     this.solid = on
   }
 
+  /**
+   * The solid body's front top edge on the two ends of the bonnet edge in use
+   * (vehicle frame; the box runs straight back from that edge, level across it),
+   * or back on the published edge (null).
+   */
+  setSolidEdge(v: VehicleSpec, ends: vec3[] | null): void {
+    if (!ends && !this.edgeMoved) {
+      return
+    }
+    this.placeLowerBody(TALL_PICKUP, this.pickupRoot, "Pickup_")
+    this.placeLowerBody(HATCHBACK, this.hatchbackRoot, "Hatch_")
+    this.edgeMoved = ends !== null
+    if (!ends) {
+      return
+    }
+    const pickup = v.id === TALL_PICKUP.id
+    const along = ends[1].sub(ends[0])
+    const x = along.normalize()
+    const z = x.cross(vec3.up()).normalize()
+    const y = z.cross(x)
+    const size = this.lowerBodySize(v)
+    const center = ends[0]
+      .add(ends[1])
+      .uniformScale(0.5)
+      .sub(y.uniformScale(size.y / 2))
+      .sub(z.uniformScale(size.z / 2))
+    this.place(
+      pickup ? this.pickupRoot : this.hatchbackRoot,
+      (pickup ? "Pickup_" : "Hatch_") + "LowerBody",
+      center,
+      new vec3(along.length, size.y, size.z),
+      quat.lookAt(z, y),
+    )
+  }
+
   isSolidBody(): boolean {
     return this.solid
   }
@@ -92,6 +131,20 @@ export class StandInBuilder extends BaseScriptComponent {
     t.setLocalRotation(rot ? rot : quat.quatIdentity())
   }
 
+  private groundClearance(v: VehicleSpec): number {
+    return v.bodyHeight.value * v.shape.wheelRadiusOfHeight * v.shape.groundClearanceOfWheelRadius
+  }
+
+  private lowerBodySize(v: VehicleSpec): vec3 {
+    return new vec3(v.edgeWidth.value, v.bonnetEdgeHeight.value - this.groundClearance(v), v.bodyLength.value)
+  }
+
+  /** Lower body: front face is the bonnet's front edge (z = 0), top at the edge height. */
+  private placeLowerBody(v: VehicleSpec, root: SceneObject, prefix: string): void {
+    const size = this.lowerBodySize(v)
+    this.place(root, prefix + "LowerBody", new vec3(0, v.bonnetEdgeHeight.value - size.y / 2, -size.z / 2), size)
+  }
+
   private shape(v: VehicleSpec, root: SceneObject, prefix: string): void {
     const L = v.bodyLength.value
     const H = v.bodyHeight.value
@@ -102,12 +155,10 @@ export class StandInBuilder extends BaseScriptComponent {
     const s = v.shape
 
     const r = H * s.wheelRadiusOfHeight
-    const clearance = r * s.groundClearanceOfWheelRadius
     const frontAxle = -(L - WB) * s.frontOverhangShare
     const rearAxle = frontAxle - WB
 
-    // Lower body: front face is the bonnet's front edge (z = 0), top at the edge height.
-    this.place(root, prefix + "LowerBody", new vec3(0, (clearance + B) / 2, -L / 2), new vec3(W, B - clearance, L))
+    this.placeLowerBody(v, root, prefix)
 
     // Windscreen: a pane from the windscreen base at the bonnet height, raked back up to the roof.
     const cabFront = -d * s.windscreenBaseOfEyeToEdge
