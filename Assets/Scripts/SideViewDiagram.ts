@@ -4,17 +4,19 @@
  * Owns: drawing one SightLine.sideView() on the authored parts under the
  * SideView object (a child of StateTag, so it shows exactly when the tag shows
  * and grows with it): ground line, bonnet corner, edge dot, driver's eye dot,
- * the sight line, the hidden region under it, the "you" marker in the tag's
+ * the plate behind it all, the sight line, the hidden region under it, the "you" marker in the tag's
  * colour, the two-year-old tick at your position, and a mark when the line
  * runs on past the drawing. Holds no vehicle number: every point comes from
  * the same evaluation that sets the tag.
  * Units: tag-local cm, x right (away from the vehicle), y up, centred on SideView.
  */
+import {AGE_TEXT} from "./BonnetLabelsUI"
 import {LENS} from "./LensDefaults"
-import {findDescendant} from "./SceneUtil"
+import {findDescendant, makePlate, roundedRect} from "./SceneUtil"
 import {formatDistanceM, P2, SightEvaluation, sideView} from "./SightLine"
 
 const PARTS = [
+  "SV_Plate",
   "SV_Ground",
   "SV_Face",
   "SV_BonnetTop",
@@ -40,6 +42,9 @@ export class SideViewDiagram {
   private youMaterial: Material | null = null
   private youLabel: Text | null = null
   private moreLabel: Text | null = null
+  private plate: RenderMeshVisual | null = null
+  /** The plate with the "line lands at" lines under the drawing, and without them. */
+  private plateMeshes: RenderMesh[] = []
 
   constructor(root: SceneObject) {
     for (const n of PARTS) {
@@ -77,24 +82,36 @@ export class SideViewDiagram {
     if (hidden) {
       const m = hidden.mainMaterial.clone()
       const c = m.mainPass.baseColor as vec4
-      m.mainPass.baseColor = new vec4(c.x, c.y, c.z, LENS.sideViewHiddenAlpha)
+      // A deeper red than the strip's, so "you" and "age 2" read on it (green and blue would lighten it most).
+      m.mainPass.baseColor = new vec4(c.x, c.y * 0.1, c.z * 0.1, LENS.sideViewHiddenAlpha)
       hidden.mainMaterial = m
+      hidden.setRenderOrder(LENS.sideViewHiddenOrder) // over the plate
     }
     const W = LENS.sideViewWidth
     const H = LENS.sideViewHeight
     const band = LENS.sideViewCaptionBand
+    const noteH = 2 * band + 0.4
+    // The same plate as the tag's, behind the drawing, its caption and the lines under it.
+    this.plate = this.rmv("SV_Plate")
+    if (this.plate) {
+      makePlate(this.plate)
+      const m = LENS.tagPlateMargin
+      this.plateMeshes = [0, noteH + 0.6].map((note) =>
+        roundedRect(W / 2 + m, -H / 2 - note - m, H / 2 + m, LENS.labelBackgroundMargin),
+      )
+      this.place("SV_Plate", new vec3(0, 0, -0.3))
+    }
     const caption = this.text("SV_Caption")
     if (caption) {
       caption.text = `side view · heights ×${LENS.sideViewHeightScale}`
       this.setRect("SV_Caption", new vec3(-W / 4, H / 2 - band / 2, 0.4), W / 2, band, HorizontalAlignment.Left)
-      caption.textFill.color = new vec4(0.85, 0.9, 1, 1)
+      caption.textFill.color = new vec4(1, 1, 1, 1)
     }
     this.moreLabel = this.text("SV_MoreLabel")
     if (this.moreLabel) {
       // Under the drawing (the bonnet front is clear there): where the line lands, and its range across eye heights.
-      const noteH = 2 * LENS.sideViewCaptionBand + 0.4
       this.setRect("SV_MoreLabel", new vec3(0, -H / 2 - noteH / 2 - 0.6, 0.4), W, noteH, HorizontalAlignment.Left)
-      this.moreLabel.textFill.color = new vec4(1, 0.88, 0.35, 1)
+      this.moreLabel.textFill.color = new vec4(1, 0.95, 0.6, 1)
     }
     const lw = LENS.sideViewLabelWidth
     const lh = LENS.sideViewLabelHeight
@@ -102,12 +119,13 @@ export class SideViewDiagram {
     if (this.youLabel) {
       this.youLabel.text = "you"
       this.setRect("SV_YouLabel", vec3.zero(), lw, lh, HorizontalAlignment.Left)
-      // Near-white, so it reads on the shaded region; the marker itself carries the tag's colour.
-      this.youLabel.textFill.color = new vec4(0.95, 0.95, 1, 1)
+      // White, so it reads on the shaded region; the marker itself carries the tag's colour.
+      this.youLabel.textFill.color = new vec4(1, 1, 1, 1)
     }
     const age = this.text("SV_AgeLabel")
     if (age) {
       age.text = "age 2"
+      age.textFill.color = AGE_TEXT
       this.setRect("SV_AgeLabel", vec3.zero(), lw, lh, HorizontalAlignment.Left)
     }
   }
@@ -115,6 +133,7 @@ export class SideViewDiagram {
   /**
    * Draw the side view for this evaluation; youColor is the tag's colour (seen
    * or hidden); landNote is the range shown under "line lands at" ("" = none).
+   * With no answer (past an end) only the eye, the bonnet corner and the ground show.
    */
   draw(e: SightEvaluation, groundY: number, ageHeight: number, youColor: vec4, landNote: string = ""): void {
     if (!this.ok) {
@@ -141,6 +160,12 @@ export class SideViewDiagram {
     this.seg("SV_BonnetTop", at(sv.edge), at({x: sv.xMin * LENS.sideViewBonnetShare, y: sv.edge.y}), t, 0.1)
     this.dot("SV_EdgeDot", at(sv.edge), LENS.sideViewDot, 0.2)
     this.dot("SV_EyeDot", at(sv.eye), LENS.sideViewDot, 0.2)
+    // Past an end of the edge the Lens has no answer: no sight line, no "you", no age tick at your spot.
+    for (const n of ["SV_Line", "SV_YouBar", "SV_YouHead", "SV_YouLabel", "SV_AgeTick", "SV_AgeLabel"]) {
+      if (this.parts[n].enabled === sv.noAnswer) {
+        this.parts[n].enabled = !sv.noAnswer
+      }
+    }
     this.seg("SV_Line", at(sv.eye), at(sv.lineEnd), t, 0.15)
     this.setHidden(sv.hiddenRegion.map((p) => at(p)))
 
@@ -148,7 +173,10 @@ export class SideViewDiagram {
     this.parts["SV_More1"].enabled = sv.continues
     this.parts["SV_More2"].enabled = sv.continues
     if (this.moreLabel) {
-      const lands = !e.beyondEnds
+      const lands = !sv.noAnswer
+      if (this.plate) {
+        this.plate.mesh = this.plateMeshes[lands ? 1 : 0]
+      }
       this.moreLabel.getSceneObject().enabled = lands
       if (lands) {
         this.moreLabel.text =

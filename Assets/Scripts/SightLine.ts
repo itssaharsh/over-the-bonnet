@@ -1,7 +1,7 @@
 /**
  * SightLine — the driver's sight line over the bonnet edge, as plain maths.
  *
- * Owns: every geometric decision the Lens makes (SEEN / HIDDEN, the height of
+ * Owns: every geometric decision the Lens makes (SEEN / HIDDEN / no answer, the height of
  * the sight line where you stand, where it meets the ground, the hidden strip,
  * the my-height mark, the summary distances).
  *
@@ -42,7 +42,15 @@ export interface StraightAhead {
   eyeToEdge: number
 }
 
+/**
+ * What the calculation says about the head. NO_ANSWER: the view to it does not
+ * pass over the bonnet edge (past an end, or not in front of it). The body's
+ * sides are not modelled, so it is never read as SEEN there.
+ */
+export type SightState = "SEEN" | "HIDDEN" | "NO_ANSWER"
+
 export interface SightEvaluation {
+  state: SightState
   /** Head is in front of the edge, within zoneDepth, and not far round the side. */
   inFront: boolean
   /** Head's horizontal distance in front of the edge line (negative = behind it). */
@@ -248,7 +256,8 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   // Height of the sight line (eye -> edge point, extended) at the head's horizontal spot.
   const yAtHead = towardsEdge ? eye.y + (edgeY - eye.y) / lambdaP : eye.y
   const lineHeightAtHead = Math.max(0, yAtHead - groundY)
-  const hidden = towardsEdge && perpDistance > 0 && !beyondEnds && head.y < yAtHead
+  const answer = towardsEdge && perpDistance > 0 && !beyondEnds
+  const hidden = answer && head.y < yAtHead
 
   // Ground landing along the eye -> head plane.
   let groundPoint: P3 | null = null
@@ -256,7 +265,7 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   let lineEnd: P3
   const maxLambda = rLen > 1e-6 ? opts.maxLineLength / rLen : 1
   if (!towardsEdge || beyondEnds) {
-    // The view to the head passes beside the bonnet: draw the direct look.
+    // The view to the head does not pass over the edge: no answer, and no line is drawn (the Lens checks state).
     lineEnd = p3(head.x, head.y, head.z)
   } else if (edgeY < eye.y) {
     let lambdaG = (lambdaP * (eye.y - groundY)) / (eye.y - edgeY)
@@ -307,6 +316,7 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   const farB = addScaled(nearB, f.forward, valid ? stripFar(b) : 0)
 
   return {
+    state: !answer ? "NO_ANSWER" : hidden ? "HIDDEN" : "SEEN",
     inFront: inFront,
     perpDistance: perpDistance,
     lateral: lateral,
@@ -336,21 +346,24 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
  * exactly the rule that sets the tag (HIDDEN = the top is under the sight line).
  */
 export interface MarkerView {
+  /** NO_ANSWER: past an end of the edge, or not in front of it. */
+  state: SightState
   /** The whole marker is under the sight line, in front of the edge and not past an end. */
   hidden: boolean
-  /** How much of its top shows above the sight line (cm): 0 when hidden, its full height beside the bonnet. */
-  visibleTop: number
+  /** How much of its top shows above the sight line (cm): 0 when hidden, null when there is no answer. */
+  visibleTop: number | null
   /** Its horizontal distance in front of the bonnet edge (cm). */
   beyondEdge: number
 }
 
 export function markerView(e: SightEvaluation): MarkerView {
-  let visibleTop = 0
-  if (!e.hidden) {
-    const besideOrBehind = e.beyondEnds || e.perpDistance <= 0
-    visibleTop = besideOrBehind ? e.headHeight : Math.min(e.headHeight, e.headHeight - e.lineHeightAtHead)
-  }
-  return {hidden: e.hidden, visibleTop: Math.max(0, visibleTop), beyondEdge: e.perpDistance}
+  const visibleTop =
+    e.state === "NO_ANSWER"
+      ? null
+      : e.state === "HIDDEN"
+        ? 0
+        : Math.max(0, Math.min(e.headHeight, e.headHeight - e.lineHeightAtHead))
+  return {state: e.state, hidden: e.hidden, visibleTop: visibleTop, beyondEdge: e.perpDistance}
 }
 
 export interface P2 {
@@ -387,14 +400,16 @@ export interface SideView {
   lineAtYou: number
   /** Same as the tag: the head is below the sight line. */
   youHidden: boolean
+  /** Past an end of the edge (the tag says so): no line and no "you" are drawn. */
+  noAnswer: boolean
 }
 
 /**
  * Side view for an evaluation from evaluate(): the eye, the edge point the line
  * passes over, the line (through lineHeightAt / hiddenDistance), the hidden
  * region under it and the wearer. Shows at most aheadMax cm in front of the
- * edge and yMax cm high. Beside the bonnet (beyondEnds) the line runs straight
- * from the eye to the head and nothing is hidden.
+ * edge and yMax cm high. With no answer (past an end) the line has no length and
+ * nothing is marked hidden; the drawing shows neither the line nor the wearer.
  */
 export function sideView(e: SightEvaluation, groundY: number, aheadMax: number, yMax: number): SideView {
   const D = Math.max(1, e.eyeDistance)
@@ -406,13 +421,14 @@ export function sideView(e: SightEvaluation, groundY: number, aheadMax: number, 
   const eye = {x: -D, y: E}
   const edge = {x: 0, y: B}
   const you = {x: youX, y: youY}
-  if (e.beyondEnds) {
+  const noAnswer = e.state === "NO_ANSWER"
+  if (noAnswer) {
     return {
       xMin: -D,
       xMax: aheadMax,
       eye: eye,
       edge: edge,
-      lineEnd: {x: you.x, y: you.y},
+      lineEnd: {x: eye.x, y: eye.y},
       continues: false,
       landDistance: Infinity,
       hiddenRegion: [{x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}, {x: 0, y: 0}],
@@ -420,6 +436,7 @@ export function sideView(e: SightEvaluation, groundY: number, aheadMax: number, 
       youClamped: youClamped,
       lineAtYou: e.lineHeightAtHead,
       youHidden: e.hidden,
+      noAnswer: noAnswer,
     }
   }
   const land = hiddenDistance(E, B, D, 0)
@@ -450,6 +467,7 @@ export function sideView(e: SightEvaluation, groundY: number, aheadMax: number, 
     youClamped: youClamped,
     lineAtYou: lineHeightAt(E, B, D, e.perpDistance),
     youHidden: e.hidden,
+    noAnswer: noAnswer,
   }
 }
 

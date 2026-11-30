@@ -149,12 +149,23 @@ check("criterion 4: pickup, head at 87.1, backing away flips at 282 cm, the my-h
   assert.ok(Math.abs(e.myHeightDistance - independentHidden(140.2, 115.6, 243.8, child)) < 1e-6)
 })
 
-check("criterion 5: low and past the end of the edge -> SEEN", () => {
+check("criterion 5: low and past the end of the edge -> no answer (never SEEN); back in front -> HIDDEN low, SEEN tall", () => {
   const pt = points(P)
   const e = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(P.edgeWidth.value / 2 + 100, child, 100), g, zone)
-  assert.equal(e.beyondEnds, true); assert.equal(e.hidden, false); assert.equal(e.inFront, true)
+  assert.equal(e.beyondEnds, true); assert.equal(e.inFront, true); assert.equal(e.state, "NO_ANSWER"); assert.equal(e.hidden, false)
+  const sv = SL.sideView(e, g, 450, 180)
+  assert.equal(sv.noAnswer, true); assert.deepEqual(sv.lineEnd, sv.eye) // no line
+  // At no height, and past the other end too.
+  for (const side of [-1, 1]) {
+    for (const h of [20, child, 120, 170]) {
+      const n = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(side * (P.edgeWidth.value / 2 + 100), h, 100), g, zone)
+      assert.equal(n.state, "NO_ANSWER")
+    }
+  }
   const e2 = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(P.edgeWidth.value / 2 - 30, child, 100), g, zone)
-  assert.equal(e2.hidden, true)
+  assert.equal(e2.hidden, true); assert.equal(e2.state, "HIDDEN")
+  const e3 = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(P.edgeWidth.value / 2 - 30, 150, 100), g, zone)
+  assert.equal(e3.state, "SEEN")
 })
 
 check("criterion 6: hatchback, 1 m in front: SEEN at 87.1 and 57.7, HIDDEN at 57.5", () => {
@@ -225,9 +236,9 @@ check("criterion 9: marker 1 m in front of the pickup, seen from the published e
     const e = SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(0, h, 100), g, zone)
     assert.equal(SL.markerView(e).hidden, e.hidden)
   }
-  // Beside the bonnet the whole marker shows; the hatchback shows the top of a 0.87 m marker.
+  // Past the bonnet's end there is no answer (never "the whole marker shows"); the hatchback shows the top of a 0.87 m marker.
   const beside = SL.markerView(SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(P.edgeWidth.value / 2 + 100, child, 100), g, zone))
-  assert.equal(beside.hidden, false); assert.ok(Math.abs(beside.visibleTop - child) < 1e-6)
+  assert.equal(beside.state, "NO_ANSWER"); assert.equal(beside.hidden, false); assert.equal(beside.visibleTop, null)
   const ph = points(H)
   const hv = SL.markerView(SL.evaluate(ph.eye, ph.a, ph.b, ph.toWorld(0, child, 100), g, zone))
   assert.equal(hv.hidden, false); assert.equal(Math.round(hv.visibleTop), 29)

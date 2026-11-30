@@ -348,14 +348,20 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       // Always split at the head (lineGapMin): the piece in front of the wearer then sorts
       // behind the tag text instead of drawing over it.
       const gap = Math.max(LENS.lineGapMin, LENS.lineGapMax * Math.max(0, Math.min(1, 1 - miss / LENS.lineGapBand)))
-      this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap)
+      // Past an end of the edge the Lens has no answer: no line to the head, no mark, and the tag says so.
+      const noAnswer = e.state === "NO_ANSWER"
+      if (noAnswer) {
+        this.visuals.hideSightLine()
+      } else {
+        this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap)
+      }
       this.visuals.setHiddenStrip(e.stripCorners.map((c) => toVec3(c)))
       // Metre marks on the strip; their labels stand a little to the wearer's right, clear of the line.
       const labelAlong = Math.max(0, Math.min(e.edgeLength, e.lateral + LENS.stripLabelSide))
       this.visuals.setStripMarks(toVec3(e.stripCorners[0]), toVec3(e.stripCorners[1]), toVec3(e.forward), labelAlong, head)
       const rayDir = new vec3(head.x - eye.x, 0, head.z - eye.z)
       // Hidden at any distance (the edge at or above the eye): no landing point to mark.
-      const markVisible = !e.beyondEnds && isFinite(e.myHeightDistance)
+      const markVisible = !noAnswer && isFinite(e.myHeightDistance)
       const mark = toVec3(e.myHeightPoint)
       this.visuals.setMyHeightMark(mark, rayDir, markVisible)
       const markRange = this.eyeRange(v, s.edgeHeight, s.eyeToEdge, e.headHeight)
@@ -368,10 +374,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
             (markRange ? `\n(${this.rangeNote(v, markRange)})` : "")
       this.labels.setMyHeightLabel(mark.add(new vec3(0, 9, 0)), markText, head, markVisible && !cardOpen)
       this.placeRuler()
-      const numbers = e.beyondEnds
-        ? `your head ${formatHeightM(e.headHeight)} m\npast the bonnet's end:\nthe sides are not modelled`
+      const numbers = noAnswer
+        ? `past the bonnet's end:\nthe sides are not modelled`
         : `your head ${formatHeightM(e.headHeight)} m\nhidden below ${formatHeightM(e.lineHeightAtHead)} m here\n${srcs}`
-      this.labels.setTag(e.hidden, numbers)
+      this.labels.setTagState(e.state, numbers)
       if (this.sideView) {
         // Where the drawn line lands is the ground's hidden distance: its range goes beside it.
         const landRange = this.eyeRange(v, e.edgePoint.y - LENS.groundY, e.eyeDistance, 0)
@@ -705,8 +711,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const edgeLabelScale = this.edgeLabelScale(head)
       const edgeLabelTop = this.frontPoint.y + (LENS.edgeLabelRise + 2 * LENS.edgeLabelHalfHeight) * edgeLabelScale
       const eyeLabelScale = Math.min(LENS.labelMaxScale, Math.max(1, flatEye / LENS.labelReadDistance))
-      const clearY = head.y + ((edgeLabelTop + LENS.eyeLabelClearance - head.y) * flatEye) / flatEdge
-      lift = Math.max(lift, clearY + LENS.eyeLabelHalfHeight * eyeLabelScale - eye.y)
+      // Both labels stand on plates, labelBackgroundMargin larger than their texts.
+      const edgePlateTop = edgeLabelTop + LENS.labelBackgroundMargin * edgeLabelScale
+      const clearY = head.y + ((edgePlateTop + LENS.eyeLabelClearance - head.y) * flatEye) / flatEdge
+      lift = Math.max(lift, clearY + (LENS.eyeLabelHalfHeight + LENS.labelBackgroundMargin) * eyeLabelScale - eye.y)
     }
     // Left of the dot as seen from the head: the sight line, seen from the head, runs straight up or
     // down through the dot, so the label never crosses it. The stalk rises straight up from the dot to the
@@ -775,11 +783,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     })
     const mv = markerView(m)
     this.lastMarkerView = mv
+    const visibleTop = mv.visibleTop === null ? 0 : mv.visibleTop // null: the two no-answer lines below
     const first = mv.hidden
       ? `Your ${h} m marker is hidden\nbehind the bonnet.`
-      : mv.visibleTop >= this.markerHeight - 0.5
+      : visibleTop >= this.markerHeight - 0.5
         ? `You can see all of\nyour ${h} m marker.`
-        : `You can see the top ${Math.round(mv.visibleTop)} cm\nof your ${h} m marker.`
+        : `You can see the top ${Math.round(visibleTop)} cm\nof your ${h} m marker.`
     // Past an end (or not in front of a dragged edge) the calculation says nothing about the body's sides.
     const text = m.beyondEnds
       ? `Your ${h} m marker is past\nthe bonnet's end: the sides\nare not modelled.`

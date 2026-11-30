@@ -27,7 +27,7 @@ Drivers and parents who want to see, at full scale, what a tall bonnet hides. My
 
 I planned it with the Devpost Learn skill pack (its plan-lens skill), which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2, starting from the Specs Base Template with its Interaction Kit and UI Kit packages; nothing else existed before the submission period. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
 
-Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (21 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, and two for a hand lost mid-pinch and mid-drag. All 17 pass on the current build; the two lost-hand ones needed a second attempt in the last run, and the pinch one is intermittent.
+Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (21 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, and two for a hand lost mid-pinch and mid-drag. All 17 pass on the current build at the first attempt. The lost-hand pinch one failed once in an earlier run for a cause I have not proven, so I treat it as intermittent.
 
 ## What I learned
 
@@ -39,6 +39,7 @@ Every vehicle number sits in one config file with its source number. None of the
 - A sweep of every path found four faults the ten criteria had missed: handles with no limits, a "no end m" label, a Save my eye that could not be redone, and a pinch that still counted after the hand was lost. Each now has its own LEAF scenario.
 - The reach check failed after a layout change. The cause was in the test, not the Lens: the first reach of a newly made simulated arm fails on any button.
 - A review found that the word HIDDEN, the one the Lens turns on, could not be read against the stand-in's glass (about 1:1 contrast). It now sits on a plate at about 4.9:1.
+- Past the end of the bonnet the Lens used to say SEEN, as my brief asked. A review showed that was a false all-clear, because the vehicle's sides are not modelled. It now says "NO ANSWER HERE".
 - LEAF 4.0 did not compile against the template's Interaction Kit 0.18; LEAF 2.0.2 did.
 - Lens Studio crashed when several scripts changed at once, so I changed them one at a time.
 

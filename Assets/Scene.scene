@@ -1700,6 +1700,26 @@
     []
   Components:
     - !<own> f3c52550-e016-482e-8e5c-8a5fa4bb6c6a
+- !<RenderMeshVisual/27a9862d-38e7-4aa0-97c6-4884f72578ca>
+  PrefabRemaps:
+    []
+  Name: Render Mesh Visual
+  Enabled: true
+  RenderOrder: 15
+  StretchMode: Stretch
+  VerticalAlignment: Center
+  HorizontalAlignment: Center
+  MeshShadowMode: None
+  ShadowColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  ShadowDensity: 1.000000
+  Materials:
+    - !<reference> d27e504f-9c89-47a8-aff1-835c088989cd
+  Mesh: !<reference> 00000000-0000-0000-0000-000000000000
+  Skin: !<reference> 00000000-0000-0000-0000-000000000000
+  BlendShapesEnabled: true
+  BlendNormals: false
+  BlendShapes:
+    {}
 - !<Skin/28e05826-1521-46fa-a54c-80f2957ec80c>
   PrefabRemaps:
     []
@@ -3235,6 +3255,21 @@
     - !<own> 80574bd1-697b-4bb5-b9ce-13b340146d82
   Components:
     - !<own> ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef
+- !<SceneObject/6669a8c5-8d8d-47ea-92a7-8b53d3107ea3>
+  PrefabRemaps:
+    []
+  Name: SV_Plate
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 27a9862d-38e7-4aa0-97c6-4884f72578ca
 - !<SceneObject/67af3363-54a4-495c-91b3-ff7a9ad30830>
   PrefabRemaps:
     []
@@ -6334,6 +6369,7 @@
     - !<own> 713ab47c-d323-43fc-b3cf-81ea41f28e75
     - !<own> 48a37031-cec4-4209-b1db-8de78ef81a96
     - !<own> d9abbdce-e24d-4b78-8fc1-74ac63941feb
+    - !<own> 6669a8c5-8d8d-47ea-92a7-8b53d3107ea3
   Components:
     []
 - !<Skin/ccf4d3bc-d3c2-4580-b9c5-62f164ef7eef>

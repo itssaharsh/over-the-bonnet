@@ -68,8 +68,8 @@ export const LENS = {
   eyeMarkerFadeTo: 45,
   /** Eye label: this far above the dot... */
   eyeLabelLift: 5,
-  /** ...raised further on a thin stalk when, seen from in front, it would land on the tag (it clears the edge label by this margin). */
-  eyeLabelClearance: 3,
+  /** ...raised further on a thin stalk when, seen from in front, it would land on the tag (its plate clears the edge label's by this margin). */
+  eyeLabelClearance: 2,
   stalkThickness: 0.35,
   /** In the seat (head this close to the eye point), the eye label floats ahead of the head instead, above the Save my eye button. */
   eyeLabelNearDistance: 60,
@@ -234,8 +234,8 @@ export const LENS = {
   eyeLabelHalfHeight: 2.6,
   edgeLabelHalfWidth: 11.5,
   edgeLabelHalfHeight: 3.2,
-  /** The edge label's bottom sits this far above the edge (cm at scale 1). */
-  edgeLabelRise: 2,
+  /** The edge label's bottom sits this far above the edge (cm at scale 1), so its plate clears the edge line, seen at an angle too. */
+  edgeLabelRise: 3.8,
   /** (the near end of the sight line looks thick, so the gap is generous) */
   labelLineGap: 4,
   /** The edge label ends at least this far short of the edge's end (clear of its handle; cm at scale 1). */
@@ -261,7 +261,9 @@ export const LENS = {
   sideViewArrow: 0.9,
   /** Stub of the bonnet top drawn back from the edge, as a share of the eye's distance. */
   sideViewBonnetShare: 0.3,
-  sideViewHiddenAlpha: 0.2,
+  sideViewHiddenAlpha: 0.12,
+  /** Drawn over the side view's plate (15), under its texts (20). */
+  sideViewHiddenOrder: 17,
   /** "you" and "age 2" labels beside the marker. */
   sideViewLabelWidth: 6,
   sideViewLabelHeight: 1.8,

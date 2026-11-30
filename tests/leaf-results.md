@@ -138,3 +138,39 @@ Notes
 - `otb-hand-lost-pinch` is intermittent. First attempt: `07:52:12.763 FAILED: otb-hand-lost-pinch - AssertionError: Expected: "true" - Received: "false"` (the "Raise your hand" hint did not show in 3 s, with the right hand lost and still pressing). Then, with one more field in its log line, five passes in a row: 07:57:00.241 (15.022 s), 08:03:12.207 (15.189 s), 08:10:57.137 (11.050 s), 08:14:06.261 (16.443 s), 08:17:14.234 (15.190 s). The cause is not proven: in the Lens the hint is hidden while either hand is tracked, so the left hand probably counted as tracked in that run, but the failed run did not log it. In the five passing runs the Lens logged "press not counted, the hand was lost"; in the failed run no marker had been left when it stopped. The log of its development shows three earlier failures (02:15:40, 02:18:48, 02:21:54), one more than the Run 4 note says.
 - `otb-hand-lost-drag`, first attempt: `08:00:10.736 FAILED: otb-hand-lost-drag - AssertionError: Expected: "false" - Received: "true"`. LEAF's hand had carried itself out of view between two of the test's 0.3 s samples, before the test turned the head; the Lens had already shown the hint, as it should. The test now samples every frame.
 - `otb-bug-seat-after-drag` failed on the build before its fix (`06:51:29.608 FAILED`): with the right handle dragged up, the seat line said a 1.15 m marker was hidden while the top 9.5 cm of it showed over the body. Now, cm of the marker's top that the sentence gives / that the picture shows: edge up, 0.87 m 0.0 / 0.0; 1.15 m 0.0 / 0.0; 1.50 m 25.3 / 25.5; 1.50 m to the right 16.6 / 17.0; edge down, 1.00 m 61.7 / 62.0; to the right 91.8 / 92.0; published edge, 1.50 m 44.5 / 44.5. Past the published edge's end the body's side hides all of a 0.87 m marker, and the seat line now makes no claim there.
+
+## Run 6 (10:40 to 11:36 IST on 30 Nov, Lens Studio log times; final build after the second judge-panel fix pass)
+
+Build under test: the Run 5 build, with
+- past the end of the bonnet edge, a neutral state instead of SEEN: the tag reads "NO ANSWER HERE" in white with a grey bar over "past the bonnet's end: / the sides are not modelled", with no "from the driver's seat", no head height and no "hidden below"; the 3-D sight line, the my-height mark and, in the side view, the line, "you" and the age-2 tick are not drawn there;
+- the tag's dark plate also behind the side view and its "line lands at" lines, and behind the driver's-eye, bonnet-edge and age-2 labels; the side view's small texts and the age-2 labels lighter, its hidden region a deeper, fainter red; the edge label 1.8 cm (label scale) higher, the eye label clear of it, the age-2 label a little further from the ruler.
+
+Test changes: `otb-c5-step-past-end` expects the neutral state (HIDDEN, then NO ANSWER HERE, never SEEN, while stepping out at 0.87 m; no answer at 1.50 m either; back in front SEEN at 1.50 m and HIDDEN at 0.87 m). The other 16 scenarios are unchanged. Nothing in the Lens changed during the run.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. Lens-side lines from `DefaultLeafScenarioManager` (no error line in the run):
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 10:41:04.230 PASSED: otb-c1-pickup-and-swap (4.680 s) |
+| otb-c2-save-eye | 2 | pass | yes | 10:44:26.751 PASSED: otb-c2-save-eye (7.466 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 10:47:48.499 PASSED: otb-c3-crouch-flip (19.629 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 10:51:21.722 PASSED: otb-c4-back-away-282 (29.664 s) |
+| otb-c5-step-past-end | 5 (now expects no answer past the end) | pass | yes | 10:54:35.117 PASSED: otb-c5-step-past-end (7.200 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 10:58:08.969 PASSED: otb-c6-hatchback-57-6 (7.188 s) |
+| otb-c7-drag-handle | 7 | pass | yes | 11:01:23.983 PASSED: otb-c7-drag-handle (9.272 s) |
+| otb-c8-summary | 8 | pass | yes | 11:04:44.595 PASSED: otb-c8-summary (6.124 s) |
+| otb-c9-seat-return | 9 | pass | yes | 11:08:06.273 PASSED: otb-c9-seat-return (10.884 s) |
+| otb-c10-first-launch | 10 | pass | yes | 11:11:34.267 PASSED: otb-c10-first-launch (17.355 s) |
+| otb-reach-ik | reach check | pass | yes | 11:15:03.950 PASSED: otb-reach-ik (13.788 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 11:18:35.977 PASSED: otb-bug-handle-limits (12.703 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 11:21:56.468 PASSED: otb-bug-no-end-text (8.946 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 11:25:15.933 PASSED: otb-bug-save-eye-again (3.396 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 11:28:57.899 PASSED: otb-bug-seat-after-drag (29.387 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 11:32:22.068 PASSED: otb-hand-lost-pinch (11.157 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 11:35:55.987 PASSED: otb-hand-lost-drag (14.325 s) |
+
+Notes
+- 17 of 17 passed, each at the first attempt (one RUNS line per scenario in the log).
+- `otb-c5-step-past-end` logged: "stepping out: HIDDEN -> NO ANSWER HERE".
+- `otb-bug-seat-after-drag`, a 0.87 m marker past the end: the picture shows 0.0 cm of it, and the seat line reads "Your 0.87 m marker is past / the bonnet's end: the sides / are not modelled." (no claim, as before).
+- `otb-hand-lost-pinch` and `otb-hand-lost-drag` (both needed a second attempt in Run 5) passed at the first here. The cause of the Run 5 pinch failure is still not proven.

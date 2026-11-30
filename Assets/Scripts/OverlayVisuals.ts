@@ -407,6 +407,12 @@ export class OverlayVisuals extends BaseScriptComponent {
     }
   }
 
+  /** No line: past an end of the edge the Lens has no answer (setOverlaysVisible puts it back). */
+  hideSightLine(): void {
+    this.sightLine.enabled = false
+    this.sightLineFar.enabled = false
+  }
+
   /** corners: near A, near B, far B, far A (world, on the ground). */
   setHiddenStrip(corners: vec3[]): void {
     if (!this.stripBuilder || corners.length !== 4) {
@@ -475,7 +481,9 @@ export class OverlayVisuals extends BaseScriptComponent {
       // when the tag or its buttons reach that height; on the outer side only when both are taken.
       const side = labelOutside ? 1 : -1
       const dy = (1 + 2.6 * labelScale) * (labelBelow && !labelOutside ? -1 : 1)
-      lt.setLocalPosition(new vec3(side * (LENS.ageLabelHalfWidth + 1) * labelScale, ageHeight + dy, 0))
+      // Its plate (labelBackgroundMargin wider than the text) stands 0.5 cm clear of the 0.8 cm bar.
+      const x = (LENS.ageLabelHalfWidth + LENS.labelBackgroundMargin) * labelScale + 0.9
+      lt.setLocalPosition(new vec3(side * x, ageHeight + dy, 0))
       lt.setLocalRotation(quat.quatIdentity())
       lt.setLocalScale(vec3.one().uniformScale(labelScale))
     }

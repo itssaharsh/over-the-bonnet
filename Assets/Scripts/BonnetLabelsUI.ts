@@ -2,7 +2,8 @@
  * BonnetLabelsUI — every world-space text label of Over the Bonnet.
  *
  * Owns: the eye label, the bonnet-edge label, the state tag (SEEN / HIDDEN,
- * "from the driver's seat" under it, and its numbers), the my-height label and
+ * "from the driver's seat" under it, and its numbers; past the bonnet's end
+ * "NO ANSWER HERE" and why), the my-height label and
  * the two-year-old label, the first line shown at launch ("What can't
  * the driver see? Walk to the front and crouch."), the tag's added line once
  * a marker is left, the marker's height label (depth-tested, so the bonnet
@@ -15,17 +16,25 @@
  * holds no vehicle numbers.
  */
 import {LENS} from "./LensDefaults"
-import {findDescendant} from "./SceneUtil"
+import {findDescendant, makePlate, roundedRect} from "./SceneUtil"
+import {SightState} from "./SightLine"
 
 /** The state colours: the bar on the tag's plate (the side view's "you" marker takes the same). */
 export const SEEN_COLOR = new vec4(0.55, 1, 0.65, 1)
 export const HIDDEN_COLOR = new vec4(1, 0.45, 0.35, 1)
+/** Past the bonnet's end there is no answer: a grey bar, and the word in the lines' own white. */
+const NO_ANSWER_COLOR = new vec4(0.68, 0.68, 0.68, 1)
+const NO_ANSWER_WORD = new vec4(1, 1, 1, 1)
+/** The two-year-old labels (the ruler's and the side view's): the mark's pink, light enough to read on the plate. */
+export const AGE_TEXT = new vec4(1, 0.94, 0.98, 1)
 /** The word's colours: the same hues, bright enough to measure at least 4.5:1 on the plate (captures 03 and 07). */
 const SEEN_WORD = new vec4(0.62, 1, 0.7, 1)
 const HIDDEN_WORD = new vec4(1, 0.82, 0.7, 1)
 /** "from the driver's seat" under it, a little lighter still, so the small line stays legible. */
 const SEEN_TINT = new vec4(0.82, 1, 0.85, 1)
 const HIDDEN_TINT = new vec4(1, 0.88, 0.8, 1)
+/** Half the width of the tag's plate (tag-local cm). */
+const PLATE_HALF_WIDTH = LENS.tagHalfWidth + LENS.tagPlateMargin
 
 @component
 export class BonnetLabelsUI extends BaseScriptComponent {
@@ -81,12 +90,14 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   onAwake() {
     this.buildTagPlate()
-    // Floating text (not on the stand-in's face or a panel) gets a grey background, like the UI Kit buttons.
-    const c = LENS.labelBackground
-    for (const t of [this.introLabel, this.seatLine, this.markerLabel, this.myHeightLabel]) {
+    // Floating text gets a grey background, like the UI Kit buttons; the eye, edge and age-2 labels, which
+    // stand on the stand-in's glass, get the tag's darker one.
+    const dark = [this.eyeLabel, this.edgeLabel, this.ageLabel]
+    for (const t of [this.introLabel, this.seatLine, this.markerLabel, this.myHeightLabel, ...dark]) {
       if (!t) {
         continue
       }
+      const c = dark.indexOf(t) >= 0 ? LENS.tagPlateColor : LENS.labelBackground
       const bg = t.backgroundSettings
       bg.enabled = true
       bg.fill.color = new vec4(c[0], c[1], c[2], c[3])
@@ -94,6 +105,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
       bg.margins = Rect.create(m, m, m, m)
       bg.cornerRadius = m
     }
+    this.ageLabel.textFill.color = AGE_TEXT
     if (this.introLabel) {
       this.introText = this.introLabel.text
     }
@@ -145,15 +157,17 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
-  /** The big word, "from the driver's seat" under it, and the numbers. */
-  setTag(hidden: boolean, numbers: string): void {
-    this.tagWord.text = hidden ? "HIDDEN" : "SEEN"
-    this.tagWord.textFill.color = hidden ? HIDDEN_WORD : SEEN_WORD
+  /** The big word, "from the driver's seat" under it (not where there is no answer), and the lines under them. */
+  setTagState(state: SightState, numbers: string): void {
+    const none = state === "NO_ANSWER"
+    const hidden = state === "HIDDEN"
+    this.tagWord.text = none ? "NO ANSWER HERE" : state
+    this.tagWord.textFill.color = none ? NO_ANSWER_WORD : hidden ? HIDDEN_WORD : SEEN_WORD
     if (this.plateBar) {
-      this.plateBar.mainPass.baseColor = hidden ? HIDDEN_COLOR : SEEN_COLOR
+      this.plateBar.mainPass.baseColor = none ? NO_ANSWER_COLOR : hidden ? HIDDEN_COLOR : SEEN_COLOR
     }
     if (this.tagWho) {
-      this.tagWho.text = "from the driver's seat"
+      this.tagWho.text = none ? "" : "from the driver's seat"
       this.tagWho.textFill.color = hidden ? HIDDEN_TINT : SEEN_TINT
     }
     this.tagNumbers.text = numbers
@@ -167,10 +181,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
       print("[OverTheBonnet] BonnetLabelsUI: no TagPlate under the tag")
       return
     }
-    const c = LENS.tagPlateColor
-    const m = rmv.mainMaterial.clone()
-    m.mainPass.baseColor = new vec4(c[0], c[1], c[2], c[3])
-    rmv.mainMaterial = m
+    makePlate(rmv)
     // Just behind the texts (they are at z = 0), in front of the bonnet's face (1 cm behind them).
     o.getTransform().setLocalPosition(new vec3(0, 0, -0.3))
     this.plateVisual = rmv
@@ -179,7 +190,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     const barVisual = bar ? (bar.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
     if (barVisual) {
       bar.getTransform().setLocalPosition(new vec3(0, 0, 0.1))
-      barVisual.mesh = this.roundedRect(LENS.tagHeight / 2 - LENS.tagPlateBar, LENS.tagHeight / 2, 0)
+      barVisual.mesh = roundedRect(PLATE_HALF_WIDTH, LENS.tagHeight / 2 - LENS.tagPlateBar, LENS.tagHeight / 2, 0)
       this.plateBar = barVisual.mainMaterial.clone()
       barVisual.mainMaterial = this.plateBar
     }
@@ -190,44 +201,8 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     if (!this.plateVisual || this.plateBottom === bottom) {
       return
     }
-    this.plateVisual.mesh = this.roundedRect(bottom, LENS.tagHeight / 2, LENS.labelBackgroundMargin)
+    this.plateVisual.mesh = roundedRect(PLATE_HALF_WIDTH, bottom, LENS.tagHeight / 2, LENS.labelBackgroundMargin)
     this.plateBottom = bottom
-  }
-
-  /** A flat rectangle as wide as the plate, from `bottom` to `top`: rounded top corners, bottom corners rounded by `rBottom`. */
-  private roundedRect(bottom: number, top: number, rBottom: number): RenderMesh {
-    const hw = LENS.tagHalfWidth + LENS.tagPlateMargin
-    const r = LENS.labelBackgroundMargin
-    const steps = 6
-    const verts: number[] = []
-    // Corner centres and radii, anticlockwise from the top right, each with its quarter turn.
-    const corners = [
-      [hw - r, top - r, r, 0],
-      [-hw + r, top - r, r, 1],
-      [-hw + rBottom, bottom + rBottom, rBottom, 2],
-      [hw - rBottom, bottom + rBottom, rBottom, 3],
-    ]
-    for (const [cx, cy, cr, q] of corners) {
-      for (let i = 0; i <= steps; i++) {
-        const a = ((q + i / steps) * Math.PI) / 2
-        verts.push(cx + cr * Math.cos(a), cy + cr * Math.sin(a), 0, 0, 0, 1, 0, 0)
-      }
-    }
-    const idx: number[] = []
-    for (let i = 1; i < verts.length / 8 - 1; i++) {
-      idx.push(0, i, i + 1)
-    }
-    const mb = new MeshBuilder([
-      {name: "position", components: 3},
-      {name: "normal", components: 3},
-      {name: "texture0", components: 2},
-    ])
-    mb.topology = MeshTopology.Triangles
-    mb.indexType = MeshIndexType.UInt16
-    mb.appendVerticesInterleaved(verts)
-    mb.appendIndices(idx)
-    mb.updateMesh()
-    return mb.getMesh()
   }
 
   getTagWord(): string {
