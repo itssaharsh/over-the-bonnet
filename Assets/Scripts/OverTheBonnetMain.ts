@@ -23,6 +23,7 @@ import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interactio
 import {LENS, LENS_VERSION} from "./LensDefaults"
 import {OverlayVisuals} from "./OverlayVisuals"
 import {actingHand, findDescendant, handTracked, toP3, toVec3, yawTowards} from "./SceneUtil"
+import {SeatDressing} from "./SeatDressing"
 import {SideViewDiagram} from "./SideViewDiagram"
 import {
   DistanceRange,
@@ -111,6 +112,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private figurePlatePlace = 0
   /** Small live side view beside the tag (authored under StateTag as "SideView"). */
   private sideView: SideViewDiagram | null = null
+  /** The steering wheel's arc, the dashboard strip and the pillars of the seat view. */
+  private seatDressing: SeatDressing | null = null
   /** The hand doing an action that needs one (a handle held, a button pressed), and whether it was lost doing it. */
   private actionHand: "left" | "right" | null = null
   private handLost = false
@@ -147,6 +150,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.sideView = new SideViewDiagram(sideViewRoot)
     } else {
       print("[OverTheBonnet] Main: no SideView under the front face")
+    }
+    const dressing = findDescendant(this.getSceneObject(), "SeatDressing")
+    if (dressing) {
+      this.seatDressing = new SeatDressing(dressing)
+    } else {
+      print("[OverTheBonnet] Main: no SeatDressing")
     }
     this.ready = true
     print(`Lens Opened: v${LENS_VERSION}`)
@@ -309,7 +318,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     // The eye and edge labels keep centimetres (the published figures), with their source.
     const eyeSrc = this.eyeSaved ? SET_BY_YOU : v.driverEyeHeight.source
     const edgeSrc = this.edgeSetByYou ? SET_BY_YOU : v.bonnetEdgeHeight.source
-    this.placeEyeLabel(eye, head, e.inFront || e.perpDistance > 0, `driver's eye ${formatTenthCm(s.eyeHeight)} cm\n(${eyeSrc})`)
+    this.placeEyeLabel(v, eye, head, e.inFront || e.perpDistance > 0, e.inFront && e.hidden, `driver's eye ${formatTenthCm(s.eyeHeight)} cm\n(${eyeSrc})`)
     this.labels.setEdgeLabel(
       this.edgeLabelPosition(head),
       `bonnet edge ${formatTenthCm(s.edgeHeight)} cm\n(${edgeSrc})`,
@@ -328,8 +337,17 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     // Press and hold "Hold to see through the bonnet": the body in its clear look, to see the marker where it was left.
     this.seeThrough = this.controls.isSeeThroughHeld() && this.seatView
     this.standIns.setSolidBody(this.seatView && !this.seeThrough)
+    // Anywhere in front of the vehicle its bonnet is solid: it hides the driver, their eye and the line behind the
+    // edge (by the depth buffer) from a head that is under the sight line. Beside or behind, it is see-through.
+    const movedEnds = this.edgeSetByYou ? ends.map((p) => this.worldToLocal(p)) : null
+    this.standIns.setSolidBonnet(!this.seatView && e.perpDistance > 0, v, movedEnds)
     // ...and stands on the edge in use when it was dragged, so what the eye sees is what the seat line says.
-    this.standIns.setSolidEdge(v, this.seatView && this.edgeSetByYou ? ends.map((p) => this.worldToLocal(p)) : null)
+    this.standIns.setSolidEdge(v, this.seatView ? movedEnds : null)
+    // The driver at the eye point in use, facing forward; not while you are there yourself.
+    const ahead = this.vehicleAnchor.getTransform().getWorldRotation().multiplyVec3(vec3.forward())
+    const nearSeat = this.seatView || head.distance(eye) <= LENS.driverHideDistance
+    this.visuals.setDriver(eye, ahead, !nearSeat)
+    this.standIns.setTrim(!nearSeat)
     if (this.seatView) {
       // The edge label steps back for the seat line; the eye label too (the eye is where the wearer is).
       this.labels.setEdgeLabelVisible(false)
@@ -362,7 +380,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       if (noAnswer) {
         this.visuals.hideSightLine()
       } else {
-        this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap)
+        this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap, toVec3(e.edgePoint))
       }
       this.visuals.setHiddenStrip(e.stripCorners.map((c) => toVec3(c)))
       // Metre marks on the strip; their labels stand a little to the wearer's right, clear of the line.
@@ -402,6 +420,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.labels.setTagYou(this.markerBase !== null)
     this.labels.setTagNext(this.markerBase ? "Now sit in the driver's seat and look for it." : "")
     this.updateMarker(head, eye, ends)
+    this.updateSeatDressing(eye, ahead, ends)
 
     // Save my eye: appears when you sit in the seat (placed once, then it stays put): half size, low and to
     // the right of the bearing to the marker, off the marker, the bonnet edge and the seat line.
@@ -446,6 +465,33 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.controls.placeSaveEye(save.pos, save.rot, LENS.saveButtonSeatScale)
     }
     this.controls.setSeeThroughVisible(this.seatView)
+  }
+
+  /** The seat view's dressing: there only then, clear of the edge, the figure where it shows, the buttons and the sentence. */
+  private updateSeatDressing(eye: vec3, ahead: vec3, ends: vec3[]): void {
+    if (!this.seatDressing) {
+      return
+    }
+    this.seatDressing.show(this.seatView)
+    if (this.seatView && this.markerBase) {
+      const top = this.markerBase.add(new vec3(0, this.markerHeight, 0))
+      const buttons = [LENS.seeThroughDrop, LENS.saveButtonDrop].map((drop) => this.seatButtonPose(eye, drop).pos)
+      const half = this.visuals.figureHalfWidth(this.markerHeight, this.markerHeight)
+      // The sentence's plate and the hint's (there only while the button is held, but the pillars keep their place).
+      const signs: vec3[] = []
+      for (const [text, halfHeight] of [
+        [this.labels.seatLine, LENS.seatLineHalfHeight],
+        [this.labels.seeThroughHint, LENS.seeThroughHintHalfHeight],
+      ] as [Text, number][]) {
+        const w = LENS.seatLineHalfWidth + LENS.labelBackgroundMargin
+        const h = halfHeight + LENS.labelBackgroundMargin
+        const t = text.getSceneObject().getTransform().getWorldTransform()
+        for (const [x, y] of [[-w, -h], [-w, h], [w, -h], [w, h]]) {
+          signs.push(t.multiplyPoint(new vec3(x, y, 0)))
+        }
+      }
+      this.seatDressing.place(eye, ahead, ends, top, half, buttons, signs)
+    }
   }
 
   /**
@@ -725,9 +771,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
    * Eye label. In the seat it floats ahead of the head (the dot is at the head).
    * From in front it sits above the dot, raised on a thin stalk when needed so
    * that, seen from the head, it clears the bonnet-edge label instead of
-   * landing on the tag (the dot shows through the clear stand-in body).
+   * landing on the tag; and, while the bonnet hides the eye (`hidden`), clear
+   * above the cab, so nothing stands where the driver would be seen.
    */
-  private placeEyeLabel(eye: vec3, head: vec3, inFront: boolean, text: string): void {
+  private placeEyeLabel(v: VehicleSpec, eye: vec3, head: vec3, inFront: boolean, hidden: boolean, text: string): void {
     if (head.distance(eye) < LENS.eyeLabelNearDistance) {
       const pos = head
         .add(this.flatForward().uniformScale(LENS.eyeLabelSeatAhead))
@@ -748,12 +795,20 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const clearY = head.y + ((edgePlateTop + LENS.eyeLabelClearance - head.y) * flatEye) / flatEdge
       lift = Math.max(lift, clearY + (LENS.eyeLabelHalfHeight + LENS.labelBackgroundMargin) * eyeLabelScale - eye.y)
     }
+    if (hidden) {
+      const scale = Math.min(LENS.labelMaxScale, Math.max(1, flatEye / LENS.labelReadDistance))
+      const roof = LENS.groundY + v.bodyHeight.value + LENS.eyeLabelClearance
+      lift = Math.max(lift, roof + (LENS.eyeLabelHalfHeight + LENS.labelBackgroundMargin) * scale - eye.y)
+    }
     // Left of the dot as seen from the head: the sight line, seen from the head, runs straight up or
     // down through the dot, so the label never crosses it. The stalk rises straight up from the dot to the
-    // label's bottom (inside the sight line's own path as seen, so it crosses nothing either).
+    // label's bottom (inside the sight line's own path as seen, so it crosses nothing either). Its plate ends clear
+    // of the driver's head too.
     const ke = Math.min(LENS.labelMaxScale, Math.max(1, head.distance(eye) / LENS.labelReadDistance))
     const right = this.rightAsSeen(head, eye)
-    const pos = eye.add(new vec3(0, lift, 0)).sub(right.uniformScale((LENS.eyeLabelHalfWidth + LENS.labelLineGap) * ke))
+    const driverHalf = this.visuals.figureHeadSize(LENS.driverHeight) / 2
+    const gap = Math.max(LENS.labelLineGap * ke, driverHalf + 2 * LENS.labelBackgroundMargin * ke)
+    const pos = eye.add(new vec3(0, lift, 0)).sub(right.uniformScale(LENS.eyeLabelHalfWidth * ke + gap))
     this.labels.setEyeLabel(pos, text, head)
     const raised = lift > LENS.eyeLabelLift + 3
     this.visuals.setEyeStalk(eye, eye.add(new vec3(0, lift - LENS.eyeLabelHalfHeight * ke, 0)), raised)

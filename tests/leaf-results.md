@@ -286,3 +286,41 @@ Notes
 - 19 of 19 passed, each at the first attempt of this run. While it was being written, before the run, `otb-figure-answer` failed once (18:32:08.304, the scenario measured a tilted arm as one box and counted the hand; now slice by slice) and then passed (18:34:32.523) on the same Lens code.
 - `otb-figure-answer` logged: from in front, "0.87 m / HIDDEN / from the driver's seat" while the wearer's tag read "You: SEEN", and "1.50 m / SEEN / from the driver's seat: / top 44 cm"; the plate 0.30 to 4.06 degrees clear of the figure from nine places (0.87 m: six, 1.50 m: three); in the seat the plate off and the figure still in its colour. The right handle dragged down: the 0.87 m figure went from HIDDEN to SEEN, top 49 cm. An eye saved 35 cm higher: a 1.00 m figure went from HIDDEN to SEEN, top 9 cm. Past an end of the edge: "0.87 m / NOT CHECKED HERE". After Start again the heading and the plate are gone and "your height now" is back. Side view: 120 label places (both vehicles, six distances, five heights), the nearest 1.05 cm from the line's middle (the labels are 1.8 cm tall).
 - `otb-seat-see-through` logged the button unchanged in size: 6.5 x 4.2 degrees, 1.61 degrees above Save my eye, collider 1.12 times.
+
+
+## Run 10 (20:55 to 21:15 IST on 1 Dec, Lens Studio log times; final build with the driver and the solid bonnet)
+
+Build under test: the Run 9 build with these changes. A driver, a plain head and shoulders in the eye marker's yellow with the eye dot on the front of the head, stands at the driver's eye point in use. From anywhere in front of the vehicle, outside the seat view, the bonnet and nose are solid and write depth, from the edge in use back to the windscreen's base; the driver, the eye dot and the sight line's stretch from the eye to the edge are drawn after it and depth tested, so they go out of sight behind the edge as the head sinks under the sight line. Beside or behind the vehicle the body is see-through as before. The eye label ends clear of the driver's head, and while the tag reads HIDDEN its bottom is above the height of the cab's roof. Dressing that is no part of the sight line: a front face with grille bars, headlights and a bumper, a windscreen frame, door mirrors, and, in the seat view only, the top arc of a steering wheel, a dashboard strip and two windscreen pillars. The stand-ins' ground clearance (a look proportion) is larger, so the wheels show. No number, sentence, state or control changed.
+
+Test changes: `otb-driver-out-of-sight` is new. No other scenario changed (none depended on the body being see-through from the front). Nothing in the Lens or the scenarios changed during the run (same file hashes before and after). The pure-maths test still has 22 checks, all passing.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, `__leaf__timeout_secs` 600 each. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 20:55:32.228 PASSED: otb-c1-pickup-and-swap (4.181 s) |
+| otb-c2-save-eye | 2 | pass | yes | 20:56:13.286 PASSED: otb-c2-save-eye (2.432 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 20:57:06.480 PASSED: otb-c3-crouch-flip (12.482 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 20:58:06.863 PASSED: otb-c4-back-away-282 (20.263 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 20:58:54.534 PASSED: otb-c5-step-past-end (6.443 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 20:59:44.633 PASSED: otb-c6-hatchback-57-6 (5.950 s) |
+| otb-c7-drag-handle | 7 | pass | yes | 21:00:32.461 PASSED: otb-c7-drag-handle (4.965 s) |
+| otb-c8-summary | 8 | pass | yes | 21:01:26.027 PASSED: otb-c8-summary (5.472 s) |
+| otb-c9-seat-return | 9 | pass | yes | 21:02:16.737 PASSED: otb-c9-seat-return (5.924 s) |
+| otb-c10-first-launch | 10 | pass | yes | 21:03:19.986 PASSED: otb-c10-first-launch (14.049 s) |
+| otb-reach-ik | reach check | pass | yes | 21:04:41.430 PASSED: otb-reach-ik (13.238 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 21:05:43.970 PASSED: otb-bug-handle-limits (13.170 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 21:06:40.335 PASSED: otb-bug-no-end-text (3.508 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 21:07:36.110 PASSED: otb-bug-save-eye-again (3.115 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 21:08:52.952 PASSED: otb-bug-seat-after-drag (22.370 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 21:09:55.055 PASSED: otb-hand-lost-pinch (12.794 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 21:11:03.285 PASSED: otb-hand-lost-drag (15.771 s) |
+| otb-seat-see-through | "Hold to see through the bonnet" | pass | yes | 21:12:17.884 PASSED: otb-seat-see-through (21.426 s) |
+| otb-figure-answer | the figure's own answer | pass | yes | 21:13:35.726 PASSED: otb-figure-answer (23.073 s) |
+| otb-driver-out-of-sight | the driver goes out of sight as the wearer crouches (new) | pass | yes | 21:15:01.391 PASSED: otb-driver-out-of-sight (25.955 s) |
+
+Notes
+- 20 of 20 passed, each at the first attempt of this run. A complete run just before it (20:25 to 20:39, also 20 of 20 at the first attempt) is not listed: the build was changed after it, because the seat sentence's plate overlapped a windscreen pillar with a tall figure left and the eye label covered the edge of the driver's head.
+- While it was being written, `otb-driver-out-of-sight` passed as first written (19:56:29.045, the driver and the bonnet only); then it failed four times: 20:08:39.948 (the preview camera had been left at the seat, so the Lens had placed the vehicle elsewhere; not the Lens), 20:09:22.816 and 20:10:29.333 (a fault of the Lens: a windscreen pillar crossed the line from the eye to the raised end of a dragged edge), 20:49:25.580 (a fault of the Lens, found when the seat sentence was added to the check: with a tilted edge the dashboard strip reached the sentence's corner). Both faults were fixed; it passed at 20:12:12.842, 20:51:18.166 and, with a saved eye added, 20:54:10.168.
+- `otb-driver-out-of-sight` logged, for the straight line from the wearer's head to the driver's eye point against the bonnet's box as it stands in the scene: blocked 0.5 cm under the sight line and clear 0.5 cm over it, exactly as the tag reads, on the middle of the edge and 50 cm to the right of it. Sight line at the head's spot: large pickup 105.51 cm at 1 m and 90.37 cm at 2.5 m; with the right handle dragged up 119.33 cm (124.50 cm to the right) at 1 m and 110.22 cm (115.40 cm) at 2.5 m; with an eye saved 8 cm higher and 10 cm to a side 102.23 cm at 1 m; hatchback 57.65 cm and 31.62 cm. At 1.50 m SEEN and clear everywhere; at 0.87 m HIDDEN and blocked for the pickup, SEEN and clear for the hatchback. The bonnet's top edge 0.000 cm off the handles. Seat: 77 to 192 lines from the eye point to the edge, the showing part of the figure, the two buttons, the sentence and the hint, none meeting the wheel, the dashboard or the pillars, in five situations (both vehicles, a dragged edge, a figure to either side).
+- Frame time, from this scenario's own lines (ten frames between them in front of the pickup): about 0.056 s a frame both before the front details and the seat dressing were added (19:56) and with them (21:14). Scenario durations were no longer than in Run 9 (for example `otb-c3-crouch-flip` 12.482 s against 16.528 s), but Lens Studio had been relaunched in between, so that is not a like-for-like measurement of this change.

@@ -235,6 +235,44 @@ export function figureBounds(): {top: number; bottom: number; parts: number; dra
   return r
 }
 
+/** Does the straight line from a to b pass through this object's box, as it stands in the scene now (its mesh's own box, with its transform)? */
+export function lineThroughBox(name: string, a: vec3, b: vec3): boolean {
+  const o = findSceneObjectByName(name)
+  const rmv = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+  const lo = rmv.mesh.aabbMin
+  const hi = rmv.mesh.aabbMax
+  const inv = o.getTransform().getInvertedWorldTransform()
+  const p = inv.multiplyPoint(a)
+  const d = inv.multiplyPoint(b).sub(p)
+  let t0 = 0
+  let t1 = 1
+  for (const [o, v, l, h] of [
+    [p.x, d.x, lo.x, hi.x],
+    [p.y, d.y, lo.y, hi.y],
+    [p.z, d.z, lo.z, hi.z],
+  ]) {
+    if (Math.abs(v) < 1e-9) {
+      if (o < l || o > h) {
+        return false
+      }
+      continue
+    }
+    t0 = Math.max(t0, Math.min((l - o) / v, (h - o) / v))
+    t1 = Math.min(t1, Math.max((l - o) / v, (h - o) / v))
+  }
+  return t0 <= t1
+}
+
+/** The two ends (world) of a box's front top edge, as it is drawn. */
+export function frontTopEdge(name: string): vec3[] {
+  const o = findSceneObjectByName(name)
+  const rmv = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+  const lo = rmv.mesh.aabbMin
+  const hi = rmv.mesh.aabbMax
+  const m = o.getTransform().getWorldTransform()
+  return [m.multiplyPoint(new vec3(lo.x, hi.y, hi.z)), m.multiplyPoint(new vec3(hi.x, hi.y, hi.z))]
+}
+
 /** A label as the Lens writes it from a published figure: "bonnet edge <value> cm" over "(Source 1)". */
 export function figureLabel(prefix: string, f: Figure): string {
   return `${prefix} ${formatTenthCm(f.value)} cm\n(${f.source})`

@@ -66,6 +66,29 @@ export const LENS = {
   /** The eye dot shrinks as the head comes nearer than eyeMarkerFadeFrom and is gone by eyeMarkerFadeTo, so it never fills the view on the way to the seat. */
   eyeMarkerFadeFrom: 100,
   eyeMarkerFadeTo: 45,
+  /**
+   * The driver: a plain head and shoulders (the figure's proportions, for a person this tall) with the eye point on
+   * the front of the head, in the eye dot's yellow at this strength, so the dot still stands out on it. Not drawn
+   * while your head is nearer the eye point than driverHideDistance (in the seat you are the driver).
+   */
+  driverHeight: 170,
+  driverTint: 0.72,
+  driverHideDistance: 100,
+  /**
+   * The stand-ins' front details (plain shapes, no part of the sight-line model; their sizes are the look shares in
+   * VehicleConfig). Light and mid-toned only (the display is additive): the front face a tone under the bonnet's, so
+   * the two read as two surfaces and the white ruler stands out; the bars, the bumper, the windscreen frame and the
+   * mirrors lighter; the headlights the lightest. The bumper stands this far out, the frame's bars are this thick (cm),
+   * and the wheels stand out of the body's sides this far.
+   */
+  faceColor: [0.28, 0.41, 0.58, 1],
+  grilleColor: [0.4, 0.54, 0.72, 1],
+  lampColor: [1, 0.97, 0.84, 1],
+  bumperColor: [0.66, 0.78, 0.92, 1],
+  frameColor: [0.72, 0.84, 0.97, 1],
+  bumperOut: 5,
+  frameThickness: 5,
+  wheelOut: 2,
   /** Eye label: this far above the dot... */
   eyeLabelLift: 5,
   /** ...raised further on a thin stalk when, seen from in front, it would land on the tag (its plate clears the edge label's by this margin). */
@@ -247,6 +270,45 @@ export const LENS = {
   seatLineGap: 3,
   seatLineHalfWidth: 11,
   seatLineHalfHeight: 3,
+
+  /**
+   * The seat view's dressing (plain shapes, no part of the sight-line model), placed from the eye point in use, in
+   * degrees as seen from it. A dashboard strip: its top this far under the line of sight to the bonnet edge, all along
+   * it, this tall, at this distance (cm); it leaves a gap (this margin each side) where a figure shows over it and
+   * where a button stands in its way.
+   */
+  seatDashDistance: 62,
+  seatDashClear: 0.5,
+  seatDashHeight: 0.9,
+  seatDashDepth: 3,
+  seatGapMargin: 0.6,
+  /**
+   * The top arc of a steering wheel, low and to the left of the figure's bearing: the rim's outside radius, its width
+   * and how far under level its top is (lower where the edge is lower), its right side this far left of the figure's
+   * bearing at least, or of the figure's own side and the margin; its distance in cm.
+   */
+  seatWheelRadius: 10,
+  seatWheelRim: 1.3,
+  seatWheelTop: 10.2,
+  seatWheelSide: 3.6,
+  seatWheelDistance: 50,
+  /**
+   * The two windscreen pillars: bearing of their foot (further out where an edge's end needs it: the pillar passes
+   * seatPillarEndClear outside it, and by as much as the figure stands to a side, clear of the sentence), leaning in by seatPillarLean over their
+   * length, from seatPillarFrom to seatPillarTo above level; this thick (cm), at the dashboard's distance.
+   */
+  seatPillarBearing: 25,
+  seatPillarEndClear: 2.2,
+  seatPillarLean: 17,
+  seatPillarFrom: -8,
+  seatPillarTo: 16,
+  seatPillarThickness: 2,
+  seatDashColor: [0.36, 0.48, 0.64, 1],
+  seatWheelColor: [0.3, 0.41, 0.57, 1],
+  seatPillarColor: [0.5, 0.62, 0.78, 1],
+  /** Half the width of the two seat buttons and half their heights (See through, then Save my eye), cm at seat scale. */
+  seatButtonHalfWidth: 3.5,
+  seatButtonHalfHeights: [2.25, 1.65],
 
   /** Slim upright ruler on the bonnet front, 1 m tall (ticks at 50 and 100 cm), so it stays under the eye and edge labels. */
   rulerHeight: 100,

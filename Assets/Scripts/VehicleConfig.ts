@@ -41,16 +41,16 @@ export interface StandInShape {
   bedRimOfHeight: number
   /** Windscreen rake: how far back the top of the windscreen sits, per cm of cab height. */
   windscreenRunOfCabHeight: number
-  /** Headlights: width as a share of body width, height (cm), and how far below the bonnet edge their centre sits (cm). */
+  /** Headlights: width as a share of the edge's width, height (cm), and how far below the bonnet edge their centre sits (cm). */
   lampWidthOfWidth: number
   lampHeight: number
   lampDrop: number
-  /** Grille between the headlights: width as a share of body width, height as a share of the front face. */
+  /** Grille between the headlights: width as a share of the edge's width, height as a share of the front face. */
   grilleWidthOfWidth: number
   grilleHeightOfFace: number
-  /** Trim band along the bottom of the front face (cm). */
+  /** Bumper along the bottom of the front face (cm tall). */
   bumperHeight: number
-  /** Side mirror edge length (cm). */
+  /** Door mirror height (cm). */
   mirrorSize: number
   /** Tail lights: width and height (cm). */
   tailLampWidth: number
@@ -99,20 +99,20 @@ export const TALL_PICKUP: VehicleSpec = {
   shape: {
     wheelRadiusOfHeight: 0.21,
     frontOverhangShare: 0.42,
-    groundClearanceOfWheelRadius: 0.55,
+    groundClearanceOfWheelRadius: 0.8,
     windscreenBaseOfEyeToEdge: 0.6,
     cabRearOfEyeToEdge: 1.45,
     cabWidthOfWidth: 0.92,
     wheelWidthOfWidth: 0.14,
     bedRimOfHeight: 0.06,
     windscreenRunOfCabHeight: 0.45,
-    lampWidthOfWidth: 0.13,
-    lampHeight: 8,
-    lampDrop: 10,
-    grilleWidthOfWidth: 0.42,
-    grilleHeightOfFace: 0.3,
-    bumperHeight: 10,
-    mirrorSize: 10,
+    lampWidthOfWidth: 0.14,
+    lampHeight: 11,
+    lampDrop: 9.5,
+    grilleWidthOfWidth: 0.58,
+    grilleHeightOfFace: 0.5,
+    bumperHeight: 17,
+    mirrorSize: 18,
     tailLampWidth: 9,
     tailLampHeight: 18,
   },
@@ -134,7 +134,7 @@ export const HATCHBACK: VehicleSpec = {
   shape: {
     wheelRadiusOfHeight: 0.21,
     frontOverhangShare: 0.42,
-    groundClearanceOfWheelRadius: 0.55,
+    groundClearanceOfWheelRadius: 0.78,
     windscreenBaseOfEyeToEdge: 0.45,
     cabRearOfEyeToEdge: null,
     cabWidthOfWidth: 0.9,
@@ -142,12 +142,12 @@ export const HATCHBACK: VehicleSpec = {
     bedRimOfHeight: 0,
     windscreenRunOfCabHeight: 0.95,
     lampWidthOfWidth: 0.14,
-    lampHeight: 7,
-    lampDrop: 8,
-    grilleWidthOfWidth: 0.4,
-    grilleHeightOfFace: 0.25,
-    bumperHeight: 9,
-    mirrorSize: 9,
+    lampHeight: 8,
+    lampDrop: 9,
+    grilleWidthOfWidth: 0.36,
+    grilleHeightOfFace: 0.24,
+    bumperHeight: 10,
+    mirrorSize: 11,
     tailLampWidth: 12,
     tailLampHeight: 9,
   },

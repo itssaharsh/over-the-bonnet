@@ -1,4 +1,4 @@
-/** LEAF index for Over the Bonnet: one scenario per done criterion, a reach check, one per bug fixed in sessions 5 and 6, two for a hand lost mid-pinch and mid-drag, one for "Hold to see through the bonnet" and one for the figure's own answer. */
+/** LEAF index for Over the Bonnet: one scenario per done criterion, a reach check, one per bug fixed in sessions 5 and 6, two for a hand lost mid-pinch and mid-drag, one for "Hold to see through the bonnet" one for the figure's own answer and one for the driver going out of sight. */
 import {DefaultScenarioManager} from "Leaf.lspkg/Scenarios/scenario/manager/DefaultLeafScenarioManager"
 import {ScenarioMetadata} from "Leaf.lspkg/Scenarios/scenario/ScenarioMetadata"
 import {OtbC1ChooseAndSwap} from "./OtbC1ChooseAndSwap"
@@ -16,6 +16,7 @@ import {OtbBugHandleLimits} from "./OtbBugHandleLimits"
 import {OtbBugNoEndText} from "./OtbBugNoEndText"
 import {OtbBugSaveEyeAgain} from "./OtbBugSaveEyeAgain"
 import {OtbBugSeatAfterDrag} from "./OtbBugSeatAfterDrag"
+import {OtbDriverOutOfSight} from "./OtbDriverOutOfSight"
 import {OtbFigureAnswer} from "./OtbFigureAnswer"
 import {OtbHandLostDrag} from "./OtbHandLostDrag"
 import {OtbHandLostPinch} from "./OtbHandLostPinch"
@@ -49,6 +50,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "otb-hand-lost-drag", typename: OtbHandLostDrag.getTypeName()},
     {id: "otb-seat-see-through", typename: OtbSeatSeeThrough.getTypeName()},
     {id: "otb-figure-answer", typename: OtbFigureAnswer.getTypeName()},
+    {id: "otb-driver-out-of-sight", typename: OtbDriverOutOfSight.getTypeName()},
   ]
 
   onAwake() {

@@ -2,11 +2,12 @@
 
 Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. It runs in the Lens Studio preview on two life-size stand-in vehicles; it has not run on glasses or beside a real car. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
-I stand in front of a vehicle and crouch to a two-year-old's height. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a plain child-sized figure standing at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation. Holding one button makes the bonnet see-through for a moment: the figure was there all along.
+I stand in front of a vehicle with a plain driver at the wheel and crouch to a two-year-old's height. As I sink, the driver drops out of my sight behind the bonnet: a line of sight works both ways. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a plain child-sized figure standing at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation. Holding one button makes the bonnet see-through for a moment: the figure was there all along.
 
 Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2). Here one person is the cone and then the driver, and the answer is for their own height at the spot where they stand.
 
 What is in the Lens:
+- A driver at the eye point and a solid bonnet, so I see for myself the moment the driver can no longer see me.
 - A tag that reads HIDDEN or SEEN from the driver's seat, with my head height and the height below which nothing shows at that spot.
 - A live side view of the sight line, the bonnet edge and me.
 - **Leave my height here**, which leaves a figure as tall as my head, with its own answer beside it ("0.87 m, HIDDEN from the driver's seat"), to look for from the seat.
@@ -28,7 +29,7 @@ Drivers and parents who want to see, at full scale, what a tall bonnet hides. My
 
 I planned it with the Devpost Learn skill pack (its plan-lens skill), which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2, starting from the Specs Base Template with its Interaction Kit and UI Kit packages; nothing else existed before the submission period. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
 
-Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, one for the see-through button and one for the figure's own answer. 19 of 19 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
+Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, one for the see-through button, one for the figure's own answer and one that checks the driver is blocked from view exactly when the tag says HIDDEN. 20 of 20 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
 
 ## What I learned
 
@@ -44,6 +45,7 @@ The reviews below were run by AI agents acting as judges. No person other than m
 - An AI review agent I ran as a mock judge found that the word HIDDEN, the one the Lens turns on, could not be read against the stand-in's glass (about 1:1 contrast). It now sits on a plate at about 4.9:1.
 - Past the end of the bonnet the Lens used to say SEEN, as my brief first asked. The AI reviews showed that was a false all-clear, because the vehicle's sides are not modelled. It now says SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet edge, and "NOT CHECKED HERE" beyond that. I rewrote that criterion in the brief.
 - The AI reviews said the payoff could not be seen: from the seat, "hidden" was an empty bonnet and the hidden thing was a pole. The marker is now a small figure, and one held button shows it behind the bonnet.
+- The AI reviews asked why they could still see the driver's eye while the tag said HIDDEN. The stand-in was glass. With a solid bonnet and a driver at the eye point, the geometry shows itself, with no script deciding it.
 - A test that failed once, and then passed only 4 times in 10 when I counted, turned out to be a real fault: at low frame rates a dragged handle swung away from the hand. Counting runs found it; "cause not proven" would have hidden it.
 - LEAF 4.0 did not compile against the template's Interaction Kit 0.18; LEAF 2.0.2 did.
 - Lens Studio crashed when several scripts changed at once, so I changed them one at a time.
