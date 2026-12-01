@@ -194,23 +194,44 @@ export const LENS = {
   resaveDistance: 10,
 
   /**
-   * Marker left at your height: a plain standing figure, the top of its head at that height, and its label
-   * beside the head. Near white: the one light colour here that means nothing else (green is SEEN, coral
-   * HIDDEN, yellow the eye, cyan the edge, pink age 2). Its head's diameter and its body's width unit (the
-   * figure is about 0.5 units wide) are a base plus a share of the height, in cm.
+   * Figure left at your height: a plain standing figure, the top of its head at that height. Its head's
+   * diameter and its body's width unit are a base plus a share of the height, in cm. It takes the colour of
+   * its own answer (BonnetLabelsUI.stateColor), the bar of its plate; this one only until it has an answer.
    */
   figureColor: [1, 1, 1, 1],
   figureHeadBase: 14.3,
   figureHeadShare: 0.06,
-  /** ...the head never more than this share of the height (a marker left very low). */
+  /** ...the head never more than this share of the height (a figure left very low). */
   figureHeadMax: 0.35,
   figureBodyBase: 37,
   figureBodyShare: 0.35,
+  /** Half the figure's width from arm to arm, in body width units, at the shoulders and at the hands, and their heights (shares of the body's). */
+  figureShoulder: [0.17, 0.92],
+  figureHand: [0.26, 0.47],
   markerPostDiameter: 1.6,
   markerCapDiameter: 5,
-  markerLabelGap: 2,
-  /** The figure and its label are not drawn while your head is this close to its middle (you are standing at it, your eyes inside its head). */
+  /** The figure and its plate are not drawn while your head is this close to its middle (you are standing at it, your eyes inside its head). */
   markerLabelHideRadius: 40,
+  /**
+   * The figure's own plate, in the tag's style: its height, the big word, "from the driver's seat" and, seen,
+   * how much of it. Beside its head (its top figurePlateDrop below the head's, at scale 1), this far clear of the
+   * figure (cm), on the right as you see it, or on the left where that covers less of the tag and the side view.
+   * Heights of its lines, top to bottom, in cm at scale 1; it grows with distance like the other floating labels.
+   */
+  markerLabelGap: 2,
+  figurePlateDrop: 1,
+  figurePlateHalfWidth: 7.2,
+  figurePlateBar: 0.6,
+  figurePlatePad: 0.5,
+  figurePlateHeightLine: 2.5,
+  figurePlateWordLine: 4,
+  figurePlateWhoLine: 1.9,
+  /** ...or this share of the head's height lower down, when that saves covering more than this (square degrees). */
+  figurePlateLower: 0.6,
+  figurePlateLowerCost: 5,
+  /** Covering the tag costs this many times what covering the side view does (square degrees); the place last used is kept unless another costs this much less. */
+  figurePlateTagCost: 4,
+  figurePlateKeep: 2,
   /** Back in the driver's seat: head this close to the driver's eye point in use, with a marker left. */
   seatReturnRadius: 40,
   /**
@@ -287,15 +308,20 @@ export const LENS = {
   sideViewHiddenAlpha: 0.12,
   /** Drawn over the side view's plate (15), under its texts (20). */
   sideViewHiddenOrder: 17,
-  /** "you" and "age 2" labels beside the marker. */
+  /**
+   * "you" and "age 2" labels beside the marker, on the side where the sight line falls away from them, this tall
+   * and kept clear of it; how wide each text is drawn (in a box sideViewLabelWidth wide).
+   */
   sideViewLabelWidth: 6,
   sideViewLabelHeight: 1.8,
-  sideViewLabelGap: 0.8,
+  sideViewLabelGap: 0.3,
+  sideViewYouTextWidth: 2.3,
+  sideViewAgeTextWidth: 3.6,
 
   /** Lift ground overlays this far above the floor so they do not flicker against it. */
   groundLift: 0.5,
 
-  /** Background behind floating text (first line, seat line, marker and my-height labels, metre marks): grey like the UI Kit buttons. */
+  /** Background behind floating text (first line, seat line, my-height label, metre marks): grey like the UI Kit buttons. */
   labelBackground: [0.16, 0.17, 0.2, 0.9],
   labelBackgroundMargin: 0.8,
   /**
@@ -312,6 +338,15 @@ export const LENS = {
   tagPlateMargin: 0.6,
   tagPlateBottom: -8.4,
   tagPlateBottomNext: -12.8,
+  /**
+   * While a figure is left: "You:" above the tag's big word (its centre here, its line this tall, tag-local cm),
+   * the word, "from the driver's seat" and the numbers moved down this much to make room. The plate stays as it is.
+   */
+  tagYouY: 11,
+  tagYouHeight: 2.2,
+  tagYouWordDrop: 1.7,
+  tagYouWhoDrop: 1.3,
+  tagYouNumbersDrop: 0.6,
 
   /** Lost hand: while no hand is tracked during a pinch or a handle drag, this line shows about 70 cm ahead, a little low. */
   handHintText: "Raise your hand to keep going",

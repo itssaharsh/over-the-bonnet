@@ -83,6 +83,7 @@ export class OverlayVisuals extends BaseScriptComponent {
   private stripBuilder: MeshBuilder | null = null
   private figure: SceneObject | null = null
   private figureVisuals: RenderMeshVisual[] = []
+  private figureMaterial: Material | null = null
   private limiter: ((index: number, p: vec3) => vec3) | null = null
   /** Last position of each handle while a tracked hand held it (kept if the hand is lost mid-drag). */
   private lastHeld: vec3[] = []
@@ -390,13 +391,24 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.stripMarks.enabled = on
   }
 
-  /** The figure's head, cm across, for a marker this tall. */
+  /** The figure's head, cm across, for a figure this tall. */
   figureHeadSize(height: number): number {
     return Math.min(LENS.figureHeadBase + LENS.figureHeadShare * height, LENS.figureHeadMax * height)
   }
 
+  /** Half the figure's width (cm) at its widest within `depth` cm of the top of its head, for a figure this tall. */
+  figureHalfWidth(height: number, depth: number): number {
+    const headSize = this.figureHeadSize(height)
+    const [shoulder, shoulderY] = LENS.figureShoulder
+    const [hand, handY] = LENS.figureHand
+    const y = 1 - (depth - headSize) / Math.max(1, height - headSize)
+    const k = Math.max(0, Math.min(1, (shoulderY - y) / (shoulderY - handY)))
+    const body = (shoulder + (hand - shoulder) * k) * (LENS.figureBodyBase + LENS.figureBodyShare * height)
+    return Math.max(headSize / 2, body)
+  }
+
   /**
-   * The figure's parts take their own copy of their authored material, in the figure's colour. It is hidden by
+   * The figure's parts take their own copy of their authored material (coloured by setMarker). It is hidden by
    * what is in front of it (depth test: the solid bonnet) but writes no depth itself, so the tag's plates, texts
    * and buttons, drawn after it, stay readable when the wearer stands behind it.
    */
@@ -416,6 +428,7 @@ export class OverlayVisuals extends BaseScriptComponent {
           shared = rmv.mainMaterial.clone()
           shared.mainPass.baseColor = new vec4(c[0], c[1], c[2], c[3])
           shared.mainPass.depthWrite = false
+          this.figureMaterial = shared
         }
         rmv.mainMaterial = shared
         this.figureVisuals.push(rmv)
@@ -432,13 +445,24 @@ export class OverlayVisuals extends BaseScriptComponent {
    * its head at `height` cm (so nothing of it shows above a line it is under). The head grows less than the
    * height (figureHeadBase + figureHeadShare), so a low marker is a toddler and a tall one simply taller.
    * `near`: the wearer stands at it (their head is inside it), so it is not drawn until they step away.
+   * `color`: its answer's colour, the bar of its plate.
    */
-  setMarker(base: vec3, height: number, visible: boolean, facing: vec3 = vec3.forward(), near: boolean = false): void {
+  setMarker(
+    base: vec3,
+    height: number,
+    visible: boolean,
+    facing: vec3 = vec3.forward(),
+    near: boolean = false,
+    color: vec4 | null = null,
+  ): void {
     if (this.heightMarker.enabled !== visible) {
       this.heightMarker.enabled = visible
     }
     if (!visible || !this.figure) {
       return
+    }
+    if (color && this.figureMaterial) {
+      this.figureMaterial.mainPass.baseColor = color
     }
     for (const rmv of this.figureVisuals) {
       if (rmv.enabled === near) {

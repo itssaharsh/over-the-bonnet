@@ -208,18 +208,62 @@ export class SideViewDiagram {
     if (this.youMaterial) {
       this.youMaterial.mainPass.baseColor = youColor
     }
-    if (this.youLabel) {
-      this.place("SV_YouLabel", new vec3(youX + LENS.sideViewLabelGap + LENS.sideViewLabelWidth / 2, youTop - r, 0.4))
-    }
-    // Two-year-old tick at your position, labelled on the right like "you" (the bonnet front is on
-    // the left, close by when you stand near it); just under "you" when the two would meet.
+    // Two-year-old tick at your position.
     const ageY = Y(Math.min(ageHeight, (top - bottom) / ys))
     const tick = LENS.sideViewAgeTick / 2
     this.seg("SV_AgeTick", new vec2(youX - tick, ageY), new vec2(youX + tick, ageY), t, 0.25)
-    const youLabelY = youTop - r
-    const underYou = Math.abs(ageY - youLabelY) < LENS.sideViewLabelHeight
-    const ageLabelX = youX + (underYou ? 0 : tick) + LENS.sideViewLabelGap + LENS.sideViewLabelWidth / 2
-    this.place("SV_AgeLabel", new vec3(ageLabelX, underYou ? youLabelY - LENS.sideViewLabelHeight : ageY, 0.4))
+    if (sv.noAnswer) {
+      return
+    }
+    // Their labels: each beside its mark on the side where the sight line falls away from it (a mark above the line:
+    // where the line goes down; under it: where it goes up), or on the other side where there is no room (the bonnet
+    // front, the plate's edge), and moved up or down as far as it takes to keep clear of the line along its length.
+    const lh = LENS.sideViewLabelHeight
+    const eye = at(sv.eye)
+    const lineEnd = at(sv.lineEnd)
+    const slope = (lineEnd.y - eye.y) / Math.max(1e-3, lineEnd.x - eye.x)
+    const lineY = (x: number): number => eye.y + slope * (x - eye.x)
+    const spot = (markY: number, y: number, start: number, w: number): {side: number; above: boolean; y: number} => {
+      const above = markY >= lineY(youX)
+      const room = (s: number): boolean => (s > 0 ? youX + start + w <= W / 2 : youX - start - w >= X(0) + t)
+      let side = above === slope <= 0 ? 1 : -1
+      if (!room(side) && room(-side)) {
+        side = -side
+      }
+      const l1 = lineY(youX + side * start)
+      const l2 = lineY(youX + side * (start + w))
+      const clear = (lh + t) / 2
+      return {
+        side: side,
+        above: above,
+        y: above ? Math.max(y, Math.max(l1, l2) + clear) : Math.min(y, Math.min(l1, l2) - clear),
+      }
+    }
+    // Both start past the tick.
+    const inner = tick + LENS.sideViewLabelGap
+    const you = spot(youTop, youTop - r, inner, LENS.sideViewYouTextWidth)
+    const age = spot(ageY, ageY, inner, LENS.sideViewAgeTextWidth)
+    // The two where they would meet: the outer one (further from the line) moves further out.
+    if (you.side === age.side && you.above === age.above && Math.abs(you.y - age.y) < lh) {
+      const out = you.above ? 1 : -1
+      const ageOuter = (ageY - (youTop - r)) * out >= 0
+      if (ageOuter) {
+        age.y = you.y + out * lh
+      } else {
+        you.y = age.y + out * lh
+      }
+    }
+    this.placeLabel("SV_YouLabel", youX, you.side, inner, you.y)
+    this.placeLabel("SV_AgeLabel", youX, age.side, inner, age.y)
+  }
+
+  /** A label's box beside the bar at x: right (1) or left (-1) of it, its text starting `inner` away, centred on y. */
+  private placeLabel(name: string, x: number, side: number, inner: number, y: number): void {
+    const tx = this.text(name)
+    if (tx) {
+      tx.horizontalAlignment = side > 0 ? HorizontalAlignment.Left : HorizontalAlignment.Right
+      this.place(name, new vec3(x + side * (inner + LENS.sideViewLabelWidth / 2), y, 0.4))
+    }
   }
 
   private rmv(name: string): RenderMeshVisual | null {

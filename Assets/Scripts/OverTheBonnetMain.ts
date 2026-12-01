@@ -3,8 +3,8 @@
  *
  * Owns: the flow (the large pickup is in place at launch, with a first line
  * in view -> stand in front and crouch -> "Leave my height here" -> back in
- * the driver's seat, see whether the bonnet hides the marker, and press and
- * hold "See through the bonnet" to look where it stands (optional Save
+ * the driver's seat, see whether the bonnet hides the figure, and press and
+ * hold "Hold to see through the bonnet" to look where it stands (optional Save
  * my eye there) -> summary; "Switch vehicle" swaps the stand-in in one
  * pinch), where the
  * stand-in is placed, the
@@ -18,7 +18,7 @@
  * maths is in SightLine.ts and all drawing in OverlayVisuals.ts / *UI.ts.
  */
 import {BonnetControlsUI} from "./BonnetControlsUI"
-import {BonnetLabelsUI, HIDDEN_COLOR, SEEN_COLOR} from "./BonnetLabelsUI"
+import {BonnetLabelsUI, HIDDEN_COLOR, SEEN_COLOR, stateColor} from "./BonnetLabelsUI"
 import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
 import {LENS, LENS_VERSION} from "./LensDefaults"
 import {OverlayVisuals} from "./OverlayVisuals"
@@ -35,6 +35,7 @@ import {
   MarkerView,
   markerView,
   SightEvaluation,
+  SightState,
   straightAhead,
   summarize,
 } from "./SightLine"
@@ -42,8 +43,6 @@ import {StandInBuilder} from "./StandInBuilder"
 import {SummaryCardUI} from "./SummaryCardUI"
 import {CHILD_AGE_2, HATCHBACK, SET_BY_YOU, SUMMARY_ROWS, TALL_PICKUP, vehicleById, VehicleSpec} from "./VehicleConfig"
 
-/** Half the width of the marker label's text box (the scene's MarkerLabel rect is 12 cm wide, left-aligned). */
-const MARKER_LABEL_HALF_WIDTH = 6
 /** Half the corner "Switch vehicle" button (authored 16 x 6 cm), so it can grow from its top-left corner. */
 const CORNER_HALF_WIDTH = 8
 const CORNER_HALF_HEIGHT = 3
@@ -108,6 +107,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   /** ...with "See through the bonnet" held: the body is clear, the seat line unchanged. */
   private seeThrough = false
   private lastMarkerView: MarkerView | null = null
+  /** Where the figure's plate is now, of figurePlatePose's four places. */
+  private figurePlatePlace = 0
   /** Small live side view beside the tag (authored under StateTag as "SideView"). */
   private sideView: SideViewDiagram | null = null
   /** The hand doing an action that needs one (a handle held, a button pressed), and whether it was lost doing it. */
@@ -226,6 +227,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     const head = this.headPosition()
     this.markerBase = new vec3(head.x, LENS.groundY, head.z)
+    this.figurePlatePlace = 0
     this.markerHeight = head.y - LENS.groundY
     print(`[OverTheBonnet] marker left at ${formatHeightM(this.markerHeight)} m`)
     this.onUpdate()
@@ -323,7 +325,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.seatView = this.markerBase !== null && head.distance(eye) <= LENS.seatReturnRadius
     this.controls.setOverFigure(this.markerBase !== null && !cardOpen)
     this.placeSeatButtons(eye)
-    // Press and hold "See through the bonnet": the body in its clear look, to see the marker where it was left.
+    // Press and hold "Hold to see through the bonnet": the body in its clear look, to see the marker where it was left.
     this.seeThrough = this.controls.isSeeThroughHeld() && this.seatView
     this.standIns.setSolidBody(this.seatView && !this.seeThrough)
     // ...and stands on the edge in use when it was dragged, so what the eye sees is what the seat line says.
@@ -368,7 +370,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.visuals.setStripMarks(toVec3(e.stripCorners[0]), toVec3(e.stripCorners[1]), toVec3(e.forward), labelAlong, head)
       const rayDir = new vec3(head.x - eye.x, 0, head.z - eye.z)
       // Hidden at any distance (the edge at or above the eye): no landing point to mark.
-      const markVisible = !noAnswer && isFinite(e.myHeightDistance)
+      // ...and while a figure is left, with its own answer, this one (the wearer's) is not laid on the floor beside it.
+      const markVisible = !noAnswer && isFinite(e.myHeightDistance) && this.markerBase === null
       const mark = toVec3(e.myHeightPoint)
       this.visuals.setMyHeightMark(mark, rayDir, markVisible)
       const markRange = this.eyeRange(v, s.edgeHeight, s.eyeToEdge, e.headHeight)
@@ -396,6 +399,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
 
     this.controls.setLeaveHeightVisible(show && !cardOpen)
+    this.labels.setTagYou(this.markerBase !== null)
     this.labels.setTagNext(this.markerBase ? "Now sit in the driver's seat and look for it." : "")
     this.updateMarker(head, eye, ends)
 
@@ -774,16 +778,17 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
-   * The marker (the standing figure, and its height beside its head) and, from the
-   * driver's seat, the line saying what the seat sees of it: worked out by
-   * SightLine.evaluate with the marker's top as the point tested, from the eye
-   * point in use (saved or published), the same rule as the tag.
+   * The figure, its own plate beside it (its height and its answer from the
+   * driver's seat) and, from that seat, the line saying what the seat sees of
+   * it: all worked out by SightLine.evaluate with the figure's top as the point
+   * tested, from the eye point in use (saved or published) and the edge in use,
+   * the same rule as the tag.
    */
   private updateMarker(head: vec3, eye: vec3, ends: vec3[]): void {
     const base = this.markerBase
     if (!base) {
       this.visuals.setMarker(vec3.zero(), 0, false)
-      this.labels.setMarkerLabel(vec3.zero(), "", head, false)
+      this.labels.setFigurePlate(vec3.zero(), head, 1, false, "", "NO_ANSWER", "")
       this.labels.setSeatLine(vec3.zero(), "", head, false)
       this.labels.setSeeThroughHint(vec3.zero(), head, false)
       this.lastMarkerView = null
@@ -791,26 +796,6 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     const top = base.add(new vec3(0, this.markerHeight, 0))
     const h = formatHeightM(this.markerHeight)
-    // It faces the vehicle. While you stand at it (your eyes inside its head) neither it nor its label is drawn.
-    const away = Math.hypot(head.x - base.x, head.z - base.z) > LENS.markerLabelHideRadius
-    const facing = this.vehicleAnchor.getTransform().getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
-    this.visuals.setMarker(base, this.markerHeight, true, facing, !away)
-    // Its label starts just right of its head (as seen from yours); hidden from the driver's seat too, where
-    // the seat line names the height (labels draw over the bonnet, and the figure must be hidden by the solid
-    // bonnet alone).
-    const d = head.distance(top)
-    const ks = Math.min(LENS.labelMaxScale, Math.max(1, d / LENS.labelReadDistance))
-    const right = this.rightAsSeen(head, top)
-    const headSize = this.visuals.figureHeadSize(this.markerHeight)
-    const labelPos = top
-      .add(new vec3(0, -headSize / 2, 0))
-      .add(right.uniformScale(headSize / 2 + LENS.markerLabelGap + (LENS.labelBackgroundMargin + MARKER_LABEL_HALF_WIDTH) * ks))
-    this.labels.setMarkerLabel(labelPos, `${h} m`, head, away && !this.seatView)
-    if (!this.seatView) {
-      this.labels.setSeatLine(vec3.zero(), "", head, false)
-      this.labels.setSeeThroughHint(vec3.zero(), head, false)
-      return
-    }
     const m = evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(top), LENS.groundY, {
       zoneDepth: LENS.zoneDepth,
       lateralMargin: LENS.lateralMargin,
@@ -818,17 +803,37 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     })
     const mv = markerView(m)
     this.lastMarkerView = mv
-    const visibleTop = mv.visibleTop === null ? 0 : mv.visibleTop // null: the two no-answer lines below
+    const visibleTop = mv.visibleTop === null ? 0 : mv.visibleTop // null: no answer (the plate and the seat line say so)
+    const allShows = visibleTop >= this.markerHeight - 0.5
+    // It faces the vehicle, in its answer's colour. While you stand at it (your eyes inside its head) neither it
+    // nor its plate is drawn.
+    const away = Math.hypot(head.x - base.x, head.z - base.z) > LENS.markerLabelHideRadius
+    const facing = this.vehicleAnchor.getTransform().getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
+    this.visuals.setMarker(base, this.markerHeight, true, facing, !away, stateColor(mv.state))
+    // Its plate is off in the driver's seat (plates draw over the bonnet, and the figure must be hidden by the solid
+    // bonnet alone; the seat line has the answer there), and behind the summary card like the other labels.
+    if (away && !this.seatView && !this.summary.isOpen()) {
+      const at = this.figurePlatePose(head, eye, top, mv.state)
+      const shows = allShows ? "all of it" : `top ${Math.round(visibleTop)} cm`
+      this.labels.setFigurePlate(at.pos, head, at.scale, true, `${h} m`, mv.state, shows)
+    } else {
+      this.labels.setFigurePlate(vec3.zero(), head, 1, false, "", "NO_ANSWER", "")
+    }
+    if (!this.seatView) {
+      this.labels.setSeatLine(vec3.zero(), "", head, false)
+      this.labels.setSeeThroughHint(vec3.zero(), head, false)
+      return
+    }
     const first = mv.hidden
-      ? `Your ${h} m marker is hidden\nbehind the bonnet.`
-      : visibleTop >= this.markerHeight - 0.5
-        ? `You can see all of\nyour ${h} m marker.`
-        : `You can see the top ${Math.round(visibleTop)} cm\nof your ${h} m marker.`
+      ? `Your ${h} m figure is hidden\nbehind the bonnet.`
+      : allShows
+        ? `You can see all of\nyour ${h} m figure.`
+        : `You can see the top ${Math.round(visibleTop)} cm\nof your ${h} m figure.`
     // Past an end (or not in front of a dragged edge) the calculation says nothing about the body's sides.
     const text = m.beyondEnds
-      ? `Your ${h} m marker is past\nthe bonnet's end: the sides\nare not modelled.`
+      ? `Your ${h} m figure is past\nthe bonnet's end: the sides\nare not modelled.`
       : m.perpDistance <= 0
-        ? `Your ${h} m marker is not\nin front of the bonnet edge.`
+        ? `Your ${h} m figure is not\nin front of the bonnet edge.`
         : `${first}\nIt stands ${formatDistanceM(mv.beyondEdge)} m beyond the edge.`
     const edgePoint = toVec3(m.edgePoint)
     this.labels.setSeatLine(this.besideMarker(head, edgePoint, top, -1, LENS.seatLineHalfHeight), text, head, true)
@@ -840,10 +845,83 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
+   * Where the figure's plate goes (the middle of its top edge) and its size
+   * factor: its top a little below the top of the figure's head, beside the figure
+   * (clear of it all the way down), right or left as you see it and, if need be,
+   * lower down beside the head: where it covers least of the tag, the side view,
+   * the two labels and the line, and stays nearest the line (the middle of what you look at).
+   */
+  private figurePlatePose(head: vec3, eye: vec3, top: vec3, state: SightState): {pos: vec3; scale: number} {
+    const scale = Math.min(LENS.labelMaxScale, Math.max(1, head.distance(top) / LENS.labelReadDistance))
+    const right = this.rightAsSeen(head, top)
+    const ahead = vec3.up().cross(right)
+    const half = LENS.figurePlateHalfWidth * scale
+    const height = this.labels.figurePlateHeight(state) * scale
+    const low = new vec3(0, -height, 0)
+    /** Four places: right, left, and the same two lower down. */
+    const at = (place: number): vec3 => {
+      const lowered = place < 2 ? 0 : this.visuals.figureHeadSize(this.markerHeight) * LENS.figurePlateLower
+      const drop = LENS.figurePlateDrop * scale + lowered
+      const out = this.visuals.figureHalfWidth(this.markerHeight, drop + height) + LENS.markerLabelGap + half
+      return top.add(right.uniformScale((place % 2 === 0 ? 1 : -1) * out)).add(new vec3(0, -drop, 0))
+    }
+    // A box as you see it (degrees; across from the figure's bearing, up from level): left, right, bottom, top.
+    const seen = (points: vec3[]): number[] => {
+      const a = points.map((p) => {
+        const v = p.sub(head)
+        return Math.atan2(v.dot(right), v.dot(ahead)) * MathUtils.RadToDeg
+      })
+      const u = points.map((p) => Math.atan2(p.y - head.y, Math.hypot(p.x - head.x, p.z - head.z)) * MathUtils.RadToDeg)
+      return [Math.min(...a), Math.max(...a), Math.min(...u), Math.max(...u)]
+    }
+    const box = (o: SceneObject, x0: number, x1: number, y0: number, y1: number): number[] => {
+      const t = o.getTransform().getWorldTransform()
+      return seen([x0, x1].map((x) => [y0, y1].map((y) => t.multiplyPoint(new vec3(x, y, 0)))).reduce((a, b) => a.concat(b)))
+    }
+    const covered: {box: number[]; cost: number}[] = []
+    const line = seen([eye, eye])
+    if (this.last && this.last.inFront) {
+      const tag = this.labels.stateTag
+      const m = LENS.tagPlateMargin
+      const T = LENS.tagHeight / 2
+      const row = T + LENS.summaryButtonGap + LENS.summaryButtonHeight
+      covered.push({box: box(tag, -LENS.tagHalfWidth - m, LENS.tagHalfWidth + m, -row, T), cost: LENS.figurePlateTagCost})
+      const sx = -(LENS.tagHalfWidth + 2 * LENS.tagLineGap)
+      const sy = T - LENS.sideViewHeight - 2 * LENS.sideViewCaptionBand - 1
+      covered.push({box: box(tag, sx - LENS.sideViewWidth - m, sx + m, sy - m, T + m), cost: 1})
+      covered.push({box: [line[0] - 0.5, line[1] + 0.5, -90, line[3]], cost: 1})
+    }
+    for (const [text, hw, hh] of [
+      [this.labels.eyeLabel, LENS.eyeLabelHalfWidth, LENS.eyeLabelHalfHeight],
+      [this.labels.edgeLabel, LENS.edgeLabelHalfWidth, LENS.edgeLabelHalfHeight],
+    ] as [Text, number, number][]) {
+      covered.push({box: box(text.getSceneObject(), -hw, hw, -hh, hh), cost: 1})
+    }
+    const cost = (place: number): number => {
+      const c = at(place)
+      const r = right.uniformScale(half)
+      const p = seen([c.add(r), c.sub(r), c.add(r).add(low), c.sub(r).add(low)])
+      let sum = Math.abs((p[0] + p[1]) / 2 - line[0]) + (place < 2 ? 0 : LENS.figurePlateLowerCost)
+      for (const o of covered) {
+        const w = Math.min(p[1], o.box[1]) - Math.max(p[0], o.box[0])
+        const u = Math.min(p[3], o.box[3]) - Math.max(p[2], o.box[2])
+        sum += w > 0 && u > 0 ? w * u * o.cost : 0
+      }
+      return sum
+    }
+    const costs = [0, 1, 2, 3].map(cost)
+    const best = costs.indexOf(Math.min(...costs))
+    if (costs[best] + LENS.figurePlateKeep < costs[this.figurePlatePlace]) {
+      this.figurePlatePlace = best
+    }
+    return {pos: at(this.figurePlatePlace), scale: scale}
+  }
+
+  /**
    * The seat line (side -1) and "Not what the driver sees" (side 1), seen from
-   * the head: just above the bonnet edge where the line to the marker crosses
-   * it, or just above the marker's top where that shows over the edge, and a
-   * little left / right of that bearing, so neither covers the marker.
+   * the head: just above the bonnet edge where the line to the figure crosses
+   * it, or just above the figure's top where that shows over the edge, and a
+   * little left / right of that bearing, so neither covers the figure.
    */
   private besideMarker(head: vec3, edgePoint: vec3, top: vec3, side: number, halfHeight: number): vec3 {
     const dir = edgePoint.sub(head).normalize()
@@ -971,7 +1049,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     return this.seeThrough
   }
 
-  /** What the seat sees of the marker, from the last frame in the seat. */
+  /** What the driver's seat sees of the figure (worked out every frame, wherever the wearer is). */
   getLastMarkerView(): MarkerView | null {
     return this.lastMarkerView
   }

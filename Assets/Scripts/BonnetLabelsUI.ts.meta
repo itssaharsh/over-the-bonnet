@@ -31,6 +31,7 @@
     ageLabel: false
     edgeLabel: false
     eyeLabel: false
+    figurePlate: false
     introLabel: false
     markerLabel: false
     myHeightLabel: false
@@ -60,6 +61,7 @@
       ageLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       introLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       tagNext: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      figurePlate: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       markerLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       seatLine: !<reference.Text> 00000000-0000-0000-0000-000000000000
       seeThroughHint: !<reference.Text> 00000000-0000-0000-0000-000000000000
@@ -77,6 +79,7 @@
     - // @input Component.Text ageLabel
     - // @input Component.Text introLabel
     - // @input Component.Text tagNext
+    - // @input SceneObject figurePlate
     - // @input Component.Text markerLabel
     - // @input Component.Text seatLine
     - // @input Component.Text seeThroughHint

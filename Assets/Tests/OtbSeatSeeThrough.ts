@@ -23,7 +23,7 @@ import {
 } from "./OtbLeafHelpers"
 
 /**
- * "See through the bonnet", in the driver's seat with a marker left (0.87 m,
+ * "Hold to see through the bonnet", in the driver's seat with a marker left (0.87 m,
  * 1 m in front). The body is solid and the figure's head is under the edge as
  * seen from the eye point; while LEAF's simulated right hand presses and holds
  * the button the body has the see-through material and the hint shows; let go,
@@ -55,7 +55,7 @@ export class OtbSeatSeeThrough extends Scenario {
     await this.sit()
     expect(main().isSeatView()).toBe(true)
     this.line = text("SeatLine")
-    expect(this.line).toBe("Your 0.87 m marker is hidden\nbehind the bonnet.\nIt stands 1.0 m beyond the edge.")
+    expect(this.line).toBe("Your 0.87 m figure is hidden\nbehind the bonnet.\nIt stands 1.0 m beyond the edge.")
     expect(this.figureUnderEdge()).toBe(true)
     expect(enabled("SeeThroughButton")).toBe(true)
     this.checkTarget()

@@ -46,7 +46,7 @@ export class OtbC9SeatReturn extends Scenario {
     this.figureStands(87.1)
     const low = main().getLastMarkerView()!
     expect(low.hidden).toBe(true)
-    expect(text("SeatLine")).toBe("Your 0.87 m marker is hidden\nbehind the bonnet.\nIt stands 1.0 m beyond the edge.")
+    expect(text("SeatLine")).toBe("Your 0.87 m figure is hidden\nbehind the bonnet.\nIt stands 1.0 m beyond the edge.")
 
     // Full adult height: stand 1 m in front at 150 cm and pinch again (the one marker moves).
     await setHead(inFrontOfEdge(0, 150, 100), bonnetFace())
@@ -59,7 +59,7 @@ export class OtbC9SeatReturn extends Scenario {
     const tall = main().getLastMarkerView()!
     expect(tall.hidden).toBe(false)
     expect(Math.round(tall.visibleTop)).toBe(44)
-    expect(text("SeatLine")).toBe("You can see the top 44 cm\nof your 1.50 m marker.\nIt stands 1.0 m beyond the edge.")
+    expect(text("SeatLine")).toBe("You can see the top 44 cm\nof your 1.50 m figure.\nIt stands 1.0 m beyond the edge.")
 
     // Start again (summary card) removes it.
     await setHead(inFrontOfEdge(0, 150, 100), bonnetFace())

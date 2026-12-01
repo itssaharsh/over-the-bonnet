@@ -5,10 +5,10 @@
  * "from the driver's seat" under it, and its numbers; past the bonnet's end
  * "NOT CHECKED HERE" and why), the my-height label and
  * the two-year-old label, the first line shown at launch ("What can't
- * the driver see? Walk to the front and crouch."), the tag's added line once
- * a marker is left, the marker's height label (depth-tested, so the bonnet
- * hides it with the marker), the line seen from the driver's seat, and "Not what
- * the driver sees" while the bonnet is seen through. Labels
+ * the driver see? Walk to the front and crouch."), the tag's "You:" and added
+ * line once a figure is left, the figure's own plate in the tag's style (its
+ * height and its own answer from the driver's seat), the line seen from the
+ * driver's seat, and "Not what the driver sees" while the bonnet is seen through. Labels
  * that float in the world turn to face the wearer (yaw only). The tag's texts
  * stand on one grey plate (TagPlate, authored under StateTag; its rounded mesh
  * is built here), a darker shade of the floating text's backgrounds.
@@ -24,7 +24,7 @@ import {SightState} from "./SightLine"
 export const SEEN_COLOR = new vec4(0.55, 1, 0.65, 1)
 export const HIDDEN_COLOR = new vec4(1, 0.45, 0.35, 1)
 /** Past the bonnet's end there is no answer: a grey bar, and the word in the lines' own white. */
-const NO_ANSWER_COLOR = new vec4(0.68, 0.68, 0.68, 1)
+export const NO_ANSWER_COLOR = new vec4(0.68, 0.68, 0.68, 1)
 const NO_ANSWER_WORD = new vec4(1, 1, 1, 1)
 /** The two-year-old labels (the ruler's and the side view's): the mark's pink, light enough to read on the plate. */
 export const AGE_TEXT = new vec4(1, 0.94, 0.98, 1)
@@ -36,6 +36,24 @@ const SEEN_TINT = new vec4(0.82, 1, 0.85, 1)
 const HIDDEN_TINT = new vec4(1, 0.88, 0.8, 1)
 /** Half the width of the tag's plate (tag-local cm). */
 const PLATE_HALF_WIDTH = LENS.tagHalfWidth + LENS.tagPlateMargin
+/** Lines under the figure's word: "from the driver's seat", and how much of it shows when it is SEEN. */
+const FIGURE_WHO_LINES: {[state in SightState]: number} = {SEEN: 2, HIDDEN: 1, NO_ANSWER: 0}
+
+/** A state's colour: the bars of the plates and the standing figure. */
+export function stateColor(state: SightState): vec4 {
+  return state === "NO_ANSWER" ? NO_ANSWER_COLOR : state === "HIDDEN" ? HIDDEN_COLOR : SEEN_COLOR
+}
+/** ...its word's and its small line's, bright enough for a plate. */
+function wordColor(state: SightState): vec4 {
+  return state === "NO_ANSWER" ? NO_ANSWER_WORD : state === "HIDDEN" ? HIDDEN_WORD : SEEN_WORD
+}
+function tintColor(state: SightState): vec4 {
+  return state === "HIDDEN" ? HIDDEN_TINT : SEEN_TINT
+}
+/** The big word of a state. */
+function stateWord(state: SightState): string {
+  return state === "NO_ANSWER" ? "NOT CHECKED HERE" : state
+}
 
 @component
 export class BonnetLabelsUI extends BaseScriptComponent {
@@ -68,15 +86,19 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   introLabel: Text
 
-  /** The tag's added line once a marker is left: "Now sit in the driver's seat and look for it." */
+  /** The tag's added line once a figure is left: "Now sit in the driver's seat and look for it." */
   @input
   tagNext: Text
 
-  /** The marker's height ("0.87 m") beside its head. Depth-tested and drawn after the stand-in, so the bonnet hides it too. */
+  /** The figure's own plate: FigurePlateBack with FigurePlateBar, MarkerLabel, FigurePlateWord and FigurePlateWho. */
+  @input
+  figurePlate: SceneObject
+
+  /** The figure's height ("0.87 m"), the first line of its plate. */
   @input
   markerLabel: Text
 
-  /** From the driver's seat: whether the marker is hidden, how much shows, how far it stands. */
+  /** From the driver's seat: whether the figure is hidden, how much shows, how far it stands. */
   @input
   seatLine: Text
 
@@ -92,13 +114,25 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   private plateBottom = 0
   /** The bar along the plate's top, in the state's colour. */
   private plateBar: Material | null = null
+  /** "You:" above the tag's word, and the tag's texts' authored heights (they move down to make room for it). */
+  private tagYou: Text | null = null
+  private tagYouOn = false
+  private tagTextY: {text: Text; y: number; drop: number}[] = []
+  /** The figure's plate: its visual, its bar, its two other texts, and the lines it has room for now. */
+  private figureBack: RenderMeshVisual | null = null
+  private figureBar: Material | null = null
+  private figureWord: Text | null = null
+  private figureWho: Text | null = null
+  private figureWhoLines = -1
 
   onAwake() {
     this.buildTagPlate()
+    this.buildTagYou()
+    this.buildFigurePlate()
     // Floating text gets a grey background, like the UI Kit buttons; the eye, edge and age-2 labels, which
     // stand on the stand-in's glass, get the tag's darker one.
     const dark = [this.eyeLabel, this.edgeLabel, this.ageLabel]
-    for (const t of [this.introLabel, this.seatLine, this.seeThroughHint, this.markerLabel, this.myHeightLabel, ...dark]) {
+    for (const t of [this.introLabel, this.seatLine, this.seeThroughHint, this.myHeightLabel, ...dark]) {
       if (!t) {
         continue
       }
@@ -164,16 +198,14 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   /** The big word, "from the driver's seat" under it (not where there is no answer), and the lines under them. */
   setTagState(state: SightState, numbers: string): void {
-    const none = state === "NO_ANSWER"
-    const hidden = state === "HIDDEN"
-    this.tagWord.text = none ? "NOT CHECKED HERE" : state
-    this.tagWord.textFill.color = none ? NO_ANSWER_WORD : hidden ? HIDDEN_WORD : SEEN_WORD
+    this.tagWord.text = stateWord(state)
+    this.tagWord.textFill.color = wordColor(state)
     if (this.plateBar) {
-      this.plateBar.mainPass.baseColor = none ? NO_ANSWER_COLOR : hidden ? HIDDEN_COLOR : SEEN_COLOR
+      this.plateBar.mainPass.baseColor = stateColor(state)
     }
     if (this.tagWho) {
-      this.tagWho.text = none ? "" : "from the driver's seat"
-      this.tagWho.textFill.color = hidden ? HIDDEN_TINT : SEEN_TINT
+      this.tagWho.text = state === "NO_ANSWER" ? "" : "from the driver's seat"
+      this.tagWho.textFill.color = tintColor(state)
     }
     this.tagNumbers.text = numbers
   }
@@ -214,6 +246,142 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     return this.tagWord.text
   }
 
+  private buildTagYou(): void {
+    const o = findDescendant(this.stateTag, "StateTagYou")
+    this.tagYou = o ? (o.getComponent("Component.Text") as Text) : null
+    if (!this.tagYou) {
+      print("[OverTheBonnet] BonnetLabelsUI: no StateTagYou under the tag")
+      return
+    }
+    this.tagYou.text = "You:"
+    this.tagYou.textFill.color = new vec4(1, 1, 1, 1)
+    this.setRect(this.tagYou, LENS.tagYouY, LENS.tagHalfWidth, LENS.tagYouHeight)
+    for (const [text, drop] of [
+      [this.tagWord, LENS.tagYouWordDrop],
+      [this.tagWho, LENS.tagYouWhoDrop],
+      [this.tagNumbers, LENS.tagYouNumbersDrop],
+    ] as [Text, number][]) {
+      if (text) {
+        this.tagTextY.push({text: text, y: text.getSceneObject().getTransform().getLocalPosition().y, drop: drop})
+      }
+    }
+  }
+
+  /** "You:" above the tag's big word (while a figure, with its own answer, is left), the texts under it moved to make room. */
+  setTagYou(on: boolean): void {
+    if (!this.tagYou || this.tagYouOn === on) {
+      return
+    }
+    this.tagYouOn = on
+    this.tagYou.getSceneObject().enabled = on
+    for (const t of this.tagTextY) {
+      const tr = t.text.getSceneObject().getTransform()
+      const p = tr.getLocalPosition()
+      tr.setLocalPosition(new vec3(p.x, t.y - (on ? t.drop : 0), p.z))
+    }
+  }
+
+  /** The figure's plate: its own copies of the tag plate's authored materials; its texts sit in lines from its top down. */
+  private buildFigurePlate(): void {
+    const part = (name: string): SceneObject | null => {
+      const o = findDescendant(this.figurePlate, name)
+      if (!o) {
+        print("[OverTheBonnet] BonnetLabelsUI: no " + name + " under the figure's plate")
+      }
+      return o
+    }
+    const back = part("FigurePlateBack")
+    const bar = part("FigurePlateBar")
+    const word = part("FigurePlateWord")
+    const who = part("FigurePlateWho")
+    if (!back || !bar || !word || !who) {
+      return
+    }
+    this.figureWord = word.getComponent("Component.Text") as Text
+    this.figureWho = who.getComponent("Component.Text") as Text
+    this.figureBack = back.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    makePlate(this.figureBack)
+    this.figureBack.mainMaterial.mainPass.depthTest = false
+    back.getTransform().setLocalPosition(new vec3(0, 0, -0.3))
+    const hw = LENS.figurePlateHalfWidth
+    const barVisual = bar.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    bar.getTransform().setLocalPosition(new vec3(0, 0, 0.1))
+    barVisual.mesh = roundedRect(hw, -LENS.figurePlateBar, 0, 0)
+    this.figureBar = barVisual.mainMaterial.clone()
+    this.figureBar.mainPass.depthTest = false
+    barVisual.mainMaterial = this.figureBar
+    const inner = hw - LENS.figurePlatePad
+    const heightY = -(LENS.figurePlateBar + LENS.figurePlateHeightLine / 2)
+    this.setRect(this.markerLabel, heightY, inner, LENS.figurePlateHeightLine)
+    this.markerLabel.horizontalAlignment = HorizontalAlignment.Center
+    const wordY = -(LENS.figurePlateBar + LENS.figurePlateHeightLine + LENS.figurePlateWordLine / 2)
+    this.setRect(this.figureWord, wordY, inner, LENS.figurePlateWordLine)
+    this.shapeFigurePlate("HIDDEN")
+  }
+
+  /** The figure's plate and its small lines as tall as this state needs; rebuilt only when that changes. */
+  private shapeFigurePlate(state: SightState): void {
+    const lines = FIGURE_WHO_LINES[state]
+    if (!this.figureBack || !this.figureWho || this.figureWhoLines === lines) {
+      return
+    }
+    this.figureWhoLines = lines
+    const hw = LENS.figurePlateHalfWidth
+    this.figureBack.mesh = roundedRect(hw, -this.figurePlateHeight(state), 0, LENS.labelBackgroundMargin)
+    const h = Math.max(1, lines) * LENS.figurePlateWhoLine
+    const top = LENS.figurePlateBar + LENS.figurePlateHeightLine + LENS.figurePlateWordLine
+    this.setRect(this.figureWho, -(top + h / 2), hw - LENS.figurePlatePad, h)
+  }
+
+  /** How tall the figure's plate is in this state (cm at scale 1). */
+  figurePlateHeight(state: SightState): number {
+    return (
+      LENS.figurePlateBar +
+      LENS.figurePlateHeightLine +
+      LENS.figurePlateWordLine +
+      FIGURE_WHO_LINES[state] * LENS.figurePlateWhoLine +
+      LENS.figurePlatePad
+    )
+  }
+
+  /**
+   * The figure's own plate, the middle of its top edge at `pos`: its height, its word from the driver's seat and
+   * (`shows`, when SEEN) how much of it. Facing the wearer, at this size factor.
+   */
+  setFigurePlate(
+    pos: vec3,
+    camera: vec3,
+    scale: number,
+    visible: boolean,
+    height: string,
+    state: SightState,
+    shows: string,
+  ): void {
+    if (this.figurePlate.enabled !== visible) {
+      this.figurePlate.enabled = visible
+    }
+    if (!visible || !this.figureWord || !this.figureWho) {
+      return
+    }
+    this.shapeFigurePlate(state)
+    this.markerLabel.text = height
+    this.figureWord.text = stateWord(state)
+    this.figureWord.textFill.color = wordColor(state)
+    this.figureWho.text =
+      state === "NO_ANSWER" ? "" : "from the driver's seat" + (state === "SEEN" ? `:\n${shows}` : "")
+    this.figureWho.textFill.color = tintColor(state)
+    if (this.figureBar) {
+      this.figureBar.mainPass.baseColor = stateColor(state)
+    }
+    this.placeFacing(this.figurePlate, pos, camera, scale)
+  }
+
+  /** A text's box: centred on y, `halfWidth` to each side, `h` tall (its parent's cm). */
+  private setRect(t: Text, y: number, halfWidth: number, h: number): void {
+    t.layoutRect = Rect.create(-halfWidth, halfWidth, -h / 2, h / 2)
+    t.getSceneObject().getTransform().setLocalPosition(new vec3(0, y, 0))
+  }
+
   setMyHeightLabel(pos: vec3, text: string, camera: vec3, visible: boolean): void {
     const o = this.myHeightLabel.getSceneObject()
     o.enabled = visible
@@ -246,10 +414,6 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     if (this.tagNext.getSceneObject().enabled !== on) {
       this.tagNext.getSceneObject().enabled = on
     }
-  }
-
-  setMarkerLabel(pos: vec3, text: string, camera: vec3, visible: boolean): void {
-    this.setFloating(this.markerLabel, pos, text, camera, visible)
   }
 
   setSeatLine(pos: vec3, text: string, camera: vec3, visible: boolean): void {

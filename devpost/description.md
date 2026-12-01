@@ -9,8 +9,8 @@ Testers measure this zone with a driver in the seat, a traffic cone in front and
 What is in the Lens:
 - A tag that reads HIDDEN or SEEN from the driver's seat, with my head height and the height below which nothing shows at that spot.
 - A live side view of the sight line, the bonnet edge and me.
-- **Leave my height here**, which leaves a figure as tall as my head to look for from the seat.
-- **See through the bonnet**, a press-and-hold in the seat that shows the figure behind the bonnet, marked "Not what the driver sees".
+- **Leave my height here**, which leaves a figure as tall as my head, with its own answer beside it ("0.87 m, HIDDEN from the driver's seat"), to look for from the seat.
+- **Hold to see through the bonnet**, a press-and-hold in the seat that shows the figure behind the bonnet, marked "Not what the driver sees".
 - A hidden strip on the ground with metre marks, and a mark where my height first shows.
 - **Switch vehicle**, between a large pickup and a mid-size hatchback.
 - **Save my eye** in the seat and two handles on the bonnet edge, to fit the Lens to a real vehicle. This part has not been tried on a real vehicle.
@@ -28,7 +28,7 @@ Drivers and parents who want to see, at full scale, what a tall bonnet hides. My
 
 I planned it with the Devpost Learn skill pack (its plan-lens skill), which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2, starting from the Specs Base Template with its Interaction Kit and UI Kit packages; nothing else existed before the submission period. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
 
-Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, and one for the see-through button. 18 of 18 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
+Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, one for the see-through button and one for the figure's own answer. 19 of 19 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
 
 ## What I learned
 

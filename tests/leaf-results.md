@@ -250,3 +250,39 @@ Notes
   - the same with the test also waiting: normal (0.07 s a frame) 10 of 10, slowed (0.38 s) 10 of 10.
   - `otb-hand-lost-pinch`, unchanged: normal 0 of 10, slowed 0 of 10, always because LEAF's idle left hand was in view and tracked when the head turned (the Lens asks for a hand only while neither is tracked; it rightly did not count the press). With the idle hand put out of view: normal 10 of 10, slowed 10 of 10. The Lens was not changed for this.
   - `otb-hand-lost-drag`, scenario unchanged but run after the above in the same session: normal 10 of 10, slowed 10 of 10.
+
+
+## Run 9 (18:44 to 19:19 IST on 1 Dec, Lens Studio log times; final build with the figure's own answer)
+
+Build under test: the Run 8 build with these changes. The standing figure has its own plate beside its head, in the tag's style: its height and its answer from the driver's seat, worked out by the same calculation as the seat sentence (HIDDEN; SEEN and how much of its top; NOT CHECKED HERE past an end of the edge), and its body is in the colour of that plate's bar. The plate is off in the driver's seat and behind the summary card. While a figure is left, the wearer's own tag is headed "You:" and the floor plate "your height now" (with its short mark) is off; the red strip and its metre marks stay. The Lens's sentences say "figure" instead of "marker", and the seat's button reads "Hold to see through the bonnet". In the side view, "you" and "age 2" keep clear of the yellow sight line.
+
+Test changes: `otb-figure-answer` is new. `otb-c9-seat-return` and `otb-seat-see-through` expect the new sentences. The other scenarios are unchanged. Nothing in the Lens or the scenarios changed during the run (same file hashes before and after). The pure-maths test still has 22 checks, all passing.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, `__leaf__timeout_secs` 300 each. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 18:44:25.116 PASSED: otb-c1-pickup-and-swap (5.820 s) |
+| otb-c2-save-eye | 2 | pass | yes | 18:45:46.607 PASSED: otb-c2-save-eye (3.638 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 18:47:22.674 PASSED: otb-c3-crouch-flip (16.528 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 18:49:03.164 PASSED: otb-c4-back-away-282 (26.970 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 18:50:49.507 PASSED: otb-c5-step-past-end (9.039 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 18:53:26.899 PASSED: otb-c6-hatchback-57-6 (7.973 s) |
+| otb-c7-drag-handle | 7 | pass | yes | 18:55:44.512 PASSED: otb-c7-drag-handle (5.932 s) |
+| otb-c8-summary | 8 | pass | yes | 18:57:37.294 PASSED: otb-c8-summary (6.602 s) |
+| otb-c9-seat-return | 9 (the sentences now say "figure") | pass | yes | 18:59:54.412 PASSED: otb-c9-seat-return (6.905 s) |
+| otb-c10-first-launch | 10 | pass | yes | 19:02:02.833 PASSED: otb-c10-first-launch (18.905 s) |
+| otb-reach-ik | reach check | pass | yes | 19:03:58.303 PASSED: otb-reach-ik (17.399 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 19:05:52.800 PASSED: otb-bug-handle-limits (15.826 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 19:07:36.372 PASSED: otb-bug-no-end-text (5.461 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 19:09:09.473 PASSED: otb-bug-save-eye-again (4.903 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 19:11:24.093 PASSED: otb-bug-seat-after-drag (26.950 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 19:13:18.042 PASSED: otb-hand-lost-pinch (13.092 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 19:15:08.785 PASSED: otb-hand-lost-drag (16.277 s) |
+| otb-seat-see-through | "Hold to see through the bonnet" (the sentence now says "figure") | pass | yes | 19:17:04.913 PASSED: otb-seat-see-through (22.332 s) |
+| otb-figure-answer | the figure's own answer (new) | pass | yes | 19:19:17.867 PASSED: otb-figure-answer (28.469 s) |
+
+Notes
+- 19 of 19 passed, each at the first attempt of this run. While it was being written, before the run, `otb-figure-answer` failed once (18:32:08.304, the scenario measured a tilted arm as one box and counted the hand; now slice by slice) and then passed (18:34:32.523) on the same Lens code.
+- `otb-figure-answer` logged: from in front, "0.87 m / HIDDEN / from the driver's seat" while the wearer's tag read "You: SEEN", and "1.50 m / SEEN / from the driver's seat: / top 44 cm"; the plate 0.30 to 4.06 degrees clear of the figure from nine places (0.87 m: six, 1.50 m: three); in the seat the plate off and the figure still in its colour. The right handle dragged down: the 0.87 m figure went from HIDDEN to SEEN, top 49 cm. An eye saved 35 cm higher: a 1.00 m figure went from HIDDEN to SEEN, top 9 cm. Past an end of the edge: "0.87 m / NOT CHECKED HERE". After Start again the heading and the plate are gone and "your height now" is back. Side view: 120 label places (both vehicles, six distances, five heights), the nearest 1.05 cm from the line's middle (the labels are 1.8 cm tall).
+- `otb-seat-see-through` logged the button unchanged in size: 6.5 x 4.2 degrees, 1.61 degrees above Save my eye, collider 1.12 times.

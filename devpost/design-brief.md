@@ -94,7 +94,8 @@ The reviews were run by AI agents acting as judges, not by people. Each change a
 - Done criterion 5 was rewritten (see above): the tag gives SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet's front edge, and NOT CHECKED HERE beyond its ends.
 - The marker left by "Leave my height here" is a plain figure as tall as my head, not a pole, so what is hidden reads as a small person.
 - In the driver's seat, a press-and-hold button, "See through the bonnet", shows the figure behind the bonnet for as long as it is held, marked "Not what the driver sees".
-- New done criterion: 11. With a figure left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat and holding "See through the bonnet" shows the figure through the bonnet with the words "Not what the driver sees"; letting go makes the bonnet solid again; the sentence about the marker does not change.
+- Once a figure is left it carries its own answer from the driver's seat (HIDDEN, SEEN with the centimetres that show, or NOT CHECKED HERE) on a plate beside its head and in its colour, and my own tag is headed "You:", so the two answers cannot be confused. From the seat the plate is off.
+- New done criterion: 11. With a figure left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat and holding "See through the bonnet" shows the figure through the bonnet with the words "Not what the driver sees"; letting go makes the bonnet solid again; the sentence about the figure does not change. 12. With a figure left 1 m in front of the large pickup, standing back from it: at 87.1 cm its plate reads HIDDEN from the driver's seat; at 150 cm it reads SEEN with the top 44 cm; my own tag is headed "You:".
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
