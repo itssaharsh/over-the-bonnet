@@ -47,7 +47,7 @@ I have sat in the driver's seat of a tall pickup and pinched to save where my ey
 - Save my eye button: shows when I am in the driver's seat and have not saved yet, then hides.
 - Driver's eye marker and bonnet edge line: show once a vehicle is chosen, and stay.
 - Sight line, hidden strip, state tag, two-year-old mark and my-height mark: show only when I am in front of the vehicle, within 5 m of the bonnet edge (default). They hide when I walk away or round to the side.
-- State tag reads SEEN when my head is above the sight line, HIDDEN when it is below, and SEEN again when I step sideways past either end of the bonnet edge.
+- State tag reads SEEN when my head is above the sight line and HIDDEN when it is below, wherever the driver's line of sight to my head crosses the bonnet's front edge. Where that line of sight passes beside the end of the edge, the tag reads NOT CHECKED HERE.
 - A number changes its source number to "set by you" when I have saved my own eye or dragged a handle.
 - Summary card: shows when I pinch Summary, hides when I pinch it again or start again (default).
 - If something needs attention out of view: none.
@@ -58,7 +58,7 @@ Each one can be checked in Lens Studio's preview.
 2. Tall pickup: sitting in the driver's seat, pinching Save my eye moves the eye marker to my head and shows its height above the ground.
 3. Tall pickup: standing 1 m in front of the bonnet at full height, the tag reads SEEN. Holding Q to sink to the two-year-old mark, it flips to HIDDEN as my head goes under the sight line, and the line is drawn passing over my head. Rising flips it back.
 4. Tall pickup: staying at the two-year-old mark and backing away, the tag flips from HIDDEN to SEEN at the my-height mark on the ground, 282 cm from the bonnet edge with the published points, not before.
-5. Staying low and stepping sideways past the end of the bonnet edge, the tag reads SEEN.
+5. Staying low and stepping sideways, the tag keeps reading HIDDEN while the driver's line of sight to my head still crosses the bonnet's front edge (1 m in front of the large pickup, that is out to about 1.3 m from its centre). Once that line passes the end of the edge, the tag reads NOT CHECKED HERE. Changed on 1 December: this criterion first asked for SEEN there, but the Lens has no model of the vehicle's sides, so SEEN would be a false all-clear.
 6. Hatchback: standing 1 m in front with my head at the two-year-old mark, the tag reads SEEN; it flips to HIDDEN only when I sink below the sight line, 57.6 cm at that spot with the published points.
 7. Dragging a bonnet-edge handle up or down moves the sight line, the hidden strip and the numbers at once, and the edge's source number changes to "set by you".
 8. Pinching Summary shows the hidden distances for the chosen vehicle, worked out from the current points: 1,146, 848, 650 and 282 cm for the tall pickup; 432, 259, 144 cm and "never fully hidden" for the hatchback.

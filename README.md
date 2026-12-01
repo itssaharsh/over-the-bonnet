@@ -40,7 +40,7 @@ The source numbers match [devpost/sources.md](devpost/sources.md), which gives e
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 6, 30 November). 17 of 17 pass, all at the first attempt.
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 7, 1 December). All 17 have a PASSED line on this build, 16 at the first attempt.
 
 | Scenario | What it checks | Result |
 |---|---|---|
@@ -48,9 +48,9 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | 2 | Save my eye | pass |
 | 3 | Crouching flips SEEN to HIDDEN, rising flips it back | pass |
 | 4 | Backing away flips at the my-height mark (282 cm) | pass |
-| 5 | Stepping past the end of the edge gives no answer ("NO ANSWER HERE"); stepping back in front gives a real one | pass |
+| 5 | Stepping sideways at 0.87 m: still HIDDEN 1.10 m from the centre, "NOT CHECKED HERE" at 1.60 m, a real answer again in front | pass |
 | 6 | Hatchback flips only below the sight line (57.6 cm at 1 m) | pass |
-| 7 | Dragging a handle updates the line, strip and numbers | pass |
+| 7 | Dragging a handle updates the line, strip and numbers | pass at the second attempt |
 | 8 | Summary numbers | pass |
 | 9 | From the seat: 0.87 m marker hidden, 1.50 m marker seen | pass |
 | 10 | First launch, no pinch: crouching in front shows HIDDEN | pass |
@@ -64,13 +64,13 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 
 Scenarios 1 to 10 are the ten done criteria in the design brief. The bugs came from a sweep of every path with the console read after each, and from a judge panel's review (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
 
-Scenario 5 departs from the design brief on purpose. Done criterion 5 asked for SEEN once you step past the end of the bonnet edge. A review found that was a false all-clear: the vehicle's sides are not modelled, and from the seat the stand-in's own body hides a marker left there. The Lens now gives no answer in that spot.
+Scenario 5 follows done criterion 5 as rewritten on 1 December. The tag reads SEEN or HIDDEN wherever the driver's line of sight to your head crosses the bonnet's front edge. Where that line passes beside the end of the edge, it reads "NOT CHECKED HERE", because the vehicle's sides are not modelled and a SEEN there would be a false all-clear. The maths test checks this boundary at 16,920 head positions.
 
-The two lost-hand scenarios are the weak spot. In Run 5 the drag one failed first on a timing race in the test, which was then fixed, and the pinch one failed once (the "Raise your hand" hint did not show within 3 seconds) and then passed five times in a row. Both passed at the first attempt in Run 6, but the cause of the pinch failure is not proven, so treat it as intermittent. Full log of all six runs: [tests/leaf-results.md](tests/leaf-results.md).
+The two lost-hand scenarios are the weak spot. In Run 5 the drag one failed first on a timing race in the test, which was then fixed, and the pinch one failed once (the "Raise your hand" hint did not show within 3 seconds) and then passed five times in a row. Both passed at the first attempt in Runs 6 and 7, but the cause of the pinch failure is not proven, so treat it as intermittent. In Run 7 the handle-drag scenario failed its first attempt (after a 10 cm upward drag the sight line read 0.02 cm lower, not higher) and then passed three times unchanged; the preview was running 1.3 to 3 times slower than in Run 6, and the cause is not proven either. Full log of all seven runs: [tests/leaf-results.md](tests/leaf-results.md).
 
 To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
-Maths test, outside Lens Studio (21 checks pass):
+Maths test, outside Lens Studio (22 checks pass):
 
 ```
 node --test tests/sightline.test.mjs
@@ -97,6 +97,6 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
 - `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the six LEAF runs)
-- `devpost/`: brief, sources, description, `images/` (thirteen preview frames)
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the seven LEAF runs)
+- `devpost/`: brief, sources, description, `images/` (fourteen preview frames)
 - `tools/make_icon.py`: draws the Lens icon from plain shapes

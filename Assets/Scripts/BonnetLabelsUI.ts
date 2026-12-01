@@ -3,7 +3,7 @@
  *
  * Owns: the eye label, the bonnet-edge label, the state tag (SEEN / HIDDEN,
  * "from the driver's seat" under it, and its numbers; past the bonnet's end
- * "NO ANSWER HERE" and why), the my-height label and
+ * "NOT CHECKED HERE" and why), the my-height label and
  * the two-year-old label, the first line shown at launch ("What can't
  * the driver see? Walk to the front and crouch."), the tag's added line once
  * a marker is left, the marker's height label (depth-tested, so the bonnet
@@ -161,7 +161,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   setTagState(state: SightState, numbers: string): void {
     const none = state === "NO_ANSWER"
     const hidden = state === "HIDDEN"
-    this.tagWord.text = none ? "NO ANSWER HERE" : state
+    this.tagWord.text = none ? "NOT CHECKED HERE" : state
     this.tagWord.textFill.color = none ? NO_ANSWER_WORD : hidden ? HIDDEN_WORD : SEEN_WORD
     if (this.plateBar) {
       this.plateBar.mainPass.baseColor = none ? NO_ANSWER_COLOR : hidden ? HIDDEN_COLOR : SEEN_COLOR

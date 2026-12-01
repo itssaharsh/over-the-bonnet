@@ -168,6 +168,44 @@ check("criterion 5: low and past the end of the edge -> no answer (never SEEN); 
   assert.equal(e3.state, "SEEN")
 })
 
+check("boundary: over a grid in front of the pickup, no answer exactly where the view to the head crosses past an end, else HIDDEN below the line and SEEN above it", () => {
+  // Expected, from plain geometry (nothing from SightLine): seen from above, the view from the eye to the
+  // head passes between the two ends exactly when the ends lie on opposite sides of it. Where it does, the
+  // sight line keeps the slope it had from the eye down to the edge (similar triangles; the edge is level).
+  const E = P.driverEyeHeight.value, B = P.bonnetEdgeHeight.value, d = P.eyeToEdge.value
+  const side = (eye, head, end) => (head.x - eye.x) * (end.z - eye.z) - (head.z - eye.z) * (end.x - eye.x)
+  const expected = (pt, head, inFrontBy) => {
+    if (side(pt.eye, head, pt.a) * side(pt.eye, head, pt.b) > 0) return "NO_ANSWER"
+    return head.y - g < B - (inFrontBy * (E - B)) / d ? "HIDDEN" : "SEEN"
+  }
+  const count = {SEEN: 0, HIDDEN: 0, NO_ANSWER: 0}
+  for (const yaw of [0, 0.7]) {
+    const pt = points(P, yaw)
+    for (let x = 25; x <= 500; x += 25) {
+      for (let across = -350; across <= 350; across += 5) {
+        for (const h of [50, 87, 150]) {
+          const head = pt.toWorld(across, h, x)
+          const want = expected(pt, head, x)
+          const e = SL.evaluate(pt.eye, pt.a, pt.b, head, g, zone)
+          assert.equal(e.state, want, `${x} cm in front, ${across} cm across, head ${h} cm, yaw ${yaw}`)
+          assert.equal(e.hidden, want === "HIDDEN")
+          count[want]++
+        }
+      }
+    }
+  }
+  console.log("  grid:", JSON.stringify(count))
+  assert.ok(count.SEEN > 0 && count.HIDDEN > 0 && count.NO_ANSWER > 0)
+  // Worked spots, 1 m in front at 0.87 m: the view crosses the edge's line 1.10 x 243.8 / 343.8 = 0.78 m from
+  // the centre (inside the 0.947 m end), and 1.60 x 243.8 / 343.8 = 1.13 m (past it).
+  const pt = points(P)
+  for (const s of [-1, 1]) {
+    const at = (across) => SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(s * across, 87, 100), g, zone).state
+    assert.equal(at(110), "HIDDEN")
+    assert.equal(at(160), "NO_ANSWER")
+  }
+})
+
 check("criterion 6: hatchback, 1 m in front: SEEN at 87.1 and 57.7, HIDDEN at 57.5", () => {
   const pt = points(H)
   const at = (h) => SL.evaluate(pt.eye, pt.a, pt.b, pt.toWorld(0, h, 100), g, zone)

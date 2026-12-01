@@ -174,3 +174,37 @@ Notes
 - `otb-c5-step-past-end` logged: "stepping out: HIDDEN -> NO ANSWER HERE".
 - `otb-bug-seat-after-drag`, a 0.87 m marker past the end: the picture shows 0.0 cm of it, and the seat line reads "Your 0.87 m marker is past / the bonnet's end: the sides / are not modelled." (no claim, as before).
 - `otb-hand-lost-pinch` and `otb-hand-lost-drag` (both needed a second attempt in Run 5) passed at the first here. The cause of the Run 5 pinch failure is still not proven.
+
+## Run 7 (04:15 to 05:41 IST on 1 Dec, Lens Studio log times; final build after the wording change of the third tag state)
+
+Build under test: the Run 6 build, with the tag's third state worded "NOT CHECKED HERE" (it read "NO ANSWER HERE"). Same look, same two lines under it ("past the bonnet's end: / the sides are not modelled"), and it still shows only where the driver's line of sight to the wearer's head passes beside an end of the bonnet edge. Nothing else in the Lens changed.
+
+Test changes: `otb-c5-step-past-end` asserts the new word and the boundary as a wearer meets it, 1 m in front with the head at 0.87 m: HIDDEN still at 1.10 m from the centre, NOT CHECKED HERE at 1.60 m, its first step at 1.35 m (the first 5 cm step past the 1.335 m worked out from the eye, the edge and similar triangles), SEEN never; stepping back gives HIDDEN at 1.10 m and in front, and rising gives SEEN. The other 16 scenarios are unchanged. Nothing in the Lens or the scenarios changed during the run. The pure-maths test has one more check, 22 in all.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, `__leaf__timeout_secs` 300 each. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 04:15:51.833 PASSED: otb-c1-pickup-and-swap (6.551 s) |
+| otb-c2-save-eye | 2 | pass | yes | 04:19:41.661 PASSED: otb-c2-save-eye (9.150 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 04:24:05.253 PASSED: otb-c3-crouch-flip (32.264 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 04:28:40.717 PASSED: otb-c4-back-away-282 (54.133 s) |
+| otb-c5-step-past-end | 5 (now asserts the boundary and NOT CHECKED HERE) | pass | yes | 04:32:30.909 PASSED: otb-c5-step-past-end (13.836 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 04:36:32.700 PASSED: otb-c6-hatchback-57-6 (16.974 s) |
+| otb-c7-drag-handle | 7 | pass | **no, second** (note below) | 04:48:24.247 PASSED: otb-c7-drag-handle (9.714 s) |
+| otb-c8-summary | 8 | pass | yes | 04:52:27.998 PASSED: otb-c8-summary (12.427 s) |
+| otb-c9-seat-return | 9 | pass | yes | 04:56:31.408 PASSED: otb-c9-seat-return (13.850 s) |
+| otb-c10-first-launch | 10 | pass | yes | 05:01:13.544 PASSED: otb-c10-first-launch (27.501 s) |
+| otb-reach-ik | reach check | pass | yes | 05:05:31.644 PASSED: otb-reach-ik (22.044 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 05:09:46.333 PASSED: otb-bug-handle-limits (19.991 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 05:14:06.452 PASSED: otb-bug-no-end-text (10.864 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 05:18:17.811 PASSED: otb-bug-save-eye-again (10.178 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 05:22:57.763 PASSED: otb-bug-seat-after-drag (33.818 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 05:27:46.506 PASSED: otb-hand-lost-pinch (18.316 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 05:32:23.184 PASSED: otb-hand-lost-drag (21.300 s) |
+
+Notes
+- 17 of 17 have a PASSED line on the final build; 16 at the first attempt.
+- `otb-c7-drag-handle`, first attempt: `04:40:26.522 FAILED: otb-c7-drag-handle - AssertionError: Expected: "> 105.50976069485958" - Received: "105.4873860131527"` (after a 10 cm upward drag of the right handle, the sight line at the head was 0.02 cm lower instead of higher; the Lens had logged "edge set by you", so the handle had moved). Scenario and Lens unchanged, then three passes in a row: 04:48:24.247 (9.714 s, log level DEBUG), 05:37:16.247 (11.642 s) and 05:41:36.818 (5.519 s): 3 of 4. The cause is not proven. The preview ran slower in this run than in Run 6 (for example c3 32.3 s against 19.6 s, c4 54.1 s against 29.7 s), and a 600 ms LEAF drag at a few frames per second has fallen short of its movement before.
+- `otb-c5-step-past-end` logged: "stepping out: HIDDEN -> NOT CHECKED HERE; 1.10 m: HIDDEN; 1.60 m: NOT CHECKED HERE; first NOT CHECKED HERE at 135 cm".
+- Before the run, on the same Lens code, a temporary block in that scenario (removed before the run) put the head at 783 places in front of the pickup (9 distances from 0.25 to 4.99 m, out to 3.5 m each side, heads at 0.50, 0.87 and 1.50 m) and compared the tag with plain geometry: no wrong word wherever the tag showed (513 places: 177 HIDDEN, 228 SEEN, 108 NOT CHECKED HERE). At 24 places an answer is computed and the tag is off: 4 m or more in front and more than 1.5 m past an end of the edge, the sides of the zone the overlays show in.
