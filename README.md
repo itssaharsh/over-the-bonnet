@@ -41,7 +41,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 | CLAD skill | What it was used for here | MCP tools it called | Where the result is |
 |---|---|---|---|
 | `specs-project-init`, `specs-leaf-install-packages` | Check the Specs template project; install LEAF 2.0.2 after LEAF 4.0 failed to compile against the template's Interaction Kit | `ExecuteEditorCode`, `RecompileTypeScriptTool` | `Packages/`, `Assets/Tests/LeafIndex.ts` |
-| `specs-build-ui`, `editor-api` | Scene-authored buttons, plates and labels; wiring every script input; the Lens name and icon | `scene-graphql`, `asset-graphql`, `ExecuteEditorCode` | `Assets/Scene.scene`, `Assets/Scripts/*UI.ts` |
+| `specs-build-ui`, `editor-api` | Scene-authored buttons, plates and labels; wiring every script input; the Lens name | `scene-graphql`, `asset-graphql`, `ExecuteEditorCode` | `Assets/Scene.scene`, `Assets/Scripts/*UI.ts` |
 | `verify-preview`, `specs-preview-interaction` | The look-and-fix loop after every change: move the head, pinch and drag, read the runtime scene, read the console | `MovePreviewCamera`, `PreviewInteractTool`, `InjectPreviewGesture`, `QueryRuntimeSceneTool`, `RunAndCollectLogsTool`, `PreviewPanelTool` | `devpost/images/` (every frame is a preview capture) |
 | `specs-leaf-write-scenarios`, `specs-leaf-run-in-preview` | One scenario per done criterion and per bug; every run on the final build of its round | `list_leaf_scenarios`, `run_leaf_scenario` | `Assets/Tests/`, `tests/leaf-results.md` |
 
