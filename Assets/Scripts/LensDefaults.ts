@@ -110,6 +110,12 @@ export const LENS = {
   eyeLabelNearDistance: 60,
   eyeLabelSeatAhead: 70,
   eyeLabelSeatRise: 2,
+  /**
+   * Close in front (nearer the bonnet edge than this, cm) the eye and edge labels are up above the view and step back;
+   * not while a handle is held, nor for this long (seconds) after the eye was saved.
+   */
+  quietDistance: 200,
+  quietAfterSave: 10,
   handleDiameter: 8,
   /** Grab target around each handle (bigger than the visible 6 cm handle). */
   handleGrabDiameter: 9.2,
@@ -151,8 +157,8 @@ export const LENS = {
   tagWidth: 30,
   /**
    * Word (7 cm), "from the driver's seat" (2.6 cm), three lines of numbers
-   * (10 cm) and, once a marker is left, "Now sit in the driver's seat and look
-   * for it." (2.8 cm), with small gaps (tag-local cm at scale 1).
+   * (10 cm) and, once a marker is left, the added line (leftHereText, then
+   * toSeatText; 2.8 cm), with small gaps (tag-local cm at scale 1).
    */
   tagHeight: 26,
   tagTopGap: 4,
@@ -280,6 +286,29 @@ export const LENS = {
   /** Covering the tag or the side view costs this many times what covering a label or the line does (square degrees); the place last used is kept unless another costs this much less. */
   figurePlateTagCost: 4,
   figurePlateKeep: 2,
+  /**
+   * The handover: the tag's added line from the pinch until you are handoverAway (cm) from the figure; from then on
+   * the one that sends you to the seat, and the seat marker shows.
+   */
+  leftHereText: "Left here. Step back to see it.",
+  toSeatText: "Now go to the driver's seat: the yellow ring.",
+  handoverAway: 60,
+  /**
+   * The seat marker, at the eye point in use: a flat ring on the ground under it (outside diameter, band, cm), a thin
+   * post up from it, a ring round the eye point turned to you (its middle at the eye height), and one line of text on a
+   * plate (half its box at scale 1) to the ring's right as you see it, this far clear of it; where the bonnet edge would
+   * cover it, lifted until it is this far over the edge as you see it.
+   */
+  seatMarkerText: "driver's seat: look from here",
+  seatMarkerRing: 60,
+  seatMarkerRingBand: 6,
+  seatMarkerHoop: 36,
+  seatMarkerHoopBand: 2.4,
+  seatMarkerPost: 1.6,
+  seatMarkerLabelHalfWidth: 12.6,
+  seatMarkerLabelHalfHeight: 1.3,
+  seatMarkerLabelGap: 1.5,
+  seatMarkerEdgeClear: 5,
   /** Back in the driver's seat: head this close to the driver's eye point in use, with a marker left. */
   seatReturnRadius: 40,
   /**
@@ -308,16 +337,15 @@ export const LENS = {
   seatDashDepth: 3,
   seatGapMargin: 0.6,
   /**
-   * The top arc of a steering wheel, low and to the left of straight ahead: the rim's outside radius, its width
-   * and how far under level its top is (lower where the edge is lower), its right side this far left of straight
-   * ahead; its distance in cm (near enough to stand clear of the body under it; it is drawn after the figure and before
-   * the buttons and writes no depth, so it never covers a button).
+   * The steering wheel's rim, straight ahead of the driver and turned to their eyes, so it stands before their chest
+   * seen from in front and low in the middle seen from the seat: the rim's outside radius, its width and how far under
+   * level its top is (lower where the edge is lower: always under the strip, and under "Save my eye", whose bottom is
+   * 16.4 degrees under level), its middle this far ahead (cm, measured level).
    */
-  seatWheelRadius: 10,
-  seatWheelRim: 1.3,
-  seatWheelTop: 10.2,
-  seatWheelSide: 3.6,
-  seatWheelDistance: 50,
+  seatWheelRadius: 17,
+  seatWheelRim: 2.6,
+  seatWheelTop: 17.2,
+  seatWheelDistance: 45,
   /**
    * The two windscreen pillars: bearing of their foot (further out where an edge's end needs it: the pillar passes
    * seatPillarEndClear outside it), leaning in by seatPillarLean over their length, from seatPillarFrom to seatPillarTo
@@ -331,7 +359,10 @@ export const LENS = {
   seatPillarThickness: 3.4,
   seatPillarDistance: 106,
   seatDashColor: [0.36, 0.48, 0.64, 1],
-  seatWheelColor: [0.3, 0.41, 0.57, 1],
+  seatWheelColor: [0.74, 0.84, 0.96, 1],
+  /** The dashboard face under the strip, and how much of it is left while "Hold to see through the bonnet" is held. */
+  seatFaceColor: [0.4, 0.47, 0.56, 1],
+  seatFaceClearAlpha: 0.2,
   seatPillarColor: [0.5, 0.62, 0.78, 1],
 
   /** Slim upright ruler on the bonnet front, 1 m tall (ticks at 50 and 100 cm), so it stays under the eye and edge labels. */
@@ -451,7 +482,11 @@ export const LENS = {
   tagPlateBar: 0.8,
   tagPlateMargin: 0.6,
   tagPlateBottom: -8.4,
-  tagPlateBottomNext: -12.8,
+  tagPlateBottomNext: -14.8,
+  /** The added line: in a box this tall (its centre here, tag-local cm), in the seat marker's yellow, as large as fits. */
+  tagNextY: -11.6,
+  tagNextHeight: 5.8,
+  tagNextColor: [1, 0.93, 0.35, 1],
   /**
    * While a figure is left: "You:" above the tag's big word (its centre here, its line this tall, tag-local cm),
    * the word, "from the driver's seat" and the numbers moved down this much to make room. The plate stays as it is.

@@ -33,10 +33,12 @@ import {
  * stays in the gap between them at the flip. The eye dot (drawn only near the seat), the driver and the line's stretch behind the edge are
  * depth tested and drawn after that box, which writes depth. The driver is off in
  * the seat (with a figure left and without); beside the vehicle the bonnet is see-through.
- * The seat's dressing (wheel, dashboard, pillars) shows only at the eye point, with a figure left or
- * without, and stands clear of every line from the eye point to the edge, to the head of a figure of
+ * The wheel is always there: every point of its rim is under the line from the eye to the bonnet edge, below
+ * the eyes as seen from in front, and below the dashboard strip's top as seen from the seat, for both vehicles.
+ * The rest of the seat's dressing (dashboard strip and face, pillars) shows only at the eye point, with a figure left or
+ * without. All of it stands clear of every line from the eye point to the edge, to the head of a figure of
  * 1.50 m standing 1 m beyond it, to the figure left where it shows, to the seat sentence and the hint
- * beside it, and to the two buttons (the wheel, nearer, is drawn before those and writes no depth).
+ * beside it, and to the two buttons; at the seat the face and the wheel are drawn before the figure and the buttons and write no depth.
  */
 @component
 export class OtbDriverOutOfSight extends Scenario {
@@ -174,15 +176,18 @@ export class OtbDriverOutOfSight extends Scenario {
       }
     }
     const hits: string[] = []
-    const parts = ["SeatWheel", "SeatDash", "SeatPillarL", "SeatPillarR"]
+    const parts = ["SeatWheel", "SeatDash", "SeatFace", "SeatPillarL", "SeatPillarR"]
     expect(parts.every((n) => enabled(n))).toBe(true)
-    expect(this.visual("SeatWheel").mainMaterial.mainPass.depthWrite).toBe(false)
+    for (const n of ["SeatWheel", "SeatFace"]) {
+      expect(this.visual(n).mainMaterial.mainPass.depthWrite).toBe(false)
+      expect(this.visual(n).getRenderOrder() < this.visual("FigureHead").getRenderOrder()).toBe(true)
+      for (const button of ["SeeThroughButton", "SaveEyeButton"]) {
+        expect(this.visual(n).getRenderOrder() < this.visual(button).getRenderOrder()).toBe(true)
+      }
+    }
+    this.wheelFromSeat(what)
     for (const [target, p] of aims) {
       for (const n of parts) {
-        if (n === "SeatWheel" && target.endsWith("Button")) {
-          expect(this.visual(n).getRenderOrder() < this.visual(target).getRenderOrder()).toBe(true)
-          continue
-        }
         if (lineThroughBox(n, eye, p)) {
           hits.push(`${n} in front of ${target}`)
         }
@@ -190,6 +195,61 @@ export class OtbDriverOutOfSight extends Scenario {
     }
     print(`[otb-driver-out-of-sight] seat, ${what}: ${aims.length} lines from the eye past ${parts.join(", ")}; ${hits.length} meet them ${hits.slice(0, 3).join("; ")}`)
     expect(hits.length).toBe(0)
+  }
+
+  /** Points round the wheel's rim, as it stands in the scene (its mesh has outside radius 1). */
+  private wheelRim(): vec3[] {
+    const m = findSceneObjectByName("SeatWheel").getTransform().getWorldTransform()
+    const points: vec3[] = []
+    for (let i = 0; i < 64; i++) {
+      points.push(m.multiplyPoint(new vec3(Math.cos((i * Math.PI) / 32), Math.sin((i * Math.PI) / 32), 0)))
+    }
+    return points
+  }
+
+  /** Degrees above level of a point, seen from another. */
+  private upFrom(from: vec3, p: vec3): number {
+    return (Math.atan2(p.y - from.y, Math.hypot(p.x - from.x, p.z - from.z)) * 180) / Math.PI
+  }
+
+  /** How far (cm, straight up) the wheel's rim is under the lines from the eye to the edge, at its nearest. */
+  private wheelUnderLine(): number {
+    const at = (name: string) => findSceneObjectByName(name).getTransform().getWorldPosition()
+    const eye = at("EyeMarker")
+    const n = at("EdgeHandleLeft").sub(eye).cross(at("EdgeHandleRight").sub(eye))
+    return Math.min(...this.wheelRim().map((p) => eye.y - (n.x * (p.x - eye.x) + n.z * (p.z - eye.z)) / n.y - p.y))
+  }
+
+  /** From the seat: the rim's highest point is under the line to the edge and under the dashboard strip's top (its lowest, end to end). */
+  private wheelFromSeat(what: string): void {
+    const at = (name: string) => findSceneObjectByName(name).getTransform().getWorldPosition()
+    const eye = at("EyeMarker")
+    const rim = Math.max(...this.wheelRim().map((p) => this.upFrom(eye, p)))
+    const lo = this.visual("SeatDash").mesh.aabbMin
+    const hi = this.visual("SeatDash").mesh.aabbMax
+    const dash = findSceneObjectByName("SeatDash").getTransform().getWorldTransform()
+    const strip: number[] = []
+    let edge = 90
+    for (let i = 0; i <= 8; i++) {
+      for (const x of [lo.x, hi.x]) {
+        strip.push(this.upFrom(eye, dash.multiplyPoint(new vec3(x, hi.y, lo.z + ((hi.z - lo.z) * i) / 8))))
+      }
+      edge = Math.min(edge, this.upFrom(eye, vec3.lerp(at("EdgeHandleLeft"), at("EdgeHandleRight"), i / 8)))
+    }
+    const top = Math.min(...strip)
+    const under = this.wheelUnderLine()
+    print(`[otb-driver-out-of-sight] seat, ${what}: wheel's top ${rim.toFixed(2)} degrees, dashboard strip's top ${top.toFixed(2)}, edge ${edge.toFixed(2)}; the rim at least ${under.toFixed(1)} cm under the line to the edge`)
+    expect(rim < top && top < edge).toBe(true)
+    expect(under).toBeGreaterThan(0)
+  }
+
+  /** From in front: the wheel is there, depth tested after the bonnet and before the driver; its rim under the line from the eyes to the edge and below the eyes as seen from the head. Returns by how much (degrees). */
+  private wheelFromFront(head: vec3, eye: vec3): number {
+    expect(enabled("SeatWheel")).toBe(true)
+    expect(this.wheelUnderLine()).toBeGreaterThan(0)
+    const below = this.upFrom(head, eye) - Math.max(...this.wheelRim().map((p) => this.upFrom(head, p)))
+    expect(below).toBeGreaterThan(0)
+    return below
   }
 
   /** 1 m and 2.5 m in front, on the middle of the edge and 50 cm to the right. */
@@ -270,6 +330,7 @@ export class OtbDriverOutOfSight extends Scenario {
     const line = main().getLastEvaluation()!.lineHeightAtHead
     const said: string[] = []
     let widest = 0
+    let wheel = 90
     for (const [height, word] of [
       [150, "SEEN"],
       [line + 3, "SEEN"],
@@ -281,6 +342,7 @@ export class OtbDriverOutOfSight extends Scenario {
       const head = inFrontOfEdge(lateral, height, ahead)
       await setHead(head, bonnetFace())
       const eye = findSceneObjectByName("EyeMarker").getTransform().getWorldPosition()
+      wheel = Math.min(wheel, this.wheelFromFront(head, eye))
       const blocked = lineThroughBox(bonnet, head, eye)
       said.push(`${height.toFixed(1)} ${tagWord()} ${blocked ? "blocked" : "clear"}`)
       expect(enabled(bonnet)).toBe(true)
@@ -297,6 +359,7 @@ export class OtbDriverOutOfSight extends Scenario {
         expect(w.line < w.gap).toBe(true)
       }
     }
+    said.push(`wheel's top ${this.wheelUnderLine().toFixed(1)} cm under the eyes' line to the edge, at least ${wheel.toFixed(2)} degrees below the eyes as seen`)
     said.push(`line at most ${(100 * widest).toFixed(0)} % of the gap between the eyes`)
     print(`[otb-driver-out-of-sight] ${what}: line at ${line.toFixed(2)} cm; ${said.join(", ")}`)
   }
@@ -308,7 +371,7 @@ export class OtbDriverOutOfSight extends Scenario {
     const b = rmv(bonnet)
     expect(b.mainMaterial.mainPass.depthWrite).toBe(true)
     expect(b.mainMaterial.mainPass.depthTest).toBe(true)
-    for (const name of ["EyeMarker", "DriverHead", "DriverTorso", "DriverEyeL", "DriverEyeR", "DriverPupilL", "DriverPupilR", "SightLineBack"]) {
+    for (const name of ["EyeMarker", "DriverHead", "DriverTorso", "DriverEyeL", "DriverEyeR", "DriverPupilL", "DriverPupilR", "SightLineBack", "SeatWheel"]) {
       const r = rmv(name)
       expect(r.mainMaterial.mainPass.depthTest).toBe(true)
       expect(r.getRenderOrder()).toBeGreaterThan(b.getRenderOrder())

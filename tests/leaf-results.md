@@ -365,3 +365,44 @@ Notes
 - The child's answer logged: 2.8 m (2.1 to 4.7 m) published; 4.1 m with the eye saved at 132.0 cm (worked out 4.136 m); 6.3 m with the edge dragged up (worked out 6.309 m) and "never fully hidden here" with it dragged below the child's height. On the card a line of the two-year-old's is 2.80 cm tall, the rows' 1.73, the title's 2.01.
 - `otb-figure-answer` logged 64 side-view drawings inside their box (both vehicles, six distances, five heights, an eye saved 35 cm higher, past the end) and 120 label places clear of the line.
 - Durations are longer than Run 10's (for example `otb-c3-crouch-flip` 21.794 s against 12.480 s). The plugin's own wait before each scenario grew all through the same Lens Studio session (8 s at 19:56, 35 s at 20:55, before any of these changes; 50 s at 21:58, 100 s at 23:00, over 150 s in this run), so the editor had slowed down and the two are not a like-for-like comparison; the frame cost of this change alone was not measured.
+
+## Run 12 (02:47 to 03:38 IST on 2 Dec, Lens Studio log times; final build: the handover, the seat that agrees with the front, the quieter close view)
+
+Build under test: the Run 11 build with these changes. After "Leave my height here" the line under the tag reads "Left here. Step back to see it." until the wearer is 0.6 m from the figure, then "Now go to the driver's seat: the yellow ring." (broken after its colon, as large as the tag's numbers, in the ring's yellow). From then on a seat marker stands at the eye point in use: a flat yellow ring on the ground under it, 60 cm across, a thin post, a yellow ring round the eye point turned to the wearer with its middle at the eye height, and the line "driver's seat: look from here" over it; all off in the seat view, with no figure left and after Start again. The steering wheel's rim is a whole ring straight ahead of the driver, there always: before the driver's chest seen from the front, low in the middle seen from the seat. Under the dashboard strip a plain mid-toned dashboard face fills the view down to the bottom, covering what the solid body covers as the eye sees it; while "Hold to see through the bonnet" is held it goes see-through with the body. Within 2 m of the bonnet edge, in front, the "driver's eye" and "bonnet edge" plates are off, except while a handle is held and for 10 s after the eye was saved. While the seat marker shows, those two plates keep left of its ring. No calculation, state or control changed.
+
+Test changes: new `otb-handover`; `otb-driver-out-of-sight` also checks that every point of the wheel's rim is under the lines from the eye to the edge, below the eyes as seen from every head position it tests in front, and below the dashboard strip's top from the seat, for both vehicles, and that the dashboard face and the wheel are clear of every line it draws and drawn before the figure and the buttons; `otb-c9-seat-return` reads the new line and includes the face; `otb-c4-back-away-282`, `otb-c7-drag-handle` and `otb-c2-save-eye` check the eye and edge plates. The pure-maths test is unchanged: 22 checks, all passing. Nothing in the Lens or the scenarios changed during the run (same file hashes before and after).
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, `__leaf__timeout_secs` 600 each. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 02:47:10.193 PASSED: otb-c1-pickup-and-swap (7.433 s) |
+| otb-c2-save-eye | 2 (and: the eye and edge plates, off 1 m in front, are on there just after a save and off again later) | pass | yes | 02:49:27.322 PASSED: otb-c2-save-eye (14.098 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 02:51:56.832 PASSED: otb-c3-crouch-flip (25.380 s) |
+| otb-c4-back-away-282 | 4 (and: the eye and edge plates off up to 2 m from the edge, on beyond, off again at 1 m) | pass | yes | 02:55:01.468 PASSED: otb-c4-back-away-282 (47.315 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 02:57:23.960 PASSED: otb-c5-step-past-end (16.729 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 02:59:59.716 PASSED: otb-c6-hatchback-57-6 (12.429 s) |
+| otb-c7-drag-handle | 7 (and: the eye and edge plates on while a handle is held 1 m in front, off after) | pass | yes | 03:02:31.230 PASSED: otb-c7-drag-handle (11.915 s) |
+| otb-c8-summary | 8 | pass | yes | 03:04:44.700 PASSED: otb-c8-summary (11.860 s) |
+| otb-c9-seat-return | 9 (and the fixed seat, the dashboard face too; the new "Left here" line) | pass | yes | 03:07:57.241 PASSED: otb-c9-seat-return (29.438 s) |
+| otb-c10-first-launch | 10 | pass | yes | 03:12:10.851 PASSED: otb-c10-first-launch (27.766 s) |
+| otb-reach-ik | reach check | pass | yes | 03:14:39.068 PASSED: otb-reach-ik (17.873 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 03:16:47.606 PASSED: otb-bug-handle-limits (17.129 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 03:18:44.032 PASSED: otb-bug-no-end-text (6.050 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 03:20:48.524 PASSED: otb-bug-save-eye-again (5.061 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 03:23:20.144 PASSED: otb-bug-seat-after-drag (29.421 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 03:25:26.693 PASSED: otb-hand-lost-pinch (15.335 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 03:27:44.353 PASSED: otb-hand-lost-drag (18.268 s) |
+| otb-seat-see-through | "Hold to see through the bonnet" | pass | yes | 03:30:05.573 PASSED: otb-seat-see-through (24.573 s) |
+| otb-figure-answer | the figure's own answer | pass | yes | 03:32:49.206 PASSED: otb-figure-answer (36.127 s) |
+| otb-driver-out-of-sight | the driver's eyes go out of sight as the wearer crouches; the wheel under the eyes' line to the edge from the front and from the seat, both vehicles; the seat's dressing | pass | yes | 03:36:12.305 PASSED: otb-driver-out-of-sight (65.470 s) |
+| otb-handover | new: the handover from child to driver | pass | yes | 03:38:42.489 PASSED: otb-handover (20.863 s) |
+
+Notes
+- 21 of 21 passed, each at the first attempt of this run. A complete run just before it (02:05 to 02:33, also 21 of 21 at the first attempt) is not counted: the build was changed after it, because beyond 2 m the bonnet-edge plate covered a corner of the seat marker's ring and half of the wheel.
+- While that was being fixed one run failed: `otb-handover` 02:35:58, on its new check that no plate covers the ring. The check was right: 0.6 m to the side of the middle the plate was still 0.3 degrees over the ring. Fixed, and passed at 02:38:45 and in this run.
+- `otb-handover` logged: "Left here" at the figure and 0.55 m from it, the second line and the marker from 1 m on (and, once there, still back at the figure); ground ring 60.0 cm across, 0.000 cm off the eye point's foot; the upper ring's middle at 140.20 cm (large pickup), 148.20 cm (saved eye), 117.30 cm (hatchback). From a standing head 3 m in front the bonnet stands before 0 of 16 points of the upper ring and 16 of 16 of the ground ring: from the front the solid bonnet hides the ring on the ground, as it would; the upper ring and the plate are what shows through the glass. In the seat the wheel's middle is 0.000 cm to the side of the eye, 45.0 cm ahead and 30.6 cm under it (both vehicles). While the button is held the face's alpha is 0.20, the body is not solid, 9 of 9 parts of the figure are drawn in the same colour.
+- `otb-driver-out-of-sight` logged, from the seat: wheel's top 17.20 degrees under level, strip's top 6.45 and edge 5.76 (large pickup), 10.57 and 9.84 (hatchback); the rim at least 11.3 cm (large pickup), 13.4 cm (edge dragged), 9.6 cm (saved eye, from the front) and 7.4 cm (hatchback) under the eyes' line to the edge; 92 to 327 lines from the eye past the wheel, the strip, the face and the pillars, 0 meet them.
+- `otb-c9-seat-return` logged the strip, the face, both pillars and the wheel 0.0000 cm from where they stood with no figure: pickup with a hidden and a showing figure, hatchback with a hidden one and showing ones in the middle and 70 cm to either side.
+- `otb-c4-back-away-282` logged SEEN from 283 cm and both plates on from 200 cm; `otb-c7-drag-handle` both plates on for 6 frames of the drag and off after it; `otb-c2-save-eye` on just after the save, off later.
+- Durations are longer than at the start of the session (`otb-c1-pickup-and-swap` 5.110 s at 02:05, 7.433 s at 02:47): the editor slows down as the session goes on.

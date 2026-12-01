@@ -112,6 +112,28 @@ export function roundedRect(hw: number, bottom: number, top: number, rBottom: nu
   for (let i = 1; i < verts.length / 8 - 1; i++) {
     idx.push(0, i, i + 1)
   }
+  return flatMesh(verts, idx)
+}
+
+/** A flat ring facing +Z: outside radius 1, inside radius `inner`. */
+export function ring(inner: number): RenderMesh {
+  const steps = 64
+  const verts: number[] = []
+  const idx: number[] = []
+  for (let i = 0; i <= steps; i++) {
+    const a = (2 * Math.PI * i) / steps
+    const [c, s] = [Math.cos(a), Math.sin(a)]
+    verts.push(c, s, 0, 0, 0, 1, 0, 0, inner * c, inner * s, 0, 0, 0, 1, 0, 0)
+    if (i > 0) {
+      const n = 2 * i
+      idx.push(n - 2, n, n - 1, n - 1, n, n + 1)
+    }
+  }
+  return flatMesh(verts, idx)
+}
+
+/** A mesh from interleaved vertices (position, normal, texture0) and triangles. */
+export function flatMesh(verts: number[], idx: number[]): RenderMesh {
   const mb = new MeshBuilder([
     {name: "position", components: 3},
     {name: "normal", components: 3},

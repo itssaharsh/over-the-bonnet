@@ -1,9 +1,10 @@
-/** Done criterion 7: dragging a bonnet-edge handle up or down moves the sight line, the hidden strip and the numbers at once, and the edge's source number changes to "set by you"; so does the child's answer under the side view. */
+/** Done criterion 7: dragging a bonnet-edge handle up or down moves the sight line, the hidden strip and the numbers at once, and the edge's source number changes to "set by you"; so does the child's answer under the side view. 1 m from the edge the eye and edge plates are off, on while the handle is held, off again after. */
 import {CHILD_AGE_2, TALL_PICKUP} from "../Scripts/VehicleConfig"
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
-import {findSceneObjectByName} from "Leaf.lspkg/Utils/common/Utils"
+import {findSceneObjectByName, nextFrame} from "Leaf.lspkg/Utils/common/Utils"
 import {
+  enabled,
   figureLabel,
   freshStart,
   groundY,
@@ -26,8 +27,23 @@ export class OtbC7DragHandle extends Scenario {
     const numbersBefore = tagNumbers()
     expect(text("EdgeLabel")).toBe(figureLabel("bonnet edge", TALL_PICKUP.bonnetEdgeHeight))
     expect(main().isEdgeSetByYou()).toBe(false)
+    expect(enabled("EyeLabel") || enabled("EdgeLabel")).toBe(false)
 
-    await ix.dragBy("EdgeHandleRight", new vec3(0, 10, 0), 600)
+    let frames = 0
+    let dragging = true
+    const drag = ix.dragBy("EdgeHandleRight", new vec3(0, 10, 0), 600)
+    const ended = () => {
+      dragging = false
+    }
+    drag.then(ended, ended)
+    while (dragging) {
+      await nextFrame()
+      frames += enabled("EyeLabel") && enabled("EdgeLabel") ? 1 : 0
+    }
+    await drag
+    print(`[otb-c7-drag-handle] eye and edge plates on for ${frames} frames of the drag, now eye ${enabled("EyeLabel")}, edge ${enabled("EdgeLabel")}`)
+    expect(frames).toBeGreaterThan(0)
+    expect(enabled("EyeLabel") || enabled("EdgeLabel")).toBe(false)
     const up = main().getLastEvaluation()!
     expect(main().isEdgeSetByYou()).toBe(true)
     expect(text("EdgeLabel").includes("(set by you)")).toBe(true)

@@ -25,7 +25,7 @@ import {
  * The bonnet is drawn solid from the seat, so it hides the marker by depth: the
  * figure stays enabled and drawn (the marker is never hidden by script from the
  * seat), and the top of its head is the marker's height. The seat is fixed, for
- * both vehicles: the dashboard strip, the two pillars and the wheel stand in the same
+ * both vehicles: the dashboard strip and face, the two pillars and the wheel stand in the same
  * place, size and turn with no figure, a hidden figure and a showing one.
  */
 @component
@@ -45,7 +45,7 @@ export class OtbC9SeatReturn extends Scenario {
     await ix.pinch("LeaveHeightButton")
     expect(main().getMarker()!.height).toBeCloseTo(87.1, 1)
     expect(enabled("HeightMarker")).toBe(true)
-    expect(text("StateTagNext")).toBe("Now sit in the driver's seat and look for it.")
+    expect(text("StateTagNext")).toBe("Left here. Step back to see it.")
 
     // The driver: sit at the published eye point and look towards the marker.
     await this.sit()
@@ -99,10 +99,10 @@ export class OtbC9SeatReturn extends Scenario {
     }
   }
 
-  /** The seat's four parts as they stand now (drawn): place, turn, size. */
+  /** The seat's five parts as they stand now (drawn): place, turn, size. */
   private seatParts(): {name: string; pos: vec3; rot: quat; scale: vec3}[] {
     expect(enabled("SeatDressing")).toBe(true)
-    return ["SeatDash", "SeatPillarL", "SeatPillarR", "SeatWheel"].map((name) => {
+    return ["SeatDash", "SeatFace", "SeatPillarL", "SeatPillarR", "SeatWheel"].map((name) => {
       expect(enabled(name)).toBe(true)
       const t = findSceneObjectByName(name).getTransform()
       return {name: name, pos: t.getWorldPosition(), rot: t.getWorldRotation(), scale: t.getWorldScale()}

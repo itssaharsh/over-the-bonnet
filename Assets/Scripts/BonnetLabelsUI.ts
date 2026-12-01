@@ -86,7 +86,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   introLabel: Text
 
-  /** The tag's added line once a figure is left: "Now sit in the driver's seat and look for it." */
+  /** The tag's added line once a figure is left: LENS.leftHereText, then LENS.toSeatText. */
   @input
   tagNext: Text
 
@@ -128,6 +128,11 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   onAwake() {
     this.buildTagPlate()
     this.buildTagYou()
+    if (this.tagNext) {
+      const n = LENS.tagNextColor
+      this.tagNext.textFill.color = new vec4(n[0], n[1], n[2], n[3])
+      this.setRect(this.tagNext, LENS.tagNextY, LENS.tagHalfWidth, LENS.tagNextHeight)
+    }
     this.buildFigurePlate()
     // Floating text gets a grey background, like the UI Kit buttons; the eye, edge and age-2 labels, which
     // stand on the stand-in's glass, get the tag's darker one.
@@ -403,12 +408,15 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     }
   }
 
-  /** The tag's added line ("" hides it). */
+  /** The tag's added line ("" hides it), broken after its colon so that it is large enough to read. */
   setTagNext(text: string): void {
     if (!this.tagNext) {
       return
     }
-    this.tagNext.text = text
+    const shown = text.replace(": ", ":\n")
+    if (this.tagNext.text !== shown) {
+      this.tagNext.text = shown
+    }
     const on = text.length > 0
     this.shapeTagPlate(on ? LENS.tagPlateBottomNext : LENS.tagPlateBottom)
     if (this.tagNext.getSceneObject().enabled !== on) {
