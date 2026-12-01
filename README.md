@@ -19,6 +19,8 @@ The source numbers match [devpost/sources.md](devpost/sources.md), which gives e
 
 ## Try it in the preview
 
+On a real vehicle this is for a parked car with the engine off and nobody at the controls. Here everything runs on stand-ins in the Lens Studio preview.
+
 1. Open `abc.esproj` in Lens Studio 5.23.2 and start the Preview in Interactive mode.
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
 3. The large pickup is already in place. Walk forward to about 1 m in front of the bonnet. The tag reads SEEN from the driver's seat.
@@ -87,7 +89,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 - The Lens size and its frame rate on Spectacles were not measured. `Assets/` is 2.3 MB and `Packages/` 4.1 MB on disk; the limit for a Spectacles Lens is 25 MB.
 - The hidden distances model a class of vehicle; they do not measure one. No source found gives a measured front blind zone together with the same vehicle's bonnet and eye heights, so there is no like-for-like check. Against published class figures the model sits above one tester's range (1.5 to 3.0 m for most SUVs, minivans and pickups with a 29-inch cone, where the model gives 4.2 m) and inside another's (up to 4.6 m for a full-size pickup). It may overstate the distance for a typical vehicle; the likely causes are in [devpost/sources.md](devpost/sources.md).
 - Sources 6 and 10 were opened once and could not be downloaded a second time to re-check the quoted words.
-- The range beside each distance covers the driver's eye height only. The eye-to-edge distance is fixed at 8 feet, which Source 5 gives as an upper limit, so every distance here is the long end.
+- The range beside each distance is not a statistical interval. It is the distance worked out at three published eye heights for the class (a 15th percentile, a mean, and the mean of another study), and it covers eye height only. The eye-to-edge distance is fixed at 8 feet, which Source 5 gives as an upper limit, so every distance here is the long end.
 - "Your head" is the height of the glasses, which sit at the eyes. The top of a real head is higher, so close to the line a head the Lens calls hidden may show its top.
 - The eye point sits on the vehicle's centreline, not offset to a driver's seat. The model is a side-on section and ignores that offset. The vehicle's sides, wings and pillars are not modelled either.
 - The floor is taken as 1.50 m below where the head starts, which is how the Lens Studio preview begins. Finding the floor on glasses is not built.

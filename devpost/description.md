@@ -21,7 +21,7 @@ The distances are a model and may run long: the eye-to-edge distance is a publis
 
 ## Who it's for
 
-Drivers and parents who want to see, at full scale, what a tall bonnet hides. My design call was to test where my own head is, so one person plays both the child and the driver, alone, with nothing in their hands.
+Drivers and parents who want to see, at full scale, what a tall bonnet hides. My design call was to test where my own head is, so one person plays both the child and the driver, alone, with nothing in their hands. On a real vehicle it is for a parked car with the engine off and nobody at the controls.
 
 ## How I built it
 
