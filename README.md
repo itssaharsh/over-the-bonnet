@@ -4,7 +4,7 @@ A Spectacles Lens for parents and for anyone who drives something tall. A driver
 
 With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a child-sized figure standing at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone. Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2); here you are the cone, and the answer is for your own height where you stand.
 
-| Standing 1 m in front: I can see the driver, so the driver can see me | Crouched to a two-year-old's height: the driver is gone behind the bonnet |
+| Standing 1 m in front: I can see the driver, so the driver can see me | Crouched to a two-year-old's height: the driver's eyes are behind the bonnet |
 |---|---|
 | ![Standing in front of the large pickup: the driver's head shows over the bonnet and the tag reads SEEN](devpost/images/03b-standing-driver-in-view.jpg) | ![Crouched at 0.87 m: no driver in view, the tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg) |
 
@@ -27,7 +27,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 1. Open `abc.esproj` in Lens Studio 5.23.2 and start the Preview in Interactive mode.
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
 3. The large pickup is already in place, with a plain driver at the wheel. Walk forward to about 1 m in front of the bonnet. You can see the driver over the bonnet, and the tag reads SEEN from the driver's seat.
-4. Hold Q down to the "age 2" mark on the ruler. The driver sinks out of sight behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The side view shows the sight line passing over your head.
+4. Hold Q down to the "age 2" mark on the ruler. The driver's eyes sink behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The top of the driver's head stays in view a little longer, because the eyes are below it. The side view shows the sight line passing over your head.
 5. Pinch **Leave my height here**, then step back. A plain figure as tall as your head is left standing there, with its own answer beside it: "0.87 m, HIDDEN from the driver's seat". Your own tag is now headed "You:".
 6. Walk forward through the stand-in to the driver's eye point (the yellow dot) and look ahead. The figure is behind the bonnet, and the line above the edge says so. Press and hold **Hold to see through the bonnet** to see it standing there; let go and the bonnet is solid again.
 7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the figure now shows.
@@ -51,7 +51,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
   One example of that loop: `run_leaf_scenario` on the handle-drag scenario failed once; twenty counted runs through the MCP gave 4 of 10, then a per-frame log of the handle showed it swinging away from the hand at low frame rates; after the fix it was 10 of 10.
 - Pre-existing work: the project started from Lens Studio's Specs Base Template, with its Spectacles Interaction Kit 0.18 and Spectacles UI Kit packages, plus the LEAF 2.0.2 package for the tests. Nothing else existed before the submission period: every file in `Assets/Scripts/`, `Assets/Tests/`, `Assets/OverTheBonnet/`, `tests/`, `tools/` and `devpost/` was written for this entry, from 29 November 2026.
 - Video: real-time screen recordings of the Lens Studio preview while the camera, pinches and a handle drag were sent through the MCP. The narration is a synthetic voice: Piper `en_US-ljspeech-high`, trained on the LJ Speech dataset, which its model card lists as public domain.
-- The driver going out of sight as you crouch is not scripted either: from the front the bonnet is solid, and the driver, the eye marker and the line behind the edge are simply hidden by it. A LEAF scenario checks that the straight line from your head to the driver's eye is blocked by the drawn bonnet exactly when the tag reads HIDDEN.
+- The driver's eyes going out of sight as you crouch is not scripted either: from the front the bonnet is solid, and the driver, the eye point and the line behind the edge are simply hidden by it. A LEAF scenario checks that the straight line from your head to the driver's eye is blocked by the drawn bonnet exactly when the tag reads HIDDEN.
 - The grille, lamps, bumper, mirrors, windscreen frame, pillars, dashboard strip and wheel rim are dressing made from primitives. They are not part of the sight-line model.
 - The figure is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag. "See through the bonnet" only swaps the bonnet's material while it is held, and says "Not what the driver sees".
 
@@ -78,11 +78,11 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | Bug: seat after a drag | From the seat, the sentence and the picture agree after the edge is dragged | pass |
 | See through the bonnet | In the seat, holding the button makes the bonnet see-through and shows a hint; letting go makes it solid; the sentence never changes | pass |
 | The figure's own answer | From in front, the figure's plate reads HIDDEN at 0.87 m and SEEN with "top 44 cm" at 1.50 m, and follows a dragged edge or a saved eye; the wearer's tag is headed "You:"; from the seat the plate is off | pass |
-| The driver out of sight | The line from the wearer's head to the driver's eye is blocked by the drawn bonnet exactly when the tag reads HIDDEN: both vehicles, 1 m and 2.5 m, a dragged edge, a saved eye, 50 cm to the side | pass |
+| The driver's eyes out of sight | The line from the wearer's head to the driver's eye is blocked by the drawn bonnet exactly when the tag reads HIDDEN: both vehicles, 1 m and 2.5 m, a dragged edge, a saved eye, 50 cm to the side | pass |
 | Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
 | Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
 
-Scenarios 1 to 10 are done criteria 1 to 10 in the design brief (eight written before the build, 9 and 10 added on 29 November); criteria 11 to 13, added on 1 December, are the see-through scenario, the figure's own answer and the driver going out of sight. The bugs came from a sweep of every path with the console read after each, and from reviews by AI agents that I ran as mock judges (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
+Scenarios 1 to 10 are done criteria 1 to 10 in the design brief (eight written before the build, 9 and 10 added on 29 November); criteria 11 to 13, added on 1 December, are the see-through scenario, the figure's own answer and the driver's eyes going out of sight. So: eight criteria before the build, five added later, each dated in the brief. The bugs came from a sweep of every path with the console read after each, and from reviews by AI agents that I ran as mock judges (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
 
 Scenario 5 follows done criterion 5 as rewritten on 1 December. The tag reads SEEN or HIDDEN wherever the driver's line of sight to your head crosses the bonnet's front edge. Where that line passes beside the end of the edge, it reads "NOT CHECKED HERE", because the vehicle's sides are not modelled and a SEEN there would be a false all-clear. The maths test checks this boundary at 16,920 head positions.
 
