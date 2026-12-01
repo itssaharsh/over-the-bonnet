@@ -194,9 +194,10 @@ export const LENS = {
   tagMinScale: 0.6,
   tagMaxScale: 2.4,
   /**
-   * Button row under the tag, as wide as the tag column and scaled with it:
-   * "Leave my height here" (big, at the left, nearest the line) then "Summary",
-   * this gap under the tag and between them (tag-scale cm).
+   * Button row under the tag, scaled with it: "Leave my height here" (nearest the line) then "Summary", as wide as the
+   * tag column, this gap under the tag and between them (tag-scale cm); and "Switch vehicle", as large as Leave, left
+   * of the sight line under the side view: tagLineGap from the line like the side view, so its gap to Leave is the
+   * row's own with the line in the middle of it.
    */
   summaryButtonGap: 3,
   summaryButtonHeight: 8,
@@ -244,6 +245,30 @@ export const LENS = {
   /** While it is held: this line on a plate, right of the marker's bearing, level with the seat line (same distance). */
   seeThroughHintText: "Not what the driver sees",
   seeThroughHintHalfHeight: 1,
+  /** "Switch vehicle" in the seat view: Save my eye's size and column, under it, the gap that is between the other two. */
+  switchSeatDrop: 21,
+  /**
+   * A switch in the driver's seat: the other driver's eyes are at another height. Until your head is this close (cm) to
+   * that height the seat line says which way to go (and how far), and a ring in the seat marker's yellow stands this
+   * far straight ahead of the new eye point, at its height.
+   */
+  seatSwitchLevel: 8,
+  seatSwitchRingAhead: 100,
+  seatSwitchLowerText: "The other driver sits lower:\nsink to the yellow ring.",
+  seatSwitchHigherText: "The other driver sits higher:\nrise to the yellow ring.",
+  /**
+   * While "Hold to see through the bonnet" is held the hidden strip is drawn as in front: its labels this far (cm) left
+   * of the middle as the driver sees it (right, while the figure stands within seatStripLabelClear of them); no metre
+   * label nearer its end than seatStripEndClear; the end's line this thick; and the caption over the hint, this far
+   * (cm, at the seat line's distance) clear of it.
+   */
+  seatStripLabelSide: 80,
+  seatStripLabelClear: 45,
+  seatStripEndClear: 60,
+  seatStripEndThickness: 3,
+  seatStripCaptionHalfHeight: 4,
+  seatStripCaptionGap: 2,
+
   /** After Save my eye, the button comes back in the seat once the head is this far from the saved eye (to save it again). */
   resaveDistance: 10,
 
@@ -283,6 +308,9 @@ export const LENS = {
   /** ...or this share of the head's height lower down, when that saves covering more than this (square degrees). */
   figurePlateLower: 0.6,
   figurePlateLowerCost: 5,
+  /** ...or this share, beside the body and so under the button row, when that saves this much. */
+  figurePlateLowest: 2.1,
+  figurePlateLowestCost: 7,
   /** Covering the tag or the side view costs this many times what covering a label or the line does (square degrees); the place last used is kept unless another costs this much less. */
   figurePlateTagCost: 4,
   figurePlateKeep: 2,

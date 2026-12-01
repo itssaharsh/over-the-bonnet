@@ -6,7 +6,7 @@ import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {SIK} from "SpectaclesInteractionKit.lspkg/SIK"
 import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
 import {LENS} from "../Scripts/LensDefaults"
-import {TALL_PICKUP} from "../Scripts/VehicleConfig"
+import {CHILD_AGE_2, HATCHBACK, TALL_PICKUP, VehicleSpec} from "../Scripts/VehicleConfig"
 import {
   bonnetFace,
   enabled,
@@ -30,6 +30,9 @@ import {
  * it is solid again and the hint is gone. The seat line is the same throughout.
  * A hand lost while holding puts the body back to solid, and it stays solid
  * until a new press. The button is there only in the seat view with a marker.
+ * While it is held the hidden ground is drawn: the strip with its metre marks where they are in front, out to the place
+ * where a head at the two-year-old's height first shows in front (its line, its distance); on the hatchback, where a
+ * two-year-old is never fully hidden, the ground's own strip, as long as in front. Not held: none of it.
  */
 @component
 export class OtbSeatSeeThrough extends Scenario {
@@ -46,6 +49,14 @@ export class OtbSeatSeeThrough extends Scenario {
 
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     const clear = this.bodyMaterial()
+    // In front, at a two-year-old's height: where they first show, and the metre marks.
+    expect(enabled("MyHeightMark")).toBe(true)
+    const first = this.out("MyHeightMark")
+    const metres = [1, 2, 3, 4, 5].map((i) => this.out("StripTick" + i))
+    const inFront = text("MyHeightLabel")
+    print(`[otb-seat-see-through] in front: first shows ${first.toFixed(2)} cm out ("${inFront.replace(/\n/g, " / ")}"), metre marks at ${metres.map((m) => m.toFixed(1)).join(", ")}`)
+    expect(inFront.includes("\n2.8 m from the bonnet edge, Source 1, 5, 6")).toBe(true)
+    expect(first).toBeCloseTo(282.45, 1)
     await ix.pinch("LeaveHeightButton")
     expect(main().getMarker()!.height).toBeCloseTo(87.1, 1)
     // A marker left, but not in the seat: no button.
@@ -60,6 +71,7 @@ export class OtbSeatSeeThrough extends Scenario {
     expect(enabled("SeeThroughButton")).toBe(true)
     this.checkTarget()
     this.expectSolid("in the seat")
+    this.noStrip("in the seat")
 
     // Press and hold: see-through, the hint, the same sentence, the figure drawn.
     const right = LeafHandInteractor.get("right")
@@ -77,11 +89,13 @@ export class OtbSeatSeeThrough extends Scenario {
     expect(text("SeatLine")).toBe(this.line)
     expect(enabled("SeatLine")).toBe(true)
     expect(figureBounds().drawn).toBe(figureBounds().parts)
+    this.strip("large pickup", TALL_PICKUP, first, metres, 2, 2, "first shows\n2.8 m", "Tinted: where a two-year-old\nis hidden, out to 2.8 m\n(Source 1, 5, 6)")
 
     // Let go: solid again, the hint gone.
     await pressing
     await this.until(() => !main().isSeeThrough())
     this.expectSolid("released")
+    this.noStrip("released")
     expect(enabled("SaveEyeButton")).toBe(true)
 
     // Hand lost while holding: solid again (the safe state), and the Lens asks for the hand.
@@ -96,6 +110,7 @@ export class OtbSeatSeeThrough extends Scenario {
     )
     expect(main().isHandLost()).toBe(true)
     this.expectSolid("hand lost")
+    this.noStrip("hand lost")
     expect(text("IntroLine")).toBe(LENS.handHintText)
     await Promise.race([again, sleep(5000)])
     this.expectSolid("after the lost press")
@@ -113,13 +128,96 @@ export class OtbSeatSeeThrough extends Scenario {
     await this.until(() => !main().isSeeThrough())
     this.expectSolid("released again")
 
-    // Out of the seat, and with the marker gone: no button, no hint.
+    // The hatchback, switched in its seat: the ground's own strip, as long as the one in front.
+    await ix.pinch("SwitchSeatButton")
+    expect(main().getVehicleId()).toBe(HATCHBACK.id)
+    const ground = main().getLastEvaluation()!.stripCorners.map((c) => this.outOf(new vec3(c.x, c.y, c.z)))
+    await setHead(this.eye(HATCHBACK), inFrontOfEdge(0, 90, 100))
+    await sleep(300)
+    expect(main().isSeatView()).toBe(true)
+    expect(text("SeatLine")).toBe("You can see the top 29 cm\nof your 0.87 m figure.\nIt stands 1.0 m beyond the edge.")
+    this.noStrip("in the hatchback's seat")
+    const fourth = this.press(right)
+    await this.until(() => main().isSeeThrough())
+    expect(main().isSeeThrough()).toBe(true)
+    await sleep(400)
+    const [E, B, D] = [HATCHBACK.driverEyeHeight.value, HATCHBACK.bonnetEdgeHeight.value, HATCHBACK.eyeToEdge.value]
+    print(`[otb-seat-see-through] hatchback: the strip in front runs from ${ground[0].toFixed(2)} to ${ground[2].toFixed(2)} cm; by hand ${((B * D) / (E - B)).toFixed(2)}`)
+    expect(ground[2]).toBeCloseTo((B * D) / (E - B), 1)
+    this.strip("hatchback", HATCHBACK, ground[2], metres, 4, 3, "ground shows\n4.3 m", "Tinted: the ground is hidden\nout to 4.3 m (Source 5, 6, 7);\na two-year-old is never\nfully hidden here")
+    await fourth
+    await this.until(() => !main().isSeeThrough())
+    this.noStrip("released in the hatchback's seat")
+
+    // Out of the seat, in front: the strip as in front; and with the marker gone: no button, no hint.
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(enabled("SeeThroughButton")).toBe(false)
     expect(enabled("SeeThroughHint")).toBe(false)
+    expect(enabled("HiddenStrip") && enabled("StripTick5") && enabled("StripTickLabel5")).toBe(true)
+    expect(enabled("StripEndLabel") || enabled("StripCaption") || enabled("MyHeightMark")).toBe(false)
     main().startAgain()
     await this.sit()
     expect(enabled("SeeThroughButton")).toBe(false)
+  }
+
+  /** Its distance in front of the bonnet's front edge (cm). */
+  private out(name: string): number {
+    return this.outOf(findSceneObjectByName(name).getTransform().getWorldPosition())
+  }
+
+  private outOf(p: vec3): number {
+    return p.sub(inFrontOfEdge(0, 0, 0)).dot(inFrontOfEdge(0, 0, 1).sub(inFrontOfEdge(0, 0, 0)))
+  }
+
+  private eye(v: VehicleSpec): vec3 {
+    return inFrontOfEdge(0, v.driverEyeHeight.value, -v.eyeToEdge.value)
+  }
+
+  private order(name: string): number {
+    return (findSceneObjectByName(name).getComponent("Component.RenderMeshVisual") as RenderMeshVisual).getRenderOrder()
+  }
+
+  /** None of the hidden ground is drawn in the seat. */
+  private noStrip(when: string): void {
+    const on = ["HiddenStrip", "StripMarks", "StripTick1", "StripTickLabel1", "StripEndLabel", "StripCaption", "MyHeightMark", "MyHeightLabel"].filter((n) => enabled(n))
+    print(`[otb-seat-see-through] ${when}: of the hidden ground ${on.length === 0 ? "nothing" : on.join(", ")} drawn`)
+    expect(on.length).toBe(0)
+  }
+
+  /** Held: the strip, this many metre marks (and their labels) where they are in front, and the line at its end, edge to edge, with its label and the caption. */
+  private strip(what: string, v: VehicleSpec, end: number, metres: number[], ticks: number, labels: number, label: string, caption: string): void {
+    const rmv = findSceneObjectByName("HiddenStrip").getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const box = [rmv.mesh.aabbMin, rmv.mesh.aabbMax].map((p) => this.outOf(p)).sort((a, b) => a - b)
+    const line = findSceneObjectByName("MyHeightMark").getTransform()
+    const marks = [1, 2, 3, 4, 5].filter((i) => enabled("StripTick" + i))
+    print(
+      `[otb-seat-see-through] held, ${what}: strip from ${box[0].toFixed(2)} to ${box[1].toFixed(2)} cm, its end's line ${this.out("MyHeightMark").toFixed(2)} cm out and ${line.getWorldScale().z.toFixed(1)} cm long; ` +
+        `marks ${marks.map((i) => `${i} m at ${this.out("StripTick" + i).toFixed(1)}`).join(", ")}; "${text("StripEndLabel").replace(/\n/g, " / ")}"; "${text("StripCaption").replace(/\n/g, " / ")}"; ` +
+        `orders: face ${this.order("SeatFace")}, marks ${this.order("StripTick1")}, strip ${this.order("HiddenStrip")}, figure ${this.order("FigureHead")}`,
+    )
+    expect(enabled("HiddenStrip") && enabled("MyHeightMark") && enabled("StripEndLabel") && enabled("StripCaption")).toBe(true)
+    expect(Math.abs(box[0]) < 0.1).toBe(true)
+    expect(Math.abs(box[1] - end) < 0.1).toBe(true)
+    expect(Math.abs(this.out("MyHeightMark") - end) < 0.1).toBe(true)
+    expect(line.getWorldScale().z).toBeCloseTo(v.edgeWidth.value, 1)
+    expect(marks.length).toBe(ticks)
+    expect([1, 2, 3, 4, 5].filter((i) => enabled("StripTickLabel" + i)).length).toBe(labels)
+    for (const i of marks) {
+      expect(Math.abs(this.out("StripTick" + i) - metres[i - 1]) < 0.1).toBe(true)
+      expect(Math.abs(this.out("StripTickLabel" + i) - metres[i - 1]) < 0.1).toBe(true)
+    }
+    expect(text("StripEndLabel")).toBe(label)
+    expect(text("StripCaption")).toBe(caption)
+    expect(text("SeeThroughHint")).toBe(LENS.seeThroughHintText)
+    expect(enabled("MyHeightLabel")).toBe(false)
+    expect(enabled("AgeRuler") || enabled("SightLine") || enabled("StateTag")).toBe(false)
+    expect(this.order("HiddenStrip")).toBeGreaterThan(this.order("SeatFace"))
+    expect(this.order("FigureHead")).toBeGreaterThan(this.order("HiddenStrip"))
+    if (v.id === TALL_PICKUP.id) {
+      // The hidden two-year-old's own distance, worked out here from the published figures.
+      const [E, B, D, h] = [v.driverEyeHeight.value, v.bonnetEdgeHeight.value, v.eyeToEdge.value, CHILD_AGE_2.value]
+      expect(end).toBeCloseTo((D * (B - h)) / (E - B), 1)
+    }
   }
 
   private async sit(): Promise<void> {

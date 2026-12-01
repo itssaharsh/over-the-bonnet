@@ -5,9 +5,9 @@
  * in view -> stand in front and crouch -> "Leave my height here" -> back in
  * the driver's seat, see whether the bonnet hides the figure, and press and
  * hold "Hold to see through the bonnet" to look where it stands (optional Save
- * my eye there) -> summary; "Switch vehicle" swaps the stand-in in one
- * pinch), where the
- * stand-in is placed, the
+ * my eye there) -> summary; "Switch vehicle", walking up, in front, in the
+ * seat view and on the summary card, swaps the stand-in in one pinch and keeps
+ * a left figure where it was in front of the edge), where the stand-in is placed, the
  * per-frame sight-line evaluation (via SightLine.ts) from the three points and
  * the wearer's head, and which numbers carry "set by you".
  * Expects @inputs: cameraObject, vehicleAnchor, frontFace, and the typed
@@ -48,6 +48,11 @@ import {CHILD_AGE_2, HATCHBACK, SET_BY_YOU, SUMMARY_ROWS, TALL_PICKUP, vehicleBy
 /** Half the corner "Switch vehicle" button (authored 16 x 6 cm), so it can grow from its top-left corner. */
 const CORNER_HALF_WIDTH = 8
 const CORNER_HALF_HEIGHT = 3
+/** The button row keeps at least this far under the side view (tag-local cm), whose lines under the drawing grow when a point is set by hand. */
+const ROW_UNDER_SIDE_VIEW = 2
+/** Half the seat view's "Switch vehicle" button (authored 14 x 6.5 cm), so the figure's plate can keep off it. */
+const SWITCH_SEAT_HALF_WIDTH = 7
+const SWITCH_SEAT_HALF_HEIGHT = 3.25
 
 @component
 export class OverTheBonnetMain extends BaseScriptComponent {
@@ -102,9 +107,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private eyeX = 0
   /** The edge's right end on the front face (face-local x), so the edge label stays clear of its handle. */
   private faceEdgeMaxX = 0
-  /** The tag's height band on the front face (cm above the ground), so the ruler's age label can keep clear of it. */
+  /** The tag's height band on the front face (cm above the ground), with the button row under it, so the ruler's age label can keep clear of it. */
   private tagTopY = 0
-  private tagBottomY = 0
+  private rowBottomY = 0
   /** The marker left at your height: its floor point (null = none) and height above the floor. */
   private markerBase: vec3 | null = null
   private markerHeight = 0
@@ -112,10 +117,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   private steppedAway = false
   /** In the driver's seat with a marker left (head within seatReturnRadius of the eye point in use). */
   private seatView = false
+  /** The vehicle was switched in the driver's seat: the seat line sends the wearer to the other driver's eye height until they are there. */
+  private seatSwitching = false
   /** ...with "See through the bonnet" held: the body is clear, the seat line unchanged. */
   private seeThrough = false
   private lastMarkerView: MarkerView | null = null
-  /** Where the figure's plate is now, of figurePlatePose's four places. */
+  /** Where the figure's plate is now, of figurePlatePose's six places. */
   private figurePlatePlace = 0
   /** Small live side view beside the tag (authored under StateTag as "SideView"). */
   private sideView: SideViewDiagram | null = null
@@ -192,13 +199,39 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.introFading = false
     this.markerBase = null
     this.steppedAway = false
+    this.seatSwitching = false
     this.showVehicle(TALL_PICKUP.id)
   }
 
-  /** One pinch, from the corner button or the summary card: the other stand-in, in the same place. */
+  /**
+   * One pinch, from the row in front, the corner button, the seat view or the summary card: the other stand-in, in the
+   * same place. The wearer stays where they are, and a left figure keeps its distance in front of the bonnet edge and its
+   * sideways offset (both stand-ins' edges are on the same line; only a dragged edge was somewhere else).
+   */
   switchVehicle(): void {
     const next = this.vehicle && this.vehicle.id === TALL_PICKUP.id ? HATCHBACK.id : TALL_PICKUP.id
+    if (this.markerBase && this.edgeSetByYou) {
+      const ahead = this.evaluateFigure(this.eyeInUse(), this.visuals.getEdgeEnds()).perpDistance
+      this.markerBase = this.localToWorld(new vec3(this.worldToLocal(this.markerBase).x, 0, ahead))
+    }
+    this.seatSwitching = this.seatView || this.seatSwitching
     this.showVehicle(next)
+  }
+
+  /** The driver's eye point in use: the one saved, or the vehicle's published one. */
+  private eyeInUse(): vec3 {
+    return this.eyeSaved || !this.vehicle ? this.savedEye : this.localToWorld(this.publishedEyeLocal(this.vehicle))
+  }
+
+  /** SightLine's evaluation with the left figure's top as the point tested. */
+  private evaluateFigure(eye: vec3, ends: vec3[]): SightEvaluation {
+    const base = this.markerBase ? this.markerBase : vec3.zero()
+    const top = base.add(new vec3(0, this.markerHeight, 0))
+    return evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(top), LENS.groundY, {
+      zoneDepth: LENS.zoneDepth,
+      lateralMargin: LENS.lateralMargin,
+      maxLineLength: LENS.maxLineLength,
+    })
   }
 
   /** Show one stand-in at its published points (a saved eye or a dragged edge belongs to the one before). */
@@ -311,7 +344,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.placePublishedPoints(v)
     }
     const head = this.headPosition()
-    const eye = this.eyeSaved ? this.savedEye : this.localToWorld(this.publishedEyeLocal(v))
+    const eye = this.eyeInUse()
     const ends = this.visuals.getEdgeEnds()
     if (!this.edgeSetByYou) {
       const pub = this.publishedEdgeEnds(v)
@@ -350,7 +383,12 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const cardOpen = this.summary.isOpen()
     // Back in the driver's seat with a marker left: the bonnet and body turn solid (they hide the marker
     // for real) and the edge label steps back for the line just above the edge.
-    const atSeat = head.distance(eye) <= LENS.seatReturnRadius
+    // (after a switch there, only once the head is at the other driver's eye height: the two are closer than the radius)
+    const nearEye = head.distance(eye) <= LENS.seatReturnRadius
+    const walkedOut = Math.hypot(head.x - eye.x, head.z - eye.z) > LENS.seatReturnRadius
+    const levelWithEye = nearEye && Math.abs(head.y - eye.y) <= LENS.seatSwitchLevel
+    this.seatSwitching = this.seatSwitching && this.markerBase !== null && !walkedOut && !levelWithEye
+    const atSeat = nearEye && !this.seatSwitching
     this.seatView = this.markerBase !== null && atSeat
     // (at the seat the buttons are drawn over the dashboard face and the wheel too, with a figure left or without)
     this.controls.setOverFigure(atSeat || (this.markerBase !== null && !cardOpen))
@@ -369,7 +407,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const nearSeat = this.seatView || head.distance(eye) <= LENS.driverHideDistance
     this.visuals.setDriver(eye, ahead, !nearSeat)
     this.standIns.setTrim(!nearSeat)
-    if (this.seatView) {
+    if (this.seatView || this.seatSwitching) {
       // The edge label steps back for the seat line; the eye label too (the eye is where the wearer is).
       this.labels.setEdgeLabelVisible(false)
       this.labels.setEyeLabelVisible(false)
@@ -385,7 +423,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     this.labels.setAgeLabelVisible(!cardOpen)
     const show = e.inFront
-    this.visuals.setOverlaysVisible(show)
+    this.visuals.setOverlaysVisible(show, show || this.seeThrough)
     this.labels.setTagVisible(show && !cardOpen)
     // Summary sits under the tag: there when the tag is (and while its card is open, to close it again).
     this.controls.setSummaryVisible(show || cardOpen)
@@ -448,16 +486,18 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
 
     this.controls.setLeaveHeightVisible(show && !cardOpen)
+    this.controls.setSwitchRowVisible(show && !cardOpen)
     this.labels.setTagYou(this.markerBase !== null)
     this.updateHandover(head, eye, e.perpDistance > 0, cardOpen)
     this.updateMarker(head, eye, ends)
+    this.updateSeatStrip(v, head, eye, ends)
     this.updateSeatDressing(atSeat, eye, ahead, ends)
 
     // Save my eye: appears when you sit in the seat (placed once, then it stays put): half size, low and to
     // the right of the bearing to the marker, off the marker, the bonnet edge and the seat line.
     // (After a save it comes back once the head has moved resaveDistance from the saved eye, to save it again.)
     const wantSave =
-      this.inDriverSeat(head, v) && (!this.eyeSaved || head.distance(this.savedEye) > LENS.resaveDistance)
+      this.inDriverSeat(head, v) && !this.seatSwitching && (!this.eyeSaved || head.distance(this.savedEye) > LENS.resaveDistance)
     if (wantSave && !this.controls.isSaveEyeVisible() && !this.seatView) {
       const at = this.seatButtonPose(head, LENS.saveButtonDrop)
       this.controls.placeSaveEye(at.pos, at.rot, LENS.saveButtonSeatScale)
@@ -484,9 +524,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
-   * The seat view's buttons: "See through the bonnet" (there only then) and
-   * "Save my eye" under it, both placed from the eye point in use, so they keep
-   * their places and the gap between them however the seat was reached.
+   * The seat view's buttons: "See through the bonnet" (there only then),
+   * "Save my eye" under it and "Switch vehicle" under that, all placed from the eye point in use, so they keep
+   * their places and the gaps between them however the seat was reached. After a switch there "Switch vehicle" stays
+   * where it was pinched until the wearer is at the other driver's eye height.
    */
   private placeSeatButtons(eye: vec3): void {
     if (this.seatView) {
@@ -494,8 +535,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.controls.placeSeeThrough(see.pos, see.rot, LENS.saveButtonSeatScale)
       const save = this.seatButtonPose(eye, LENS.saveButtonDrop)
       this.controls.placeSaveEye(save.pos, save.rot, LENS.saveButtonSeatScale)
+      const other = this.seatButtonPose(eye, LENS.switchSeatDrop)
+      this.controls.placeSwitchSeat(other.pos, other.rot, LENS.saveButtonSeatScale)
     }
     this.controls.setSeeThroughVisible(this.seatView)
+    this.controls.setSwitchSeatVisible(this.seatView || this.seatSwitching)
   }
 
   /**
@@ -515,7 +559,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     if (on && this.steppedAway) {
       const edge = inFrontOfEdge ? this.frontPoint : null
-      this.seatMarker.show(eye, head, edge, this.standIns.isSolidBonnet(), !cardOpen)
+      // After a switch in the seat the wearer is over or under the eye point: the ring stands ahead of it, at its height.
+      const ahead = this.vehicleAnchor.getTransform().getWorldRotation().multiplyVec3(vec3.forward())
+      const hoopAt = this.seatSwitching ? eye.add(ahead.uniformScale(LENS.seatSwitchRingAhead)) : eye
+      const labelOn = !cardOpen && !this.seatSwitching
+      this.seatMarker.show(eye, head, edge, this.standIns.isSolidBonnet(), labelOn, hoopAt)
     } else {
       this.seatMarker.hide()
     }
@@ -530,6 +578,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       return
     }
     this.seatDressing.show(atSeat)
+    this.seatDressing.setWheel(!this.seatSwitching)
     this.seatDressing.place(eye, ahead, ends)
     this.seatDressing.setSeeThrough(this.seeThrough)
   }
@@ -570,6 +619,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.controls.saveEyeButton,
       this.controls.seeThroughButton,
       this.controls.leaveHeightButton,
+      this.controls.switchRowButton,
+      this.controls.switchSeatButton,
       this.controls.summaryButton,
       this.controls.switchCornerButton,
       this.summary.switchVehicleButton,
@@ -619,7 +670,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     if (!v) {
       return
     }
-    const eye = this.eyeSaved ? this.savedEye : this.localToWorld(this.publishedEyeLocal(v))
+    const eye = this.eyeInUse()
     const ends = this.visuals.getEdgeEnds()
     const heights = SUMMARY_ROWS.map((r) => r.height)
     const values = summarize(toP3(eye), toP3(ends[0]), toP3(ends[1]), LENS.groundY, heights)
@@ -787,16 +838,20 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const tagX = tagLeft + LENS.tagHalfWidth * k
     const tagTop = edgeH - LENS.tagTopGap
     this.labels.placeTag(new vec3(tagX, tagTop - (k * LENS.tagHeight) / 2, 0), k)
-    // Button row under the tag, as wide as its column: "Leave my height here" (nearest the line), then "Summary".
-    const rowY = tagTop - k * (LENS.tagHeight + LENS.summaryButtonGap + LENS.summaryButtonHeight / 2)
+    // Button row under the tag, as wide as its column: "Leave my height here" (nearest the line), then "Summary"; and
+    // left of the line, under the side view, "Switch vehicle".
+    const underSideView = (this.sideView ? this.sideView.height() : 0) + ROW_UNDER_SIDE_VIEW
+    const rowTop = tagTop - k * Math.max(LENS.tagHeight + LENS.summaryButtonGap, underSideView)
+    const rowY = rowTop - (k * LENS.summaryButtonHeight) / 2
     this.controls.placeButtonRow(
       new vec3(tagLeft + (k * LENS.leaveButtonWidth) / 2, rowY, 0.5),
       new vec3(tagLeft + k * (LENS.leaveButtonWidth + LENS.buttonRowGap + LENS.summaryButtonWidth / 2), rowY, 0.5),
       k,
+      new vec3(lineX - k * (LENS.tagLineGap + LENS.leaveButtonWidth / 2), rowY, 0.5),
     )
     this.rulerX = tagX + (LENS.tagHalfWidth + LENS.tagRulerGap) * k
     this.tagTopY = tagTop
-    this.tagBottomY = tagTop - k * LENS.tagHeight
+    this.rowBottomY = rowTop - k * LENS.summaryButtonHeight
   }
 
   /**
@@ -811,7 +866,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     if (!v) {
       return p
     }
-    const eye = this.worldToLocal(this.eyeSaved ? this.savedEye : this.localToWorld(this.publishedEyeLocal(v)))
+    const eye = this.worldToLocal(this.eyeInUse())
     const other = this.worldToLocal(this.visuals.getEdgeEnds()[1 - i])
     const l = this.worldToLocal(p)
     const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(Math.max(lo, hi), x))
@@ -955,11 +1010,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     }
     const top = base.add(new vec3(0, this.markerHeight, 0))
     const h = formatHeightM(this.markerHeight)
-    const m = evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(top), LENS.groundY, {
-      zoneDepth: LENS.zoneDepth,
-      lateralMargin: LENS.lateralMargin,
-      maxLineLength: LENS.maxLineLength,
-    })
+    const m = this.evaluateFigure(eye, ends)
     const mv = markerView(m)
     this.lastMarkerView = mv
     const visibleTop = mv.visibleTop === null ? 0 : mv.visibleTop // null: no answer (the plate and the seat line say so)
@@ -977,6 +1028,14 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       this.labels.setFigurePlate(at.pos, head, at.scale, true, `${h} m`, mv.state, shows)
     } else {
       this.labels.setFigurePlate(vec3.zero(), head, 1, false, "", "NO_ANSWER", "")
+    }
+    if (this.seatSwitching) {
+      // Switched in the seat: the other driver's eyes are higher or lower than the wearer's, by this much.
+      const way = eye.y < head.y ? LENS.seatSwitchLowerText : LENS.seatSwitchHigherText
+      const togo = `${way}\n${Math.round(Math.abs(eye.y - head.y))} cm to go.`
+      this.labels.setSeatLine(this.besideMarker(head, toVec3(m.edgePoint), top, -1, LENS.seatLineHalfHeight), togo, head, true)
+      this.labels.setSeeThroughHint(vec3.zero(), head, false)
+      return
     }
     if (!this.seatView) {
       this.labels.setSeatLine(vec3.zero(), "", head, false)
@@ -1004,10 +1063,55 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
+   * The hidden ground, seen from the driver's seat: only while "Hold to see through the bonnet" is held. The strip and
+   * its metre marks as in front, by the same evaluation, out to where a standing two-year-old first shows (the ground
+   * of the evaluation raised to that height); where a two-year-old is never fully hidden, the ground's own strip. A line
+   * across its end with the distance on it, and what the tint means over "Not what the driver sees".
+   */
+  private updateSeatStrip(v: VehicleSpec, head: vec3, eye: vec3, ends: vec3[]): void {
+    if (!this.seeThrough) {
+      this.visuals.setStripEnd(eye, eye, "", 0, head)
+      this.labels.setStripCaption(vec3.zero(), "", head, false)
+      return
+    }
+    const child = CHILD_AGE_2.value
+    const [childOut, groundOut] = summarize(toP3(eye), toP3(ends[0]), toP3(ends[1]), LENS.groundY, [child, 0])
+    const ground = childOut === null
+    const out = (ground ? groundOut : childOut) as number
+    const e = evaluate(toP3(eye), toP3(ends[0]), toP3(ends[1]), toP3(head), LENS.groundY + (ground ? 0 : child), {
+      zoneDepth: LENS.zoneDepth,
+      lateralMargin: LENS.lateralMargin,
+      maxLineLength: LENS.maxLineLength,
+    })
+    const corners = e.stripCorners.map((c) => new vec3(c.x, LENS.groundY, c.z))
+    this.visuals.setHiddenStrip(corners)
+    // The labels stand left of the middle as the driver sees it, or right while the figure stands there.
+    const figure = this.evaluateFigure(eye, ends)
+    const inTheWay = figure.lateral > e.lateral + LENS.seatStripLabelSide - LENS.seatStripLabelClear
+    const side = inTheWay ? -LENS.seatStripLabelSide : LENS.seatStripLabelSide
+    const along = Math.max(0, Math.min(e.edgeLength, e.lateral + side))
+    this.visuals.setStripMarks(corners[0], corners[1], toVec3(e.forward), along, head, out)
+    const lands = isFinite(out)
+    const far = `${formatDistanceM(out)} m`
+    this.visuals.setMyHeightMark(eye, vec3.forward(), lands)
+    this.visuals.setStripEnd(corners[3], corners[2], !lands ? "" : `${ground ? "ground" : "first"} shows\n${far}`, along, head)
+    const edgePoint = toVec3(figure.edgePoint)
+    const top = (this.markerBase as vec3).add(new vec3(0, this.markerHeight, 0))
+    const over =
+      2 * (LENS.seeThroughHintHalfHeight + LENS.labelBackgroundMargin) + LENS.seatStripCaptionGap + LENS.seatStripCaptionHalfHeight
+    const caption = !lands
+      ? `Tinted: where a two-year-old\nis hidden, at any distance\n(the bonnet edge is above the eye)`
+      : ground
+        ? `Tinted: the ground is hidden\nout to ${far} (${this.lineSources(v)});\na two-year-old is never\nfully hidden here`
+        : `Tinted: where a two-year-old\nis hidden, out to ${far}\n(${this.lineSources(v)})`
+    this.labels.setStripCaption(this.besideMarker(head, edgePoint, top, 1, over), caption, head, true)
+  }
+
+  /**
    * Where the figure's plate goes (the middle of its top edge) and its size
    * factor: its top a little below the top of the figure's head, beside the figure
    * (clear of it all the way down), right or left as you see it and, if need be,
-   * lower down beside the head: where it covers least of the tag, the side view,
+   * lower down beside the head, or beside the body: where it covers least of the tag, the side view, the button row,
    * the two labels and the line, and stays nearest the line (the middle of what you look at).
    */
   private figurePlatePose(head: vec3, eye: vec3, top: vec3, state: SightState): {pos: vec3; scale: number} {
@@ -1017,9 +1121,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const half = LENS.figurePlateHalfWidth * scale
     const height = this.labels.figurePlateHeight(state) * scale
     const low = new vec3(0, -height, 0)
-    /** Four places: right, left, and the same two lower down. */
+    /** Six places: right, left, the same two lower down, and lower still. */
+    const lower = [0, LENS.figurePlateLower, LENS.figurePlateLowest]
+    const lowerCost = [0, LENS.figurePlateLowerCost, LENS.figurePlateLowestCost]
     const at = (place: number): vec3 => {
-      const lowered = place < 2 ? 0 : this.visuals.figureHeadSize(this.markerHeight) * LENS.figurePlateLower
+      const lowered = this.visuals.figureHeadSize(this.markerHeight) * lower[Math.floor(place / 2)]
       const drop = LENS.figurePlateDrop * scale + lowered
       const out = this.visuals.figureHalfWidth(this.markerHeight, drop + height) + LENS.markerLabelGap + half
       return top.add(right.uniformScale((place % 2 === 0 ? 1 : -1) * out)).add(new vec3(0, -drop, 0))
@@ -1049,6 +1155,8 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const sy = T - (this.sideView ? this.sideView.height() : LENS.sideViewHeight)
       // (the child's answer stands in it)
       covered.push({box: box(tag, sx - LENS.sideViewWidth - m, sx + m, sy, T + m), cost: LENS.figurePlateTagCost})
+      // "Switch vehicle" under it.
+      covered.push({box: box(tag, sx - LENS.leaveButtonWidth, sx, -row, -T - LENS.summaryButtonGap), cost: LENS.figurePlateTagCost})
       covered.push({box: [line[0] - 0.5, line[1] + 0.5, -90, line[3]], cost: 1})
     }
     for (const [text, hw, hh] of [
@@ -1064,11 +1172,15 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const [hw, hh] = [LENS.seatMarkerLabelHalfWidth, LENS.seatMarkerLabelHalfHeight]
       covered.push({box: box(seatLabel, -hw, hw, -hh, hh), cost: 1})
     }
+    if (this.seatSwitching) {
+      const [hw, hh] = [SWITCH_SEAT_HALF_WIDTH, SWITCH_SEAT_HALF_HEIGHT]
+      covered.push({box: box(this.controls.switchSeatButton, -hw, hw, -hh, hh), cost: LENS.figurePlateTagCost})
+    }
     const cost = (place: number): number => {
       const c = at(place)
       const r = right.uniformScale(half)
       const p = seen([c.add(r), c.sub(r), c.add(r).add(low), c.sub(r).add(low)])
-      let sum = Math.abs((p[0] + p[1]) / 2 - line[0]) + (place < 2 ? 0 : LENS.figurePlateLowerCost)
+      let sum = Math.abs((p[0] + p[1]) / 2 - line[0]) + lowerCost[Math.floor(place / 2)]
       for (const o of covered) {
         const w = Math.min(p[1], o.box[1]) - Math.max(p[0], o.box[0])
         const u = Math.min(p[3], o.box[3]) - Math.max(p[2], o.box[2])
@@ -1076,7 +1188,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       }
       return sum
     }
-    const costs = [0, 1, 2, 3].map(cost)
+    const costs = [0, 1, 2, 3, 4, 5].map(cost)
     const best = costs.indexOf(Math.min(...costs))
     if (costs[best] + LENS.figurePlateKeep < costs[this.figurePlatePlace]) {
       this.figurePlatePlace = best
@@ -1119,8 +1231,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const labelBottom = CHILD_AGE_2.value + 1
     const labelTop = labelBottom + 2 * 2.6 * labelScale // the label rect is 5.2 cm tall at scale 1 (see OverlayVisuals.setRuler)
     // (the button row under the tag counts too). Taken above the tick: try just below it, inside.
-    const rowBottom = this.tagBottomY - this.frontScale * (LENS.summaryButtonGap + LENS.summaryButtonHeight)
-    const taken = (lo: number, hi: number) => lo < this.tagTopY && hi > rowBottom
+    const taken = (lo: number, hi: number) => lo < this.tagTopY && hi > this.rowBottomY
     const aboveTaken = taken(labelBottom, labelTop)
     const belowTaken = taken(CHILD_AGE_2.value - 1 - 2 * 2.6 * labelScale, CHILD_AGE_2.value - 1)
     // The tick stops short of the tag and its buttons when they are at its height (1.5 cm margin).
@@ -1204,6 +1315,11 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   /** The marker left at your height (floor point and height), or null. */
   getMarker(): {base: vec3; height: number} | null {
     return this.markerBase ? {base: this.markerBase, height: this.markerHeight} : null
+  }
+
+  /** Switched in the driver's seat, not yet at the other driver's eye height (read by the LEAF scenarios). */
+  isSeatSwitching(): boolean {
+    return this.seatSwitching
   }
 
   /** In the driver's seat with a marker left (the bonnet is solid then). */

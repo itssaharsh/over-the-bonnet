@@ -1,6 +1,7 @@
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {findSceneObjectByName, sleep} from "Leaf.lspkg/Utils/common/Utils"
+import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
 import {HIDDEN_COLOR, NO_ANSWER_COLOR, SEEN_COLOR} from "../Scripts/BonnetLabelsUI"
 import {LENS} from "../Scripts/LensDefaults"
 import {HATCHBACK, TALL_PICKUP} from "../Scripts/VehicleConfig"
@@ -219,7 +220,7 @@ export class OtbFigureAnswer extends Scenario {
     expect(y("StateTagYou") > y("StateTagWord")).toBe(true)
   }
 
-  /** As the wearer sees it, the plate overlaps no part of the figure, and stands beside its head. */
+  /** As the wearer sees it, the plate overlaps no part of the figure and no button of the row, and stands beside the figure (its head, or lower down where the row is beside that). */
   private plateBesideFigure(where: string): void {
     const head = findSceneObjectByName("Camera Object").getTransform().getWorldPosition()
     const m = main().getMarker()!
@@ -275,11 +276,24 @@ export class OtbFigureAnswer extends Scenario {
     }
     walk(findSceneObjectByName("MarkerFigure"))
     const h = box(findSceneObjectByName("FigureHead"))
+    const feet = degrees(m.base).u
+    const buttons = ["SwitchRowButton", "LeaveHeightButton", "SummaryButton"].map((name) => {
+      const o = findSceneObjectByName(name)
+      const size = (o.getComponent(RectangleButton.getTypeName()) as RectangleButton).size
+      const w = o.getTransform().getWorldTransform()
+      const c = [-1, 1].map((x) => [-1, 1].map((y) => degrees(w.multiplyPoint(new vec3((x * size.x) / 2, (y * size.y) / 2, 0))))).reduce((a, b) => a.concat(b))
+      const [a, u] = [c.map((q) => q.a), c.map((q) => q.u)]
+      const across = Math.min(plate.r, Math.max(...a)) - Math.max(plate.l, Math.min(...a))
+      const up = Math.min(plate.t, Math.max(...u)) - Math.max(plate.b, Math.min(...u))
+      return across > 0 && up > 0 ? across * up : 0
+    })
     print(
-      `[otb-figure-answer] ${where}: plate on the ${plate.l > 0 ? "right" : "left"}, ${(plate.r - plate.l).toFixed(1)} x ${(plate.t - plate.b).toFixed(1)} degrees, ${gap.toFixed(2)} degrees clear of the figure`,
+      `[otb-figure-answer] ${where}: plate on the ${plate.l > 0 ? "right" : "left"}, ${(plate.r - plate.l).toFixed(1)} x ${(plate.t - plate.b).toFixed(1)} degrees, ${gap.toFixed(2)} degrees clear of the figure, ` +
+        `its top ${(h.t - plate.t).toFixed(1)} under the head's; over the buttons ${buttons.map((q) => q.toFixed(2)).join(", ")} square degrees`,
     )
     expect(gap > 0).toBe(true)
-    expect(plate.t > h.b && plate.b < h.t).toBe(true)
+    expect(plate.t < h.t && plate.t > feet && plate.b < h.t).toBe(true)
+    expect(Math.max(...buttons)).toBe(0)
   }
 
   /** Every part drawn in the side view ends under its caption's band (or left of its box, under the plate's top) and over the lines below; the driver's eyes are at the eye point's height (where the line starts). */

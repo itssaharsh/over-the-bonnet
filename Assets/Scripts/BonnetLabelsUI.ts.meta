@@ -38,6 +38,7 @@
     seatLine: false
     seeThroughHint: false
     stateTag: false
+    stripCaption: false
     tagNext: false
     tagNumbers: false
     tagWho: false
@@ -65,6 +66,7 @@
       markerLabel: !<reference.Text> 00000000-0000-0000-0000-000000000000
       seatLine: !<reference.Text> 00000000-0000-0000-0000-000000000000
       seeThroughHint: !<reference.Text> 00000000-0000-0000-0000-000000000000
+      stripCaption: !<reference.Text> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -83,3 +85,4 @@
     - // @input Component.Text markerLabel
     - // @input Component.Text seatLine
     - // @input Component.Text seeThroughHint
+    - // @input Component.Text stripCaption

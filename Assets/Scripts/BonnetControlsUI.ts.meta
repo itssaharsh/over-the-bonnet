@@ -33,6 +33,8 @@
     seeThroughButton: false
     summaryButton: false
     switchCornerButton: false
+    switchRowButton: false
+    switchSeatButton: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -47,6 +49,8 @@
       switchCornerButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       leaveHeightButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       seeThroughButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      switchRowButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      switchSeatButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -56,3 +60,5 @@
     - // @input SceneObject switchCornerButton
     - // @input SceneObject leaveHeightButton
     - // @input SceneObject seeThroughButton
+    - // @input SceneObject switchRowButton
+    - // @input SceneObject switchSeatButton

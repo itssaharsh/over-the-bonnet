@@ -106,6 +106,10 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   seeThroughHint: Text
 
+  /** What the tinted ground is, over that, while "See through the bonnet" is held. */
+  @input
+  stripCaption: Text
+
   /** The first line's own text (the label also carries the lost-hand hint). */
   private introText = ""
   private hintShown = false
@@ -137,7 +141,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     // Floating text gets a grey background, like the UI Kit buttons; the eye, edge and age-2 labels, which
     // stand on the stand-in's glass, get the tag's darker one.
     const dark = [this.eyeLabel, this.edgeLabel, this.ageLabel]
-    for (const t of [this.introLabel, this.seatLine, this.seeThroughHint, this.myHeightLabel, ...dark]) {
+    for (const t of [this.introLabel, this.seatLine, this.seeThroughHint, this.stripCaption, this.myHeightLabel, ...dark]) {
       if (!t) {
         continue
       }
@@ -430,6 +434,10 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   setSeeThroughHint(pos: vec3, camera: vec3, visible: boolean): void {
     this.setFloating(this.seeThroughHint, pos, LENS.seeThroughHintText, camera, visible)
+  }
+
+  setStripCaption(pos: vec3, text: string, camera: vec3, visible: boolean): void {
+    this.setFloating(this.stripCaption, pos, text, camera, visible)
   }
 
   getSeatLine(): string {

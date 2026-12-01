@@ -56,9 +56,10 @@ export class SeatMarker {
   /**
    * At the eye point `eye`, the plate (if `labelOn`) turned to `head`. `edge`: the point of the bonnet
    * edge in line with the wearer while they are in front of the vehicle (the plate stays over it as they see it), else
-   * null. `solidBonnet`: the bonnet is drawn solid.
+   * null. `solidBonnet`: the bonnet is drawn solid. `hoopAt`: where the upper ring stands, if not round the eye point
+   * (straight ahead of it at its height, for a wearer who is over or under it already and could not see it there).
    */
-  show(eye: vec3, head: vec3, edge: vec3 | null, solidBonnet: boolean, labelOn: boolean): void {
+  show(eye: vec3, head: vec3, edge: vec3 | null, solidBonnet: boolean, labelOn: boolean, hoopAt: vec3 = eye): void {
     this.enable(this.root, true)
     const order = solidBonnet ? ORDER_FRONT : ORDER_ELSEWHERE
     for (const v of this.visuals) {
@@ -74,8 +75,9 @@ export class SeatMarker {
       this.ground.getTransform().setWorldRotation(quat.angleAxis(-Math.PI / 2, vec3.right()))
     }
     if (this.hoop) {
-      this.hoop.getTransform().setWorldPosition(eye)
-      this.hoop.getTransform().setWorldRotation(yawTowards(facing))
+      const flatHoop = new vec3(head.x - hoopAt.x, 0, head.z - hoopAt.z)
+      this.hoop.getTransform().setWorldPosition(hoopAt)
+      this.hoop.getTransform().setWorldRotation(yawTowards(flatHoop.length > 1e-3 ? flatHoop.normalize() : facing))
     }
     if (this.post) {
       const height = Math.max(0.1, eye.y - LENS.seatMarkerHoop / 2 - foot.y)

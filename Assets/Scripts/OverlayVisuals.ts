@@ -39,6 +39,11 @@ interface Grip {
   last: vec3
 }
 
+/** Render orders of the hidden strip and of its marks (as authored), and the strip's in the seat view (its marks one less: they write depth, so it goes round them). */
+const STRIP_ORDER = 0
+const STRIP_MARK_ORDER = -50
+const STRIP_ORDER_SEAT = 6
+
 @component
 export class OverlayVisuals extends BaseScriptComponent {
   @input
@@ -84,6 +89,8 @@ export class OverlayVisuals extends BaseScriptComponent {
   private interactables: Interactable[] = []
   private manipulations: InteractableManipulation[] = []
   private stripBuilder: MeshBuilder | null = null
+  /** The strip and its marks are drawn over the clear body (the seat view). */
+  private stripOver = false
   private figure: SceneObject | null = null
   private figureVisuals: RenderMeshVisual[] = []
   private figureMaterial: Material | null = null
@@ -158,8 +165,12 @@ export class OverlayVisuals extends BaseScriptComponent {
     })
     // Metre-mark labels stand on the ground: grey background, like the other floating text.
     const c = LENS.labelBackground
+    const names = ["StripEndLabel"]
     for (let k = 1; k <= LENS.stripMarkCount; k++) {
-      const o = findDescendant(this.stripMarks, "StripTickLabel" + k)
+      names.push("StripTickLabel" + k)
+    }
+    for (const name of names) {
+      const o = findDescendant(this.stripMarks, name)
       const t = o ? (o.getComponent("Component.Text") as Text) : null
       if (t) {
         const bg = t.backgroundSettings
@@ -479,14 +490,35 @@ export class OverlayVisuals extends BaseScriptComponent {
 
   // ---- in-front overlays ----
 
-  setOverlaysVisible(on: boolean): void {
+  /** `strip`: the hidden strip with its marks and its mark on the ground (the seat view shows those alone). */
+  setOverlaysVisible(on: boolean, strip: boolean = on): void {
     this.setBackVisible(on)
     this.sightLine.enabled = on
     this.sightLineFar.enabled = on
-    this.hiddenStrip.enabled = on
-    this.myHeightMark.enabled = on
+    this.hiddenStrip.enabled = strip
+    this.myHeightMark.enabled = strip
     this.ageRuler.enabled = on
-    this.stripMarks.enabled = on
+    this.stripMarks.enabled = strip
+    this.setStripOver(strip && !on)
+  }
+
+  /** From the seat the strip and its marks are drawn after the clear body and the dashboard face, which would pale them (and before the wheel and the figure). */
+  private setStripOver(on: boolean): void {
+    if (this.stripOver === on) {
+      return
+    }
+    this.stripOver = on
+    const order = (o: SceneObject | null, front: number, seat: number): void => {
+      const v = o ? (o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+      if (v) {
+        v.setRenderOrder(on ? seat : front)
+      }
+    }
+    order(this.hiddenStrip, STRIP_ORDER, STRIP_ORDER_SEAT)
+    order(this.myHeightMark, STRIP_MARK_ORDER, STRIP_ORDER_SEAT - 1)
+    for (let i = 1; i <= LENS.stripMarkCount; i++) {
+      order(findDescendant(this.stripMarks, "StripTick" + i), STRIP_MARK_ORDER, STRIP_ORDER_SEAT - 1)
+    }
   }
 
   /** The figure's head, cm across, for a figure this tall. */
@@ -590,32 +622,77 @@ export class OverlayVisuals extends BaseScriptComponent {
    * stripMarkSpacing cm in front of the edge (from the edge foot nearA -> nearB,
    * out along `forward`), and an upright "N m" label at `labelAlong` cm along
    * the edge from nearA, facing the wearer and growing with distance like the
-   * other floating labels.
+   * other floating labels. `upTo`: only the marks on a strip this long (and no label close to its end).
    */
-  setStripMarks(nearA: vec3, nearB: vec3, forward: vec3, labelAlong: number, camera: vec3): void {
+  setStripMarks(
+    nearA: vec3,
+    nearB: vec3,
+    forward: vec3,
+    labelAlong: number,
+    camera: vec3,
+    upTo: number = Infinity,
+  ): void {
     const ab = nearB.sub(nearA)
     const along = ab.length > 1e-3 ? ab.normalize() : vec3.right()
     const lift = new vec3(0, LENS.groundLift + 0.2, 0)
     for (let i = 1; i <= LENS.stripMarkCount; i++) {
-      const out = forward.uniformScale(i * LENS.stripMarkSpacing)
+      const far = i * LENS.stripMarkSpacing
+      const out = forward.uniformScale(far)
       const tick = findDescendant(this.stripMarks, "StripTick" + i)
       if (tick) {
+        this.enable(tick, far < upTo)
         this.drawSegment(tick, nearA.add(out).add(lift), nearB.add(out).add(lift), LENS.stripTickThickness)
       }
       const label = findDescendant(this.stripMarks, "StripTickLabel" + i)
       if (label) {
-        // Stands on the ground just clear of its tick, facing the wearer, growing with distance.
-        const foot = nearA.add(along.uniformScale(labelAlong)).add(out)
-        const k = Math.min(LENS.labelMaxScale, Math.max(1, camera.distance(foot) / LENS.labelReadDistance))
-        const pos = foot.add(new vec3(0, LENS.groundLift + LENS.stripLabelLift + LENS.stripLabelHalfHeight * k, 0))
-        const t = label.getTransform()
-        t.setWorldPosition(pos)
-        const dir = new vec3(camera.x - pos.x, 0, camera.z - pos.z)
-        if (dir.length > 1e-3) {
-          t.setWorldRotation(quat.angleAxis(Math.atan2(dir.x, dir.z), vec3.up()))
-        }
-        t.setWorldScale(vec3.one().uniformScale(k))
+        this.enable(label, far <= upTo - LENS.seatStripEndClear || !isFinite(upTo))
+        this.standOnGround(label, nearA.add(along.uniformScale(labelAlong)).add(out), camera)
       }
+    }
+  }
+
+  /**
+   * The far end of the strip as the driver's seat shows it: a line across it on the ground, where that thing first
+   * shows, and a label of its own on that line, `labelAlong` cm along it. Empty text: no line and no label.
+   */
+  setStripEnd(farA: vec3, farB: vec3, text: string, labelAlong: number, camera: vec3): void {
+    const label = findDescendant(this.stripMarks, "StripEndLabel")
+    const on = text.length > 0
+    if (label) {
+      this.enable(label, on)
+      const t = label.getComponent("Component.Text") as Text
+      if (on && t.text !== text) {
+        t.text = text
+      }
+    }
+    if (!on) {
+      return
+    }
+    const lift = new vec3(0, LENS.groundLift + 0.2, 0)
+    this.drawSegment(this.myHeightMark, farA.add(lift), farB.add(lift), LENS.seatStripEndThickness)
+    const ab = farB.sub(farA)
+    const along = ab.length > 1e-3 ? ab.normalize() : vec3.right()
+    if (label) {
+      this.standOnGround(label, farA.add(along.uniformScale(labelAlong)), camera)
+    }
+  }
+
+  /** A strip label stands on the ground just clear of its mark, facing the wearer, growing with distance. */
+  private standOnGround(label: SceneObject, foot: vec3, camera: vec3): void {
+    const k = Math.min(LENS.labelMaxScale, Math.max(1, camera.distance(foot) / LENS.labelReadDistance))
+    const pos = foot.add(new vec3(0, LENS.groundLift + LENS.stripLabelLift + LENS.stripLabelHalfHeight * k, 0))
+    const t = label.getTransform()
+    t.setWorldPosition(pos)
+    const dir = new vec3(camera.x - pos.x, 0, camera.z - pos.z)
+    if (dir.length > 1e-3) {
+      t.setWorldRotation(quat.angleAxis(Math.atan2(dir.x, dir.z), vec3.up()))
+    }
+    t.setWorldScale(vec3.one().uniformScale(k))
+  }
+
+  private enable(o: SceneObject, on: boolean): void {
+    if (o.enabled !== on) {
+      o.enabled = on
     }
   }
 

@@ -83,6 +83,13 @@ export class SeatDressing {
     }
   }
 
+  /** The wheel is off while the wearer, switched in the seat, is on the way to the other driver's eye height (it would be up against their face). */
+  setWheel(on: boolean): void {
+    if (this.wheel && this.wheel.enabled !== on) {
+      this.wheel.enabled = on
+    }
+  }
+
   /** "Hold to see through the bonnet" is held: the face goes see-through with the bonnet. */
   setSeeThrough(on: boolean): void {
     const face = this.visual(this.face)

@@ -4,9 +4,10 @@
  * Owns: "Save my eye" (inside the vehicle, in front of the driver's seat),
  * "See through the bonnet" beside it (press and hold, only in the driver's
  * seat with a marker left; isSeeThroughHeld says whether it is held now),
- * "Leave my height here" and "Summary" (a row on the bonnet's front face,
- * under the tag) and the small "Switch vehicle" button near the front left
- * corner, all UI Kit buttons authored in the scene. Emits onSaveEye,
+ * "Switch vehicle", "Leave my height here" and "Summary" (a row on the bonnet's
+ * front face, under the side view and the tag), the small "Switch vehicle"
+ * button near the front left corner (from further off) and the one in the
+ * seat view, all UI Kit buttons authored in the scene. Emits onSaveEye,
  * onLeaveHeight, onSummary and onSwitchVehicle. Visibility and
  * placement are decided by the main controller.
  */
@@ -39,6 +40,14 @@ export class BonnetControlsUI extends BaseScriptComponent {
   @input
   seeThroughButton: SceneObject
 
+  /** "Switch vehicle" in the row, left of the sight line under the side view (a child of FrontFace). */
+  @input
+  switchRowButton: SceneObject
+
+  /** "Switch vehicle" in the seat view, under Save my eye (a child of the vehicle anchor). */
+  @input
+  switchSeatButton: SceneObject
+
   public onSaveEye: Event<void> = new Event<void>()
   public onSummary: Event<void> = new Event<void>()
   public onSwitchVehicle: Event<void> = new Event<void>()
@@ -58,6 +67,8 @@ export class BonnetControlsUI extends BaseScriptComponent {
     this.bind(this.saveEyeButton, () => this.onSaveEye.invoke())
     this.bind(this.summaryButton, () => this.onSummary.invoke())
     this.bind(this.switchCornerButton, () => this.onSwitchVehicle.invoke())
+    this.bind(this.switchRowButton, () => this.onSwitchVehicle.invoke())
+    this.bind(this.switchSeatButton, () => this.onSwitchVehicle.invoke())
     this.bind(this.leaveHeightButton, () => this.onLeaveHeight.invoke())
     // Press and hold: nothing on release; isSeeThroughHeld reads the press itself.
     this.bind(this.seeThroughButton, () => {})
@@ -160,8 +171,8 @@ export class BonnetControlsUI extends BaseScriptComponent {
     return this.seeThroughHeld
   }
 
-  /** The row under the tag (local to FrontFace): "Leave my height here" and "Summary" centres, scaled with the tag. */
-  placeButtonRow(leavePos: vec3, summaryPos: vec3, scale: number): void {
+  /** The row (local to FrontFace): the centres of "Leave my height here", "Summary" and "Switch vehicle", scaled with the tag. */
+  placeButtonRow(leavePos: vec3, summaryPos: vec3, scale: number, switchPos: vec3 | null = null): void {
     const st = this.summaryButton.getTransform()
     st.setLocalPosition(summaryPos)
     st.setLocalScale(vec3.one().uniformScale(scale))
@@ -170,6 +181,34 @@ export class BonnetControlsUI extends BaseScriptComponent {
       lt.setLocalPosition(leavePos)
       lt.setLocalScale(vec3.one().uniformScale(scale))
     }
+    if (switchPos && !isNull(this.switchRowButton)) {
+      const wt = this.switchRowButton.getTransform()
+      wt.setLocalPosition(switchPos)
+      wt.setLocalScale(vec3.one().uniformScale(scale))
+    }
+  }
+
+  setSwitchRowVisible(on: boolean): void {
+    if (!isNull(this.switchRowButton) && this.switchRowButton.enabled !== on) {
+      this.switchRowButton.enabled = on
+    }
+  }
+
+  setSwitchSeatVisible(on: boolean): void {
+    if (!isNull(this.switchSeatButton) && this.switchSeatButton.enabled !== on) {
+      this.switchSeatButton.enabled = on
+    }
+  }
+
+  /** World pose of the seat view's "Switch vehicle" button, and its size factor. */
+  placeSwitchSeat(pos: vec3, rot: quat, scale: number): void {
+    if (isNull(this.switchSeatButton)) {
+      return
+    }
+    const t = this.switchSeatButton.getTransform()
+    t.setWorldPosition(pos)
+    t.setWorldRotation(rot)
+    t.setLocalScale(vec3.one().uniformScale(scale))
   }
 
   /** (Old single-button placement; used until Main lays out the row.) */
