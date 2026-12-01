@@ -169,12 +169,15 @@ export interface SummaryRowSpec {
   showRange: boolean
 }
 
-/** Rows of the summary card, as listed in the brief. 30 cm and 50 cm are test heights, not published figures. */
+/**
+ * Rows of the summary card, in its order: the two-year-old first (its largest), the ground last. 30 cm and 50 cm are
+ * test heights, not published figures.
+ */
 export const SUMMARY_ROWS: SummaryRowSpec[] = [
-  {label: "the ground", height: 0, heightSource: "", showRange: true},
-  {label: "", height: 30, heightSource: "", showRange: false},
-  {label: "", height: 50, heightSource: "", showRange: false},
   {label: "a standing two-year-old", height: CHILD_AGE_2.value, heightSource: CHILD_AGE_2.source, showRange: true},
+  {label: "", height: 50, heightSource: "", showRange: false},
+  {label: "", height: 30, heightSource: "", showRange: false},
+  {label: "the ground", height: 0, heightSource: "", showRange: true},
 ]
 
 /** What a number shows in place of its source once the user has set the point themselves. */

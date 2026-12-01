@@ -9,13 +9,13 @@ Testers measure this zone with a driver in the seat, a traffic cone in front and
 What is in the Lens:
 - A driver at the eye point and a solid bonnet, so I see for myself the moment the driver's eyes can no longer see me.
 - A tag that reads HIDDEN or SEEN from the driver's seat, with my head height and the height below which nothing shows at that spot.
-- A live side view of the sight line, the bonnet edge and me.
+- A live side view of the vehicle, the driver, the sight line and me, with the headline under it: "a two-year-old is hidden out to 2.8 m", and the range across published driver eye heights.
 - **Leave my height here**, which leaves a figure as tall as my head, with its own answer beside it ("0.87 m, HIDDEN from the driver's seat"), to look for from the seat.
 - **Hold to see through the bonnet**, a press-and-hold in the seat that shows the figure behind the bonnet, marked "Not what the driver sees".
 - A hidden strip on the ground with metre marks, and a mark where my height first shows.
 - **Switch vehicle**, between a large pickup and a mid-size hatchback.
 - **Save my eye** in the seat and two handles on the bonnet edge, to fit the Lens to a real vehicle. This part has not been tried on a real vehicle.
-- **Summary**, a card of hidden distances for the ground and for things 0.30 m, 0.50 m and 0.87 m tall.
+- **Summary**, a card of hidden distances, led by a standing two-year-old (0.87 m), then things 0.50 m and 0.30 m tall, then the ground.
 
 There are two stand-in vehicles built from published figures. In front of the large pickup, a standing two-year-old (0.87 m, Source 8) is hidden for about 2.8 m from the bonnet edge, and between 2.1 m and 4.7 m across the published driver eye heights (Sources 1, 5, 6). The mid-size hatchback, with a 75 cm bonnet (Source 7), never fully hides a standing two-year-old. It hides only lower things, such as the ground for about 4.3 m (Sources 5, 6, 7). The Lens says so plainly.
 

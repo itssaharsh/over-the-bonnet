@@ -2,7 +2,7 @@
  * OverlayVisuals — the drawn geometry of Over the Bonnet (no text).
  *
  * Owns: the driver's eye marker (and the thin stalk up to its label), the driver
- * (a plain head and shoulders at that eye point), the
+ * (a plain head and shoulders with a pair of eyes at that eye point's height), the
  * bonnet-edge line and its two grab handles
  * (SIK Interactable + InteractableManipulation, created here on the authored
  * handle objects), the sight line, the tinted hidden strip (a runtime quad),
@@ -340,11 +340,15 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.eyeMarker.getTransform().setWorldPosition(p)
   }
 
-  /** Shrinks the eye dot as the head comes near it, to nothing at eyeMarkerFadeTo (the dot stays where it is). */
+  /**
+   * The eye dot is drawn only while the driver, whose eyes stand in for it, is not (the head within driverHideDistance);
+   * it shrinks as the head comes near it, to nothing at eyeMarkerFadeTo (the dot stays where it is).
+   */
   fadeEyeNear(head: vec3): void {
     const t = this.eyeMarker.getTransform()
     const d = head.distance(t.getWorldPosition())
-    const k = Math.max(0, Math.min(1, (d - LENS.eyeMarkerFadeTo) / (LENS.eyeMarkerFadeFrom - LENS.eyeMarkerFadeTo)))
+    const near = Math.max(0, Math.min(1, (d - LENS.eyeMarkerFadeTo) / (LENS.eyeMarkerFadeFrom - LENS.eyeMarkerFadeTo)))
+    const k = d <= LENS.driverHideDistance ? near : 0
     const visual = this.eyeMarker.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
     if (visual && visual.enabled !== k > 0) {
       visual.enabled = k > 0
@@ -354,7 +358,11 @@ export class OverlayVisuals extends BaseScriptComponent {
     }
   }
 
-  /** The driver's parts: a person driverHeight tall, the eye point on the front of the head; their own copy of the eye dot's material, dimmer. */
+  /**
+   * The driver's parts: a person driverHeight tall, the eye point on the front of the head; their own copy of the eye
+   * dot's material, dimmer. The two eyes and their pupils sit on the front of the head, their middles exactly at the
+   * eye point's height (driver-local y 0), so they cross the bonnet's edge as the sight line does.
+   */
   private buildDriver(): void {
     const driver = findDescendant(this.getSceneObject(), "Driver")
     const head = driver ? findDescendant(driver, "DriverHead") : null
@@ -386,6 +394,39 @@ export class OverlayVisuals extends BaseScriptComponent {
     const width = LENS.figureBodyBase + LENS.figureBodyShare * LENS.driverHeight
     body.getTransform().setLocalPosition(new vec3(0, size / 2 - LENS.driverHeight, back))
     body.getTransform().setLocalScale(new vec3(width, LENS.driverHeight - size, width))
+    const paint = (color: number[]): Material => {
+      const copy = eye.mainMaterial.clone()
+      copy.mainPass.baseColor = new vec4(color[0], color[1], color[2], color[3])
+      return copy
+    }
+    const white = paint(LENS.driverEyeColor)
+    const pupil = paint(LENS.driverPupilColor)
+    const [w, h, deep] = LENS.driverEyeSize
+    const across = LENS.driverEyeSpacing / 2
+    const turn = Math.asin(Math.min(1, across / (size / 2)))
+    for (const [name, side] of [["L", -1], ["R", 1]] as [string, number][]) {
+      // On the head's surface, facing out of it; the pupil a little further out, looking ahead.
+      const at = new vec3(side * across, 0, back + (size / 2) * Math.cos(turn))
+      const rot = quat.angleAxis(side * turn, vec3.up())
+      const out = rot.multiplyVec3(vec3.forward())
+      for (const [part, material, scale, off] of [
+        ["DriverRim" + name, pupil, new vec3(w + 2 * LENS.driverEyeRim, h + 2 * LENS.driverEyeRim, deep / 2), 0],
+        ["DriverEye" + name, white, new vec3(w, h, deep), 0],
+        ["DriverPupil" + name, pupil, new vec3(LENS.driverPupilSize, LENS.driverPupilSize, deep / 2), deep / 2 - 0.2],
+      ] as [string, Material, vec3, number][]) {
+        const o = findDescendant(driver, part)
+        const rmv = o ? (o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual) : null
+        if (!o || !rmv) {
+          print("[OverTheBonnet] OverlayVisuals: missing part " + part)
+          continue
+        }
+        rmv.mainMaterial = material
+        const t = o.getTransform()
+        t.setLocalPosition(at.add(out.uniformScale(off)))
+        t.setLocalRotation(rot)
+        t.setLocalScale(scale)
+      }
+    }
   }
 
   /** The driver at the eye point in use, looking along `facing` (horizontal, out of the vehicle's front). */
@@ -584,9 +625,17 @@ export class OverlayVisuals extends BaseScriptComponent {
    * head, so a line passing right by the head does not fill the view with its
    * own thickness. gap = 0 draws it whole. Its stretch from the eye to `edge`
    * (the point on the bonnet edge it passes over) is SightLineBack, drawn before
-   * the rest so that a solid bonnet can hide it.
+   * the rest so that a solid bonnet can hide it; it starts lineEyeGap in front of
+   * the driver's eyes, so it never lies over them.
    */
-  setSightLine(from: vec3, to: vec3, head: vec3, gap: number, edge: vec3 | null = null): void {
+  setSightLine(
+    from: vec3,
+    to: vec3,
+    head: vec3,
+    gap: number,
+    edge: vec3 | null = null,
+    thickness: number = LENS.lineThickness,
+  ): void {
     const d = to.sub(from)
     const len = Math.hypot(d.x, d.z)
     const at = (p: number): vec3 => from.add(d.uniformScale(p / len))
@@ -597,22 +646,23 @@ export class OverlayVisuals extends BaseScriptComponent {
     // How far along (horizontally) the edge is: the back stretch ends there.
     const split = !edge || len < 1e-3 ? 0 : Math.max(0, ((edge.x - from.x) * d.x + (edge.z - from.z) * d.z) / len)
     const backEnd = Math.min(split, nearEnd)
-    this.setBackVisible(backEnd > 0)
-    if (backEnd > 0 && this.sightLineBack) {
-      this.drawSegment(this.sightLineBack, from, at(backEnd), LENS.lineThickness)
+    const backStart = LENS.lineEyeGap
+    this.setBackVisible(backEnd > backStart)
+    if (backEnd > backStart && this.sightLineBack) {
+      this.drawSegment(this.sightLineBack, at(backStart), at(backEnd), thickness)
     }
     if (whole && split === 0) {
-      this.drawSegment(this.sightLine, from, to, LENS.lineThickness)
+      this.drawSegment(this.sightLine, from, to, thickness)
       this.sightLineFar.enabled = false
       return
     }
     this.sightLine.enabled = nearEnd > split
     if (nearEnd > split) {
-      this.drawSegment(this.sightLine, at(split), at(nearEnd), LENS.lineThickness)
+      this.drawSegment(this.sightLine, at(split), at(nearEnd), thickness)
     }
     this.sightLineFar.enabled = farStart < len
     if (farStart < len) {
-      this.drawSegment(this.sightLineFar, at(farStart), to, LENS.lineThickness)
+      this.drawSegment(this.sightLineFar, at(farStart), to, thickness)
     }
   }
 

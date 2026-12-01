@@ -26,7 +26,9 @@ const SEAT = "from the driver's seat"
  * is headed "You:" while "your height now" on the floor is off (back after Start
  * again). It changes when the edge is dragged and when an eye is saved, says NOT
  * CHECKED HERE past an end, and is off in the driver's seat and behind the
- * summary card. The side view's labels are never struck by its sight line.
+ * summary card. The side view's labels are never struck by its sight line, nothing
+ * drawn in it reaches its caption or the lines under it (an eye saved high included),
+ * and its driver's eyes are at its eye point's height.
  */
 @component
 export class OtbFigureAnswer extends Scenario {
@@ -47,6 +49,9 @@ export class OtbFigureAnswer extends Scenario {
     expect(tagWord()).toBe("SEEN")
     this.expectPlate("0.87 m", "HIDDEN", SEAT, HIDDEN_COLOR)
     this.expectYou()
+    // While a figure is left the child's answer is on one line (its plate keeps off the figure).
+    expect(text("SV_MoreLabel")).toBe("a two-year-old is hidden out to 2.8 m")
+    expect(text("SV_MoreNote")).toBe("(2.1 to 4.7 m across published eye heights, Source 6)")
     for (const [lateral, height, ahead] of [
       [105, 150, 385],
       [-105, 150, 385],
@@ -123,6 +128,10 @@ export class OtbFigureAnswer extends Scenario {
     expect(main().isEyeSaved()).toBe(true)
     await this.look(60, 150, 285)
     this.expectSeenAsWorkedOut("eye saved 35 cm higher", "1.00 m")
+    for (const [height, ahead] of [[185, 100], [60, 100], [150, 450]]) {
+      await setHead(inFrontOfEdge(0, height, ahead), bonnetFace())
+      this.drawingInItsBox(`eye saved 35 cm higher, ${ahead} cm in front, head ${height} cm`)
+    }
 
     // Past the end of the edge: no answer, in grey.
     main().startAgain()
@@ -144,12 +153,22 @@ export class OtbFigureAnswer extends Scenario {
         for (const height of [40, 55, 87.1, 105, 150]) {
           await setHead(inFrontOfEdge(0, height, ahead), bonnetFace())
           this.labelsClearOfLine(`${v.label}, ${ahead} cm in front, head ${height} cm`)
+          this.drawingInItsBox(`${v.label}, ${ahead} cm in front, head ${height} cm`)
         }
       }
     }
+    // ...and past an end of the edge (no line, no figure), where the vehicle and its driver still show.
+    await setHead(inFrontOfEdge(160, 150, 100), bonnetFace())
+    this.drawingInItsBox("past the edge's end")
+    print(
+      `[otb-figure-answer] side view: ${this.drawings} drawings inside their box: the nearest part ${this.toCaption.toFixed(2)} cm under the caption or (left of it) the top, ${this.toNotes.toFixed(2)} cm over the lines`,
+    )
     print(`[otb-figure-answer] side view: ${this.placesChecked} label places clear of the sight line, nearest ${this.nearest.toFixed(2)} cm`)
   }
 
+  private drawings = 0
+  private toCaption = Infinity
+  private toNotes = Infinity
   private placesChecked = 0
   private nearest = Infinity
 
@@ -261,6 +280,58 @@ export class OtbFigureAnswer extends Scenario {
     )
     expect(gap > 0).toBe(true)
     expect(plate.t > h.b && plate.b < h.t).toBe(true)
+  }
+
+  /** Every part drawn in the side view ends under its caption's band (or left of its box, under the plate's top) and over the lines below; the driver's eyes are at the eye point's height (where the line starts). */
+  private drawingInItsBox(where: string): void {
+    const view = findSceneObjectByName("SideView")
+    const inv = view.getTransform().getInvertedWorldTransform()
+    const captionText = findSceneObjectByName("SV_Caption").getComponent("Component.Text") as Text
+    const captionLeft = findSceneObjectByName("SV_Caption").getTransform().getLocalPosition().x + captionText.layoutRect.left
+    // The top of the lines under the drawing, or the plate's lower edge where there are none.
+    const label = findSceneObjectByName("SV_MoreLabel")
+    const plate = findSceneObjectByName("SV_Plate").getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    const rect = (label.getComponent("Component.Text") as Text).layoutRect
+    const bottom = label.enabled ? label.getTransform().getLocalPosition().y + rect.top : plate.mesh.aabbMin.y
+    for (let i = 0; i < view.getChildrenCount(); i++) {
+      const o = view.getChild(i)
+      const rmv = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      if (!rmv || !o.enabled || o.name === "SV_Plate") {
+        continue
+      }
+      const m = inv.mult(o.getTransform().getWorldTransform())
+      const lo = rmv.mesh.aabbMin
+      const hi = rmv.mesh.aabbMax
+      // The part's own box, sampled along its length (a line is a long box, turned): what stands under the caption's
+      // box ends under its band; what is left of it, under the plate's top.
+      let y0 = Infinity
+      let over = Infinity
+      for (let k = 0; k <= 30; k++) {
+        const z = lo.z + ((hi.z - lo.z) * k) / 30
+        for (const x of [lo.x, hi.x]) {
+          for (const y of [lo.y, hi.y]) {
+            const p = m.multiplyPoint(new vec3(x, y, z))
+            const top = LENS.sideViewHeight / 2 - (p.x > captionLeft ? LENS.sideViewCaptionBand : 0)
+            y0 = Math.min(y0, p.y)
+            over = Math.min(over, top - p.y)
+          }
+        }
+      }
+      this.toCaption = Math.min(this.toCaption, over)
+      this.toNotes = Math.min(this.toNotes, y0 - bottom)
+      if (over < -0.001 || y0 < bottom) {
+        print(`[otb-figure-answer] ${where}: ${o.name} ${over.toFixed(2)} cm from the caption's box or the top, ${(y0 - bottom).toFixed(2)} cm from the lines`)
+      }
+      expect(over >= -0.001 && y0 >= bottom).toBe(true)
+    }
+    this.drawings++
+    const y = (name: string) => findSceneObjectByName(name).getTransform().getLocalPosition().y
+    expect(Math.abs(y("SV_EyeL") - y("SV_EyeDot")) < 1e-4 && Math.abs(y("SV_EyeR") - y("SV_EyeDot")) < 1e-4).toBe(true)
+    if (enabled("SV_Line")) {
+      const line = findSceneObjectByName("SV_Line").getTransform()
+      const start = line.getLocalPosition().sub(line.getLocalRotation().multiplyVec3(vec3.forward()).uniformScale(line.getLocalScale().z / 2))
+      expect(Math.abs(start.y - y("SV_EyeL")) < 0.01).toBe(true)
+    }
   }
 
   /** Both side-view labels keep clear of the sight line along their text (measured up and down from the line). */

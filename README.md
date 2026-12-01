@@ -27,7 +27,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 1. Open `abc.esproj` in Lens Studio 5.23.2 and start the Preview in Interactive mode.
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
 3. The large pickup is already in place, with a plain driver at the wheel. Walk forward to about 1 m in front of the bonnet. You can see the driver over the bonnet, and the tag reads SEEN from the driver's seat.
-4. Hold Q down to the "age 2" mark on the ruler. The driver's eyes sink behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The top of the driver's head stays in view a little longer, because the eyes are below it. The side view shows the sight line passing over your head.
+4. Hold Q down to the "age 2" mark on the ruler. The driver's eyes sink behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The driver has plain eyes drawn at the eye height the calculation uses, so you watch them go. The side view shows the same thing from the side: the vehicle, the driver, the sight line and you, with the answer you came for under it: "a two-year-old is hidden out to 2.8 m".
 5. Pinch **Leave my height here**, then step back. A plain figure as tall as your head is left standing there, with its own answer beside it: "0.87 m, HIDDEN from the driver's seat". Your own tag is now headed "You:".
 6. Walk forward through the stand-in to the driver's eye point (the yellow dot) and look ahead. The figure is behind the bonnet, and the line above the edge says so. Press and hold **Hold to see through the bonnet** to see it standing there; let go and the bonnet is solid again.
 7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the figure now shows.
@@ -57,7 +57,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 10, 1 December). 20 of 20 pass, all at the first attempt.
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 11, 2 December). 20 of 20 pass, all at the first attempt.
 
 | Scenario | What it checks | Result |
 |---|---|---|
@@ -96,7 +96,7 @@ Two scenarios had failed now and then in earlier runs, so each was run ten times
 | Hand lost mid-pinch, test as it was | 0 of 10 | 0 of 10 |
 | Hand lost mid-pinch, test fixed | 10 of 10 | 10 of 10 |
 
-The handle drag was a real fault in the Lens: at low frame rates the Interaction Kit's smoothing of a far drag overshoots, so a held handle swung along the hand's ray while the hand stood still. The handle now follows the hand's own point. The test also allowed a fixed 600 ms, too short for a slow preview. The lost-hand failures were the test's alone: LEAF's idle left hand was still in view, and the Lens rightly asks for a hand only when neither is tracked. Full log of all ten runs: [tests/leaf-results.md](tests/leaf-results.md).
+The handle drag was a real fault in the Lens: at low frame rates the Interaction Kit's smoothing of a far drag overshoots, so a held handle swung along the hand's ray while the hand stood still. The handle now follows the hand's own point. The test also allowed a fixed 600 ms, too short for a slow preview. The lost-hand failures were the test's alone: LEAF's idle left hand was still in view, and the Lens rightly asks for a hand only when neither is tracked. Full log of all eleven runs: [tests/leaf-results.md](tests/leaf-results.md).
 
 To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
@@ -130,6 +130,6 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
 - `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbSeatSeeThrough.ts`, `OtbFigureAnswer.ts`, `OtbDriverOutOfSight.ts`, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the ten LEAF runs)
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the eleven LEAF runs)
 - `devpost/`: brief, sources, description, `images/` (seventeen preview frames)
 - `tools/make_icon.py`: draws the Lens icon from plain shapes

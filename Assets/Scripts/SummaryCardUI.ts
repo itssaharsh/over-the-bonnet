@@ -2,7 +2,7 @@
  * SummaryCardUI — the summary card beside the bonnet's front.
  *
  * Owns: the SummaryPanel (a UI Kit Frame about 40 cm wide) with its title, the
- * rows of hidden distances, the "Switch vehicle" and "Start again" buttons, and
+ * two-year-old's distance first and largest (SummaryHeadline), the other rows of hidden distances, the "Switch vehicle" and "Start again" buttons, and
  * the Frame's own close button (so the card can be dismissed even when it sits
  * in front of the Summary button). Script lives on the SummaryCard host and toggles the panel child.
  * Emits onSwitchVehicle and onStartAgain. Content is pushed by the main
@@ -12,7 +12,7 @@ import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/R
 import {Frame} from "SpectaclesUIKit.lspkg/Scripts/Components/Frame/Frame"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
 import {LENS, LENS_VERSION} from "./LensDefaults"
-import {pressStillValid} from "./SceneUtil"
+import {findDescendant, pressStillValid} from "./SceneUtil"
 
 /** Pinch collider a little bigger than the visual (colliderScale), as the Spectacles guidance asks. */
 function enlargeCollider(button: {size: vec3; colliderSize: vec3; colliderFitElement: boolean}): void {
@@ -41,7 +41,17 @@ export class SummaryCardUI extends BaseScriptComponent {
   public onSwitchVehicle: Event<void> = new Event<void>()
   public onStartAgain: Event<void> = new Event<void>()
 
+  /** The two-year-old's two lines, above rowsText. */
+  private headline: Text | null = null
+
   onAwake() {
+    const o = findDescendant(this.panel, "SummaryHeadline")
+    this.headline = o ? (o.getComponent("Component.Text") as Text) : null
+    if (!this.headline) {
+      print("[OverTheBonnet] SummaryCardUI: no SummaryHeadline")
+    }
+    this.fit(this.headline, LENS.summaryHeadlineTop, LENS.summaryHeadlineBottom)
+    this.fit(this.rowsText, LENS.summaryRowsTop, LENS.summaryRowsBottom)
     this.createEvent("OnStartEvent").bind(() => this.onStart())
   }
 
@@ -62,6 +72,18 @@ export class SummaryCardUI extends BaseScriptComponent {
         enlargeCollider(close)
       }
     })
+  }
+
+  /** A text's box between these heights on the card, as wide as it was authored (it fills the box). */
+  private fit(text: Text | null, top: number, bottom: number): void {
+    if (!text) {
+      return
+    }
+    const r = text.layoutRect
+    text.layoutRect = Rect.create(r.left, r.right, (bottom - top) / 2, (top - bottom) / 2)
+    const t = text.getSceneObject().getTransform()
+    const p = t.getLocalPosition()
+    t.setLocalPosition(new vec3(p.x, (top + bottom) / 2, p.z))
   }
 
   private bind(obj: SceneObject, fn: () => void): void {
@@ -100,8 +122,12 @@ export class SummaryCardUI extends BaseScriptComponent {
     return this.panel.enabled
   }
 
-  setContent(title: string, rows: string[]): void {
+  /** headline: the two-year-old's lines, first and largest. */
+  setContent(title: string, rows: string[], headline: string = ""): void {
     this.titleText.text = title
+    if (this.headline) {
+      this.headline.text = headline
+    }
     // The Lens version, small, at the end of the last line (LensDefaults.LENS_VERSION).
     const lines = rows.slice()
     if (lines.length > 0) {

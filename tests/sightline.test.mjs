@@ -99,7 +99,8 @@ check("metres on screen: heights two decimals, distances one", () => {
   assert.equal(SL.formatDistanceM(100), "1.0")
 })
 
-for (const [v, expect] of [[P, ["1,146", "848", "650", "282"]], [H, ["432", "259", "144", null]]]) {
+// In the card's order: the two-year-old first, then 0.50 m, 0.30 m, the ground last.
+for (const [v, expect] of [[P, ["282", "650", "848", "1,146"]], [H, [null, "144", "259", "432"]]]) {
   for (const yaw of [0, 0.7, -2.1]) {
     check(`${v.label} summary (yaw ${yaw}) = ${expect.map((x) => x ?? "never fully hidden").join(" / ")}`, () => {
       const pt = points(v, yaw)
@@ -229,7 +230,7 @@ check("criterion 7: raising one handle moves the line, the strip and the numbers
   assert.ok(after.lineHeightAtHead > before.lineHeightAtHead)
   assert.ok(after.stripCorners[2].z > before.stripCorners[2].z)
   const s = SL.summarize(pt.eye, a2, b2, g, heights)
-  assert.ok(Math.abs(s[0] - independentHidden(140.2, 125.6, 243.8, 0)) < 1e-6)
+  heights.forEach((h, i) => assert.ok(Math.abs(s[i] - independentHidden(140.2, 125.6, 243.8, h)) < 1e-6))
 })
 
 check("overlay zone: hidden beyond 5 m and round the side", () => {

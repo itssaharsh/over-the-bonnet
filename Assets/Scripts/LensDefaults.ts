@@ -68,12 +68,24 @@ export const LENS = {
   eyeMarkerFadeTo: 45,
   /**
    * The driver: a plain head and shoulders (the figure's proportions, for a person this tall) with the eye point on
-   * the front of the head, in the eye dot's yellow at this strength, so the dot still stands out on it. Not drawn
-   * while your head is nearer the eye point than driverHideDistance (in the seat you are the driver).
+   * the front of the head, in the eye dot's yellow at this strength, so the light eyes stand out on it. Not drawn
+   * while your head is nearer the eye point than driverHideDistance (in the seat you are the driver); the eye dot is
+   * drawn only then, as the place to walk to.
    */
   driverHeight: 170,
-  driverTint: 0.72,
+  driverTint: 0.46,
   driverHideDistance: 100,
+  /**
+   * The driver's two eyes: their middles this far apart (cm), exactly at the eye point's height, each this wide, tall
+   * and deep, with a pupil this wide, on a dark rim this much wider all round. White on the darker head (the display is
+   * additive: the dark rims and pupils are clear there, the white stays).
+   */
+  driverEyeSpacing: 10.8,
+  driverEyeSize: [6.6, 4, 1.6],
+  driverEyeRim: 0.7,
+  driverPupilSize: 2.8,
+  driverEyeColor: [1, 1, 1, 1],
+  driverPupilColor: [0.03, 0.04, 0.1, 1],
   /**
    * The stand-ins' front details (plain shapes, no part of the sight-line model; their sizes are the look shares in
    * VehicleConfig). Light and mid-toned only (the display is additive): the front face a tone under the bonnet's, so
@@ -119,6 +131,14 @@ export const LENS = {
   handleMaxLateral: 300,
   handleMinSeparation: 60,
   lineThickness: 0.8,
+  /**
+   * Seen from a head near the line, the line is seen end on, over the driver's face. It thins to lineThinnest as the
+   * head comes within lineThinBand (cm) of it, so at the flip it stays in the gap between the driver's eyes, and it
+   * starts lineEyeGap (cm) in front of the face.
+   */
+  lineThinBand: 15,
+  lineThinnest: 0.25,
+  lineEyeGap: 6,
   /** The sight line is always split at the head with at least this gap (cm), so its near piece sorts behind the text... */
   lineGapMin: 1,
   /** ...and leaves a gap of up to this many cm either side of the head... */
@@ -187,6 +207,11 @@ export const LENS = {
   summaryCardFrontGap: 5,
   /** Card centre this share of its distance below eye level (about 6 degrees). */
   summaryCardDropRatio: 0.1,
+  /** On the card: the two-year-old's two lines (largest) between these heights, the other rows between these (card cm). */
+  summaryHeadlineTop: 10.9,
+  summaryHeadlineBottom: 5.3,
+  summaryRowsTop: 5,
+  summaryRowsBottom: -8.8,
 
   /** Counts as sitting in the driver's seat: head this close (horizontally) to the published eye point... */
   seatRadius: 45,
@@ -252,7 +277,7 @@ export const LENS = {
   /** ...or this share of the head's height lower down, when that saves covering more than this (square degrees). */
   figurePlateLower: 0.6,
   figurePlateLowerCost: 5,
-  /** Covering the tag costs this many times what covering the side view does (square degrees); the place last used is kept unless another costs this much less. */
+  /** Covering the tag or the side view costs this many times what covering a label or the line does (square degrees); the place last used is kept unless another costs this much less. */
   figurePlateTagCost: 4,
   figurePlateKeep: 2,
   /** Back in the driver's seat: head this close to the driver's eye point in use, with a marker left. */
@@ -272,20 +297,21 @@ export const LENS = {
   seatLineHalfHeight: 3,
 
   /**
-   * The seat view's dressing (plain shapes, no part of the sight-line model), placed from the eye point in use, in
-   * degrees as seen from it. A dashboard strip: its top this far under the line of sight to the bonnet edge, all along
-   * it, this tall, at this distance (cm); it leaves a gap (this margin each side) where a figure shows over it and
-   * where a button stands in its way.
+   * The seat's dressing (plain shapes, no part of the sight-line model): one fixed place each, from the eye point and
+   * the bonnet edge in use, in degrees as seen from that eye. A dashboard strip: its top this far under the line of
+   * sight to the edge, all along it, this tall, at this distance (cm): a little beyond the seat sentence
+   * (seatLineDistance), so that and the buttons always stand in front of it.
    */
-  seatDashDistance: 62,
-  seatDashClear: 0.5,
+  seatDashDistance: 104,
+  seatDashClear: 0.6,
   seatDashHeight: 0.9,
   seatDashDepth: 3,
   seatGapMargin: 0.6,
   /**
-   * The top arc of a steering wheel, low and to the left of the figure's bearing: the rim's outside radius, its width
-   * and how far under level its top is (lower where the edge is lower), its right side this far left of the figure's
-   * bearing at least, or of the figure's own side and the margin; its distance in cm.
+   * The top arc of a steering wheel, low and to the left of straight ahead: the rim's outside radius, its width
+   * and how far under level its top is (lower where the edge is lower), its right side this far left of straight
+   * ahead; its distance in cm (near enough to stand clear of the body under it; it is drawn after the figure and before
+   * the buttons and writes no depth, so it never covers a button).
    */
   seatWheelRadius: 10,
   seatWheelRim: 1.3,
@@ -294,21 +320,19 @@ export const LENS = {
   seatWheelDistance: 50,
   /**
    * The two windscreen pillars: bearing of their foot (further out where an edge's end needs it: the pillar passes
-   * seatPillarEndClear outside it, and by as much as the figure stands to a side, clear of the sentence), leaning in by seatPillarLean over their
-   * length, from seatPillarFrom to seatPillarTo above level; this thick (cm), at the dashboard's distance.
+   * seatPillarEndClear outside it), leaning in by seatPillarLean over their length, from seatPillarFrom to seatPillarTo
+   * above level; this thick and at this distance (cm).
    */
-  seatPillarBearing: 25,
+  seatPillarBearing: 27.3,
   seatPillarEndClear: 2.2,
   seatPillarLean: 17,
   seatPillarFrom: -8,
   seatPillarTo: 16,
-  seatPillarThickness: 2,
+  seatPillarThickness: 3.4,
+  seatPillarDistance: 106,
   seatDashColor: [0.36, 0.48, 0.64, 1],
   seatWheelColor: [0.3, 0.41, 0.57, 1],
   seatPillarColor: [0.5, 0.62, 0.78, 1],
-  /** Half the width of the two seat buttons and half their heights (See through, then Save my eye), cm at seat scale. */
-  seatButtonHalfWidth: 3.5,
-  seatButtonHalfHeights: [2.25, 1.65],
 
   /** Slim upright ruler on the bonnet front, 1 m tall (ticks at 50 and 100 cm), so it stays under the eye and edge labels. */
   rulerHeight: 100,
@@ -349,24 +373,52 @@ export const LENS = {
   /**
    * Side view on the bonnet front, left of the sight line (cm in the tag's frame,
    * so it grows with the tag). It shows the eye and this far in front of the
-   * edge, then marks that the line runs on.
+   * edge, then marks that the line runs on; and this far behind the eye (the driver's head and the cab over it).
    */
   sideViewWidth: 30,
-  sideViewHeight: 14,
+  /** At most this tall: as tall as the roof needs, and at least as tall as someone this high (cm) needs. */
+  sideViewHeight: 15.6,
+  sideViewShowsUpTo: 155,
   sideViewAhead: 450,
+  sideViewBehind: 66,
   /** Heights are drawn this many times the horizontal scale (said in its caption). */
   sideViewHeightScale: 2,
   sideViewPad: 0.5,
-  /** Band along the top for the caption and the "line lands at" note. */
+  /** Band along the top, at its right, for the "side view" caption (the cab's roof is at its left). */
   sideViewCaptionBand: 1.6,
+  /**
+   * Under the drawing: this gap, then the child's answer in lines this tall, then its range (and sources) in lines this
+   * tall; with the answer on one line (while a figure is left, so the plate keeps off it) both as tall as the width allows.
+   */
+  sideViewNoteGap: 0.6,
+  sideViewHeadlineLine: 3.1,
+  sideViewNoteLine: 1.9,
+  sideViewHeadlineOneLine: 2.35,
+  sideViewNoteOneLine: 1.65,
   sideViewLine: 0.3,
   sideViewDot: 0.9,
-  sideViewYouBar: 0.5,
-  sideViewYouHead: 1.1,
-  sideViewAgeTick: 2.2,
+  /** You: a standing figure this wide, its head at least this big, or this share of its height. */
+  sideViewYouWidth: 1.9,
+  sideViewYouHead: 1.4,
+  sideViewYouHeadShare: 0.16,
+  sideViewAgeTick: 2,
   sideViewArrow: 0.9,
-  /** Stub of the bonnet top drawn back from the edge, as a share of the eye's distance. */
-  sideViewBonnetShare: 0.3,
+  /**
+   * The vehicle's outline: its lines this thick (the nose's, behind the edge post, this thick), its colour and its
+   * fill's; the front wheel is drawn round, this many times its true width, in its own colour.
+   */
+  sideViewOutline: 0.28,
+  sideViewNose: 0.75,
+  sideViewOutlineColor: [0.72, 0.84, 0.97, 1],
+  sideViewBodyColor: [0.4, 0.62, 0.95, 0.32],
+  sideViewWheelScale: 1.25,
+  sideViewWheelColor: [0.46, 0.6, 0.8, 1],
+  /** The driver's head: this big, its front on the eye point; the two eyes' middles (from the head's, towards the edge), each this wide and tall, and the pupils. */
+  sideViewHead: 2.5,
+  sideViewEyeAt: [-0.06, 0.78],
+  sideViewEye: [0.78, 0.78],
+  sideViewPupil: 0.38,
+  sideViewPupilAhead: 0.12,
   sideViewHiddenAlpha: 0.12,
   /** Drawn over the side view's plate (15), under its texts (20). */
   sideViewHiddenOrder: 17,
@@ -376,7 +428,7 @@ export const LENS = {
    */
   sideViewLabelWidth: 6,
   sideViewLabelHeight: 1.8,
-  sideViewLabelGap: 0.3,
+  sideViewLabelGap: 0.2,
   sideViewYouTextWidth: 2.3,
   sideViewAgeTextWidth: 3.6,
 

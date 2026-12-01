@@ -24,7 +24,7 @@ import {LENS, LENS_VERSION} from "./LensDefaults"
 import {OverlayVisuals} from "./OverlayVisuals"
 import {actingHand, findDescendant, handTracked, toP3, toVec3, yawTowards} from "./SceneUtil"
 import {SeatDressing} from "./SeatDressing"
-import {SideViewDiagram} from "./SideViewDiagram"
+import {SideShape, SideViewDiagram} from "./SideViewDiagram"
 import {
   DistanceRange,
   evaluate,
@@ -380,7 +380,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       if (noAnswer) {
         this.visuals.hideSightLine()
       } else {
-        this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap, toVec3(e.edgePoint))
+        // ...and thinner the nearer the line passes, so that, seen end on at the flip, it stays between the driver's eyes.
+        const thin = Math.max(0, Math.min(1, miss / LENS.lineThinBand))
+        const thickness = LENS.lineThinnest + (LENS.lineThickness - LENS.lineThinnest) * thin
+        this.visuals.setSightLine(toVec3(e.lineStart), toVec3(e.lineEnd), head, gap, toVec3(e.edgePoint), thickness)
       }
       this.visuals.setHiddenStrip(e.stripCorners.map((c) => toVec3(c)))
       // Metre marks on the strip; their labels stand a little to the wearer's right, clear of the line.
@@ -407,10 +410,10 @@ export class OverTheBonnetMain extends BaseScriptComponent {
         : `your head ${formatHeightM(e.headHeight)} m\nhidden below ${formatHeightM(e.lineHeightAtHead)} m here\n${srcs}`
       this.labels.setTagState(e.state, numbers)
       if (this.sideView) {
-        // Where the drawn line lands is the ground's hidden distance: its range goes beside it.
-        const landRange = this.eyeRange(v, e.edgePoint.y - LENS.groundY, e.eyeDistance, 0)
-        const landNote = landRange ? `${formatRangeM(landRange)} across eye heights, ${v.driverEyeHeightLow.source}` : ""
-        this.sideView.draw(e, LENS.groundY, CHILD_AGE_2.value, e.hidden ? HIDDEN_COLOR : SEEN_COLOR, landNote)
+        // Under it, the answer the wearer came for: how far out a standing two-year-old is hidden, as on the summary card.
+        const child = this.childAnswer(v, eye, ends)
+        const color = e.hidden ? HIDDEN_COLOR : SEEN_COLOR
+        this.sideView.draw(e, LENS.groundY, CHILD_AGE_2.value, color, child.headline, child.note, this.sideShape(v))
       }
     } else {
       this.labels.setMyHeightLabel(vec3.zero(), "", head, false)
@@ -420,7 +423,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.labels.setTagYou(this.markerBase !== null)
     this.labels.setTagNext(this.markerBase ? "Now sit in the driver's seat and look for it." : "")
     this.updateMarker(head, eye, ends)
-    this.updateSeatDressing(eye, ahead, ends)
+    this.updateSeatDressing(head, eye, ahead, ends)
 
     // Save my eye: appears when you sit in the seat (placed once, then it stays put): half size, low and to
     // the right of the bearing to the marker, off the marker, the bonnet edge and the seat line.
@@ -467,30 +470,15 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.setSeeThroughVisible(this.seatView)
   }
 
-  /** The seat view's dressing: there only then, clear of the edge, the figure where it shows, the buttons and the sentence. */
-  private updateSeatDressing(eye: vec3, ahead: vec3, ends: vec3[]): void {
+  /** The seat's dressing: there while the head is at the eye point in use (with a figure left or without), each part in its one place. */
+  private updateSeatDressing(head: vec3, eye: vec3, ahead: vec3, ends: vec3[]): void {
     if (!this.seatDressing) {
       return
     }
-    this.seatDressing.show(this.seatView)
-    if (this.seatView && this.markerBase) {
-      const top = this.markerBase.add(new vec3(0, this.markerHeight, 0))
-      const buttons = [LENS.seeThroughDrop, LENS.saveButtonDrop].map((drop) => this.seatButtonPose(eye, drop).pos)
-      const half = this.visuals.figureHalfWidth(this.markerHeight, this.markerHeight)
-      // The sentence's plate and the hint's (there only while the button is held, but the pillars keep their place).
-      const signs: vec3[] = []
-      for (const [text, halfHeight] of [
-        [this.labels.seatLine, LENS.seatLineHalfHeight],
-        [this.labels.seeThroughHint, LENS.seeThroughHintHalfHeight],
-      ] as [Text, number][]) {
-        const w = LENS.seatLineHalfWidth + LENS.labelBackgroundMargin
-        const h = halfHeight + LENS.labelBackgroundMargin
-        const t = text.getSceneObject().getTransform().getWorldTransform()
-        for (const [x, y] of [[-w, -h], [-w, h], [w, -h], [w, h]]) {
-          signs.push(t.multiplyPoint(new vec3(x, y, 0)))
-        }
-      }
-      this.seatDressing.place(eye, ahead, ends, top, half, buttons, signs)
+    const atSeat = head.distance(eye) <= LENS.seatReturnRadius
+    this.seatDressing.show(atSeat)
+    if (atSeat) {
+      this.seatDressing.place(eye, ahead, ends)
     }
   }
 
@@ -586,30 +574,82 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     const s = straightAhead(toP3(eye), toP3(ends[0]), toP3(ends[1]), LENS.groundY)
     const srcs = this.lineSources(v)
     const edgeSrc = this.edgeSetByYou ? SET_BY_YOU : v.bonnetEdgeHeight.source
-    const rows: string[] = [`Worked out live from the points: ${srcs}`]
+    let headline = ""
+    const rows: string[] = []
     for (let i = 0; i < SUMMARY_ROWS.length; i++) {
       const r = SUMMARY_ROWS[i]
       const what = r.label ? r.label : `something ${formatHeightM(r.height)} m tall`
-      const label = r.heightSource ? `${what} (${formatHeightM(r.height)} m, ${r.heightSource})` : what
+      // The first row (the two-year-old) is the card's large one, on two lines.
+      const first = i === 0
+      const label = r.heightSource
+        ? `${what}${first ? "\n" : " "}(${formatHeightM(r.height)} m, ${r.heightSource})`
+        : what
       const value = values[i]
+      const add = (row: string): void => {
+        if (first) {
+          headline = row
+        } else {
+          rows.push(row)
+        }
+      }
       if (value === null) {
-        rows.push(`${label}: never fully hidden`)
+        add(`${label}: never fully hidden`)
         rows.push(`    (taller than the ${formatHeightM(s.edgeHeight)} m bonnet edge, ${edgeSrc})`)
       } else if (!isFinite(value)) {
-        rows.push(`${label}: hidden at any distance`)
+        add(`${label}: hidden at any distance`)
         rows.push(`    (the bonnet edge is above the eye)`)
       } else {
-        rows.push(`${label}: ${formatDistanceM(value)} m`)
+        add(`${label}: ${formatDistanceM(value)} m`)
         const range = r.showRange ? this.eyeRange(v, s.edgeHeight, s.eyeToEdge, r.height) : null
         if (range) {
           rows.push(`    (${this.rangeNote(v, range)})`)
         }
       }
     }
-    rows.push("")
+    rows.push(`Worked out live from the points: ${srcs}`)
     rows.push("Geometry only: it does not replace looking.")
-    this.lastSummaryRows = rows
-    this.summary.setContent(`${v.label}: hidden in front of the bonnet edge`, rows)
+    this.lastSummaryRows = headline.split("\n").concat(rows)
+    this.summary.setContent(`${v.label}: hidden in front of the bonnet edge`, rows, headline)
+  }
+
+  /** The stand-in's proportions seen from the side (the shape StandInBuilder gives it), for the side view's outline. */
+  private sideShape(v: VehicleSpec): SideShape {
+    const s = v.shape
+    return {
+      roof: v.bodyHeight.value,
+      screenBase: v.eyeToEdge.value * s.windscreenBaseOfEyeToEdge,
+      screenRun: (v.bodyHeight.value - v.bonnetEdgeHeight.value) * s.windscreenRunOfCabHeight,
+      wheelX: (v.bodyLength.value - v.wheelbase.value) * s.frontOverhangShare,
+      wheelRadius: v.bodyHeight.value * s.wheelRadiusOfHeight,
+    }
+  }
+
+  /**
+   * The lines under the side view: how far out a standing two-year-old is hidden, worked out as the summary card does
+   * (straight ahead, from the points in use), its range across the published eye heights, and, with a point set by
+   * you, the sources as the card writes them. On two lines each, so they are large; on one while a figure is left.
+   */
+  private childAnswer(v: VehicleSpec, eye: vec3, ends: vec3[]): {headline: string; note: string} {
+    const height = CHILD_AGE_2.value
+    const value = summarize(toP3(eye), toP3(ends[0]), toP3(ends[1]), LENS.groundY, [height])[0]
+    const s = straightAhead(toP3(eye), toP3(ends[0]), toP3(ends[1]), LENS.groundY)
+    const br = this.markerBase ? " " : "\n"
+    let headline = `a two-year-old is never${br}fully hidden here`
+    const notes: string[] = []
+    if (value !== null && !isFinite(value)) {
+      headline = `a two-year-old is hidden${br}at any distance`
+      notes.push("(the bonnet edge is above the eye)")
+    } else if (value !== null) {
+      headline = `a two-year-old is hidden${br}out to ${formatDistanceM(value)} m`
+      const range = this.eyeRange(v, s.edgeHeight, s.eyeToEdge, height)
+      if (range) {
+        notes.push(`(${this.rangeNote(v, range)})`.replace(" eye heights", br + "eye heights"))
+      }
+    }
+    if (this.eyeSaved || this.edgeSetByYou) {
+      notes.push(this.lineSources(v))
+    }
+    return {headline: headline, note: notes.join("\n")}
   }
 
   // ---------------- placement helpers ----------------
@@ -800,18 +840,22 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const roof = LENS.groundY + v.bodyHeight.value + LENS.eyeLabelClearance
       lift = Math.max(lift, roof + (LENS.eyeLabelHalfHeight + LENS.labelBackgroundMargin) * scale - eye.y)
     }
-    // Left of the dot as seen from the head: the sight line, seen from the head, runs straight up or
-    // down through the dot, so the label never crosses it. The stalk rises straight up from the dot to the
-    // label's bottom (inside the sight line's own path as seen, so it crosses nothing either). Its plate ends clear
-    // of the driver's head too.
+    // Left of the eye point as seen from the head: the sight line, seen from the head, runs straight up or
+    // down through it, so the label never crosses it. The stalk rises from the top of the driver's head (off the eyes)
+    // to the label's bottom (inside the sight line's own path as seen, so it crosses nothing either). Its plate ends
+    // clear of the driver's head too.
     const ke = Math.min(LENS.labelMaxScale, Math.max(1, head.distance(eye) / LENS.labelReadDistance))
     const right = this.rightAsSeen(head, eye)
     const driverHalf = this.visuals.figureHeadSize(LENS.driverHeight) / 2
     const gap = Math.max(LENS.labelLineGap * ke, driverHalf + 2 * LENS.labelBackgroundMargin * ke)
     const pos = eye.add(new vec3(0, lift, 0)).sub(right.uniformScale(LENS.eyeLabelHalfWidth * ke + gap))
     this.labels.setEyeLabel(pos, text, head)
-    const raised = lift > LENS.eyeLabelLift + 3
-    this.visuals.setEyeStalk(eye, eye.add(new vec3(0, lift - LENS.eyeLabelHalfHeight * ke, 0)), raised)
+    const stalkTop = lift - LENS.eyeLabelHalfHeight * ke
+    const crown = head.distance(eye) > LENS.driverHideDistance ? driverHalf : 0
+    const ahead = this.vehicleAnchor.getTransform().getWorldRotation().multiplyVec3(vec3.forward())
+    const foot = eye.add(new vec3(0, crown, 0)).sub(ahead.uniformScale(crown))
+    const raised = lift > LENS.eyeLabelLift + 3 && stalkTop > crown
+    this.visuals.setEyeStalk(foot, eye.add(new vec3(0, stalkTop, 0)), raised)
   }
 
   /** The edge label's size factor: the tag's size law (same apparent size as the tag's numbers), larger cap. */
@@ -942,8 +986,9 @@ export class OverTheBonnetMain extends BaseScriptComponent {
       const row = T + LENS.summaryButtonGap + LENS.summaryButtonHeight
       covered.push({box: box(tag, -LENS.tagHalfWidth - m, LENS.tagHalfWidth + m, -row, T), cost: LENS.figurePlateTagCost})
       const sx = -(LENS.tagHalfWidth + 2 * LENS.tagLineGap)
-      const sy = T - LENS.sideViewHeight - 2 * LENS.sideViewCaptionBand - 1
-      covered.push({box: box(tag, sx - LENS.sideViewWidth - m, sx + m, sy - m, T + m), cost: 1})
+      const sy = T - (this.sideView ? this.sideView.height() : LENS.sideViewHeight)
+      // (the child's answer stands in it)
+      covered.push({box: box(tag, sx - LENS.sideViewWidth - m, sx + m, sy, T + m), cost: LENS.figurePlateTagCost})
       covered.push({box: [line[0] - 0.5, line[1] + 0.5, -90, line[3]], cost: 1})
     }
     for (const [text, hw, hh] of [
