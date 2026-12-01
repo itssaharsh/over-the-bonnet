@@ -36,6 +36,16 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 - Plan: the Devpost Learn skill pack (its plan-lens skill, in `.agents/skills/plan-lens/`) produced [devpost/design-brief.md](devpost/design-brief.md) (approved; later approved changes are listed at its end). Every number's source is in [devpost/sources.md](devpost/sources.md).
 - Build: one person with a coding agent, using Snap's CLAD plugin (ls-clad 1.1.0) and the Lens Studio MCP server. Scene edits, compiles, camera moves, hand simulation, captures and LEAF runs all went through the MCP.
 - Interaction: Spectacles Interaction Kit and UI Kit.
+- CLAD skills used, as named in the plugin, and the Lens Studio MCP tools they called:
+
+| CLAD skill | What it was used for here | MCP tools it called | Where the result is |
+|---|---|---|---|
+| `specs-project-init`, `specs-leaf-install-packages` | Check the Specs template project; install LEAF 2.0.2 after LEAF 4.0 failed to compile against the template's Interaction Kit | `ExecuteEditorCode`, `RecompileTypeScriptTool` | `Packages/`, `Assets/Tests/LeafIndex.ts` |
+| `specs-build-ui`, `editor-api` | Scene-authored buttons, plates and labels; wiring every script input; the Lens name and icon | `scene-graphql`, `asset-graphql`, `ExecuteEditorCode` | `Assets/Scene.scene`, `Assets/Scripts/*UI.ts` |
+| `verify-preview`, `specs-preview-interaction` | The look-and-fix loop after every change: move the head, pinch and drag, read the runtime scene, read the console | `MovePreviewCamera`, `PreviewInteractTool`, `InjectPreviewGesture`, `QueryRuntimeSceneTool`, `RunAndCollectLogsTool`, `PreviewPanelTool` | `devpost/images/` (every frame is a preview capture) |
+| `specs-leaf-write-scenarios`, `specs-leaf-run-in-preview` | One scenario per done criterion and per bug; every run on the final build of its round | `list_leaf_scenarios`, `run_leaf_scenario` | `Assets/Tests/`, `tests/leaf-results.md` |
+
+  One example of that loop: `run_leaf_scenario` on the handle-drag scenario failed once; twenty counted runs through the MCP gave 4 of 10, then a per-frame log of the handle showed it swinging away from the hand at low frame rates; after the fix it was 10 of 10.
 - Pre-existing work: the project started from Lens Studio's Specs Base Template, with its Spectacles Interaction Kit 0.18 and Spectacles UI Kit packages, plus the LEAF 2.0.2 package for the tests. Nothing else existed before the submission period: every file in `Assets/Scripts/`, `Assets/Tests/`, `Assets/OverTheBonnet/`, `tests/`, `tools/` and `devpost/` was written for this entry, from 29 November 2026.
 - Video: real-time screen recordings of the Lens Studio preview while the camera, pinches and a handle drag were sent through the MCP. The narration is a synthetic voice: Piper `en_US-ljspeech-high`, trained on the LJ Speech dataset, which its model card lists as public domain.
 - The figure is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag. "See through the bonnet" only swaps the bonnet's material while it is held, and says "Not what the driver sees".
@@ -106,6 +116,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 - "Your head" is the height of the glasses, which sit at the eyes. The top of a real head is higher, so close to the line a head the Lens calls hidden may show its top.
 - The eye point sits on the vehicle's centreline, not offset to a driver's seat. The model is a side-on section and ignores that offset. The vehicle's sides, wings and pillars are not modelled either.
 - The floor is taken as 1.50 m below where the head starts, which is how the Lens Studio preview begins. Finding the floor on glasses is not built.
+- The plates behind the text are dark, and a Spectacles display adds light: on glasses a dark plate will not darken what is behind it. The contrast figures here were measured in the preview's grey room only.
 - It is geometry, not a safety system. It does not replace looking.
 
 ## File map

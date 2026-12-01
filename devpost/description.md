@@ -1,6 +1,6 @@
 ## What it does
 
-Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
+Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. It runs in the Lens Studio preview on two life-size stand-in vehicles; it has not run on glasses or beside a real car. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
 I stand in front of a vehicle and crouch to a two-year-old's height. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a plain child-sized figure standing at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation. Holding one button makes the bonnet see-through for a moment: the figure was there all along.
 
@@ -44,7 +44,7 @@ The reviews below were run by AI agents acting as judges. No person other than m
 - An AI review agent I ran as a mock judge found that the word HIDDEN, the one the Lens turns on, could not be read against the stand-in's glass (about 1:1 contrast). It now sits on a plate at about 4.9:1.
 - Past the end of the bonnet the Lens used to say SEEN, as my brief first asked. The AI reviews showed that was a false all-clear, because the vehicle's sides are not modelled. It now says SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet edge, and "NOT CHECKED HERE" beyond that. I rewrote that criterion in the brief.
 - The AI reviews said the payoff could not be seen: from the seat, "hidden" was an empty bonnet and the hidden thing was a pole. The marker is now a small figure, and one held button shows it behind the bonnet.
-- A test that failed one time in four turned out to be a real fault: at low frame rates a dragged handle swung away from the hand. Counting runs found it; "cause not proven" would have hidden it.
+- A test that failed once, and then passed only 4 times in 10 when I counted, turned out to be a real fault: at low frame rates a dragged handle swung away from the hand. Counting runs found it; "cause not proven" would have hidden it.
 - LEAF 4.0 did not compile against the template's Interaction Kit 0.18; LEAF 2.0.2 did.
 - Lens Studio crashed when several scripts changed at once, so I changed them one at a time.
 
