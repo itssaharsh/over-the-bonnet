@@ -65,7 +65,7 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
 | Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
 
-Scenarios 1 to 10 are the ten done criteria in the design brief. The bugs came from a sweep of every path with the console read after each, and from a judge panel's review (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
+Scenarios 1 to 10 are done criteria 1 to 10 in the design brief (eight written before the build, 9 and 10 added on 29 November); criterion 11, added on 1 December, is the see-through scenario. The bugs came from a sweep of every path with the console read after each, and from reviews by AI agents that I ran as mock judges (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
 
 Scenario 5 follows done criterion 5 as rewritten on 1 December. The tag reads SEEN or HIDDEN wherever the driver's line of sight to your head crosses the bonnet's front edge. Where that line passes beside the end of the edge, it reads "NOT CHECKED HERE", because the vehicle's sides are not modelled and a SEEN there would be a false all-clear. The maths test checks this boundary at 16,920 head positions.
 
@@ -95,6 +95,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 
 ## Not proven
 
+- No person other than me has tried it. Every "review" mentioned here or in `devpost/` was run by AI agents acting as judges, not by people.
 - It has never run on Spectacles. Carrying the saved eye point from the seat to the bonnet depends on tracking that the preview makes perfect.
 - Real hands are untested. The reach and lost-hand checks use LEAF's simulated arm in the preview.
 - The Lens size and its frame rate on Spectacles were not measured. `Assets/` is 2.3 MB and `Packages/` 4.1 MB on disk; the limit for a Spectacles Lens is 25 MB.

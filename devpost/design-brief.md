@@ -78,6 +78,7 @@ Each one can be checked in Lens Studio's preview.
 - Vehicle and publisher names stay out of the Lens itself (the video must not show third-party trademarks); they are in `devpost/sources.md`.
 
 ## Changes I approved after the first review (29 November)
+The first review was also run by AI agents acting as judges; I approved the changes below.
 - The driver's-seat return: after crouching in front, I pinch to leave a marker at my head height where I stand. Then I go back to the driver's seat and look: the bonnet hides the marker, and the Lens says so from the same calculation. A marker left at full adult height stays in sight. So I play the child and then the driver, alone.
 - The Lens starts with the large pickup already in place, so the main moment is reachable in about ten seconds with no setup. Switching vehicle is one pinch.
 - Plain words: the tag reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat"; the first thing I read says what to do (walk to the front and crouch).
@@ -87,8 +88,8 @@ Each one can be checked in Lens Studio's preview.
 - Less clutter: no label crosses another or the sight line in the main views.
 - New done criteria: 9. With a marker left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat shows the marker hidden behind the bonnet and the Lens says it is hidden; a marker left at 150 cm is in sight and the Lens says so. 10. On first launch, with no pinch at all, walking to 1 m in front of the large pickup and sinking to the two-year-old mark shows HIDDEN.
 
-## Changes made after the judge-panel reviews (30 November to 3 December)
-Each change answers a finding that several reviewers shared. One change at a time, with the LEAF scenarios rerun after each.
+## Changes made after AI reviews (30 November to 3 December)
+The reviews were run by AI agents acting as judges, not by people. Each change answers a finding that several of them shared. One change at a time, with the LEAF scenarios rerun after each.
 - The tag sits on a plate so HIDDEN and SEEN can be read; the side view and the eye, edge and age-2 labels sit on plates too.
 - Done criterion 5 was rewritten (see above): the tag gives SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet's front edge, and NOT CHECKED HERE beyond its ends.
 - The marker left by "Leave my height here" is a plain figure as tall as my head, not a pole, so what is hidden reads as a small person.

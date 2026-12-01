@@ -32,6 +32,8 @@ Every vehicle number sits in one config file with its source number. None of the
 
 ## What I learned
 
+The reviews below were run by AI agents acting as judges. No person other than me has tried the Lens.
+
 - I had no taped measurements of a real vehicle, so both stand-ins use only published figures, each labelled with its source, and the typical ones are marked as typical.
 - Working the numbers showed that a 75 cm bonnet (Source 7) never fully hides a standing two-year-old. I changed the story instead of forcing it.
 - The hidden distance depends strongly on the driver's eye height, so the Lens shows a range across the published eye heights, not one bare number.
@@ -39,9 +41,9 @@ Every vehicle number sits in one config file with its source number. None of the
 - From the seat, the first bonnet was slightly see-through and a floating label gave the marker away. The bonnet is now solid from the seat and the marker is hidden by the bonnet itself, not by a script.
 - A sweep of every path found four faults the ten criteria had missed: handles with no limits, a "no end m" label, a Save my eye that could not be redone, and a pinch that still counted after the hand was lost. Each now has its own LEAF scenario.
 - The reach check failed after a layout change. The cause was in the test, not the Lens: the first reach of a newly made simulated arm fails on any button.
-- A review found that the word HIDDEN, the one the Lens turns on, could not be read against the stand-in's glass (about 1:1 contrast). It now sits on a plate at about 4.9:1.
-- Past the end of the bonnet the Lens used to say SEEN, as my brief first asked. A review showed that was a false all-clear, because the vehicle's sides are not modelled. It now says SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet edge, and "NOT CHECKED HERE" beyond that. I rewrote that criterion in the brief.
-- Reviewers said the payoff could not be seen: from the seat, "hidden" was an empty bonnet and the hidden thing was a pole. The marker is now a small figure, and one held button shows it behind the bonnet.
+- An AI review agent I ran as a mock judge found that the word HIDDEN, the one the Lens turns on, could not be read against the stand-in's glass (about 1:1 contrast). It now sits on a plate at about 4.9:1.
+- Past the end of the bonnet the Lens used to say SEEN, as my brief first asked. The AI reviews showed that was a false all-clear, because the vehicle's sides are not modelled. It now says SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet edge, and "NOT CHECKED HERE" beyond that. I rewrote that criterion in the brief.
+- The AI reviews said the payoff could not be seen: from the seat, "hidden" was an empty bonnet and the hidden thing was a pole. The marker is now a small figure, and one held button shows it behind the bonnet.
 - A test that failed one time in four turned out to be a real fault: at low frame rates a dragged handle swung away from the hand. Counting runs found it; "cause not proven" would have hidden it.
 - LEAF 4.0 did not compile against the template's Interaction Kit 0.18; LEAF 2.0.2 did.
 - Lens Studio crashed when several scripts changed at once, so I changed them one at a time.
