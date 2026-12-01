@@ -5,7 +5,7 @@ import {LeafHandInteractor} from "Leaf.lspkg/Interactors/interactor/LeafTwoHandI
 import {sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {SIK} from "SpectaclesInteractionKit.lspkg/SIK"
 import {LENS} from "../Scripts/LensDefaults"
-import {bonnetFace, enabled, freshStart, inFrontOfEdge, main, setHead, text} from "./OtbLeafHelpers"
+import {bonnetFace, enabled, freshStart, idleHandAway, inFrontOfEdge, main, setHead, text} from "./OtbLeafHelpers"
 
 /**
  * Lost hand mid-pinch. LEAF's simulated right hand (SIK's own right-hand
@@ -19,6 +19,7 @@ import {bonnetFace, enabled, freshStart, inFrontOfEdge, main, setHead, text} fro
 export class OtbHandLostPinch extends Scenario {
   async run(): Promise<void> {
     await freshStart()
+    await idleHandAway()
     const head = inFrontOfEdge(0, 87.1, 100)
     await setHead(head, bonnetFace())
     const right = LeafHandInteractor.get("right")

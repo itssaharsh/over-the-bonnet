@@ -2,14 +2,14 @@
 
 A Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood). One published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
-With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a marker at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone. Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2); here you are the cone, and the answer is for your own height where you stand.
+With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a child-sized figure standing at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone. Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2); here you are the cone, and the answer is for your own height where you stand.
 
 ![Large pickup, head at a two-year-old's height, tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg)
 *Crouched 1 m in front of the large pickup. Every image here is a real Lens Studio preview frame. No glasses were used.*
 
-| From the driver's seat, the 0.87 m marker is behind the bonnet | A 1.50 m marker in the same spot shows its top 44 cm |
-|---|---|
-| ![From the seat: the marker left at 0.87 m is hidden behind the bonnet](devpost/images/05-from-the-seat-marker-hidden.jpg) | ![From the seat: the top of a marker left at 1.50 m shows above the bonnet edge](devpost/images/06-from-the-seat-tall-marker-seen.jpg) |
+| From the driver's seat: the figure left at 0.87 m is behind the bonnet | Hold "See through the bonnet": it was there all along | A figure left at 1.50 m shows its top 44 cm |
+|---|---|---|
+| ![From the seat: nothing shows over the bonnet, and the Lens says the 0.87 m figure is hidden](devpost/images/05-from-the-seat-marker-hidden.jpg) | ![From the seat with the bonnet made see-through: a small figure stands 1 m in front](devpost/images/05b-from-the-seat-see-through.jpg) | ![From the seat: the head and shoulders of a 1.50 m figure show above the bonnet edge](devpost/images/06-from-the-seat-tall-marker-seen.jpg) |
 
 **Finding (a model built from published figures, not a measurement of one vehicle):**
 - **Large pickup:** a standing two-year-old (0.87 m, Source 8) is hidden for about 2.8 m in front of the bonnet edge, and between 2.1 m and 4.7 m across the published driver eye heights (Sources 1, 5, 6).
@@ -25,9 +25,9 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
 3. The large pickup is already in place. Walk forward to about 1 m in front of the bonnet. The tag reads SEEN from the driver's seat.
 4. Hold Q down to the "age 2" mark on the ruler. The tag flips to HIDDEN, and the side view shows the sight line passing over your head.
-5. Pinch **Leave my height here**.
-6. Walk forward through the stand-in to the driver's eye point (the yellow dot) and look ahead. The marker is behind the bonnet, and the line above the edge says so.
-7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the marker now shows.
+5. Pinch **Leave my height here**. A plain figure as tall as your head is left standing there.
+6. Walk forward through the stand-in to the driver's eye point (the yellow dot) and look ahead. The figure is behind the bonnet, and the line above the edge says so. Press and hold **See through the bonnet** to see it standing there; let go and the bonnet is solid again.
+7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the figure now shows.
 8. Back in front, at the age-2 height, walk away with S. The tag flips to SEEN about 2.8 m from the edge.
 9. Drag a bonnet-edge handle, pinch **Summary**, then **Switch vehicle** for the mid-size hatchback.
 
@@ -38,11 +38,11 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 - Interaction: Spectacles Interaction Kit and UI Kit.
 - Pre-existing work: the project started from Lens Studio's Specs Base Template, with its Spectacles Interaction Kit 0.18 and Spectacles UI Kit packages, plus the LEAF 2.0.2 package for the tests. Nothing else existed before the submission period: every file in `Assets/Scripts/`, `Assets/Tests/`, `Assets/OverTheBonnet/`, `tests/`, `tools/` and `devpost/` was written for this entry, from 29 November 2026.
 - Video: real-time screen recordings of the Lens Studio preview while the camera, pinches and a handle drag were sent through the MCP. The narration is a synthetic voice: Piper `en_US-ljspeech-high`, trained on the LJ Speech dataset, which its model card lists as public domain.
-- The marker is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag.
+- The figure is hidden by the bonnet itself (the depth buffer), not by a script. The sentence above the edge comes from the same sight-line calculation as the tag. "See through the bonnet" only swaps the bonnet's material while it is held, and says "Not what the driver sees".
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 7, 1 December). All 17 have a PASSED line on this build, 16 at the first attempt.
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 8, 1 December). 18 of 18 pass, all at the first attempt.
 
 | Scenario | What it checks | Result |
 |---|---|---|
@@ -52,15 +52,16 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | 4 | Backing away flips at the my-height mark (282 cm) | pass |
 | 5 | Stepping sideways at 0.87 m: still HIDDEN 1.10 m from the centre, "NOT CHECKED HERE" at 1.60 m, a real answer again in front | pass |
 | 6 | Hatchback flips only below the sight line (57.6 cm at 1 m) | pass |
-| 7 | Dragging a handle updates the line, strip and numbers | pass at the second attempt |
+| 7 | Dragging a handle updates the line, strip and numbers | pass |
 | 8 | Summary numbers | pass |
-| 9 | From the seat: 0.87 m marker hidden, 1.50 m marker seen | pass |
+| 9 | From the seat: the 0.87 m figure hidden, the 1.50 m figure's top seen; the figure measures 87.1 cm and 150.0 cm | pass |
 | 10 | First launch, no pinch: crouching in front shows HIDDEN | pass |
 | Reach | LEAF's simulated arm reaches **Leave my height here** (crouched) and **Summary** (standing) | pass |
 | Bug: handle limits | A dragged handle stops at sensible limits (it could go under the floor or above the eye) | pass |
 | Bug: "no end" text | An edge above the eye reads "hidden at any distance" | pass |
 | Bug: save eye again | Save my eye can be used a second time | pass |
 | Bug: seat after a drag | From the seat, the sentence and the picture agree after the edge is dragged | pass |
+| See through the bonnet | In the seat, holding the button makes the bonnet see-through and shows a hint; letting go makes it solid; the sentence never changes | pass |
 | Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
 | Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
 
@@ -68,7 +69,17 @@ Scenarios 1 to 10 are the ten done criteria in the design brief. The bugs came f
 
 Scenario 5 follows done criterion 5 as rewritten on 1 December. The tag reads SEEN or HIDDEN wherever the driver's line of sight to your head crosses the bonnet's front edge. Where that line passes beside the end of the edge, it reads "NOT CHECKED HERE", because the vehicle's sides are not modelled and a SEEN there would be a false all-clear. The maths test checks this boundary at 16,920 head positions.
 
-The two lost-hand scenarios are the weak spot. In Run 5 the drag one failed first on a timing race in the test, which was then fixed, and the pinch one failed once (the "Raise your hand" hint did not show within 3 seconds) and then passed five times in a row. Both passed at the first attempt in Runs 6 and 7, but the cause of the pinch failure is not proven, so treat it as intermittent. In Run 7 the handle-drag scenario failed its first attempt (after a 10 cm upward drag the sight line read 0.02 cm lower, not higher) and then passed three times unchanged; the preview was running 1.3 to 3 times slower than in Run 6, and the cause is not proven either. Full log of all seven runs: [tests/leaf-results.md](tests/leaf-results.md).
+Two scenarios had failed now and then in earlier runs, so each was run ten times at normal preview speed and ten times with the preview slowed (300 ms of extra work a frame):
+
+| Scenario | Normal | Slowed |
+|---|---|---|
+| Handle drag, Lens and test as they were | 4 of 10 | 0 of 10 |
+| Handle drag, Lens fixed | 10 of 10 | 0 of 10 |
+| Handle drag, Lens fixed and the test waits for the handle to settle | 10 of 10 | 10 of 10 |
+| Hand lost mid-pinch, test as it was | 0 of 10 | 0 of 10 |
+| Hand lost mid-pinch, test fixed | 10 of 10 | 10 of 10 |
+
+The handle drag was a real fault in the Lens: at low frame rates the Interaction Kit's smoothing of a far drag overshoots, so a held handle swung along the hand's ray while the hand stood still. The handle now follows the hand's own point. The test also allowed a fixed 600 ms, too short for a slow preview. The lost-hand failures were the test's alone: LEAF's idle left hand was still in view, and the Lens rightly asks for a hand only when neither is tracked. Full log of all eight runs: [tests/leaf-results.md](tests/leaf-results.md).
 
 To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
@@ -98,7 +109,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 ## File map
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
-- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the seven LEAF runs)
-- `devpost/`: brief, sources, description, `images/` (fourteen preview frames)
+- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbSeatSeeThrough.ts`, `OtbLeafHelpers.ts`
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the eight LEAF runs)
+- `devpost/`: brief, sources, description, `images/` (sixteen preview frames)
 - `tools/make_icon.py`: draws the Lens icon from plain shapes

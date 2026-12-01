@@ -7,7 +7,8 @@
  * the two-year-old label, the first line shown at launch ("What can't
  * the driver see? Walk to the front and crouch."), the tag's added line once
  * a marker is left, the marker's height label (depth-tested, so the bonnet
- * hides it with the marker), and the line seen from the driver's seat. Labels
+ * hides it with the marker), the line seen from the driver's seat, and "Not what
+ * the driver sees" while the bonnet is seen through. Labels
  * that float in the world turn to face the wearer (yaw only). The tag's texts
  * stand on one grey plate (TagPlate, authored under StateTag; its rounded mesh
  * is built here), a darker shade of the floating text's backgrounds.
@@ -71,13 +72,17 @@ export class BonnetLabelsUI extends BaseScriptComponent {
   @input
   tagNext: Text
 
-  /** The marker's height ("0.87 m") beside its cap. Depth-tested and drawn after the stand-in, so the bonnet hides it too. */
+  /** The marker's height ("0.87 m") beside its head. Depth-tested and drawn after the stand-in, so the bonnet hides it too. */
   @input
   markerLabel: Text
 
   /** From the driver's seat: whether the marker is hidden, how much shows, how far it stands. */
   @input
   seatLine: Text
+
+  /** "Not what the driver sees", while "See through the bonnet" is held. */
+  @input
+  seeThroughHint: Text
 
   /** The first line's own text (the label also carries the lost-hand hint). */
   private introText = ""
@@ -93,7 +98,7 @@ export class BonnetLabelsUI extends BaseScriptComponent {
     // Floating text gets a grey background, like the UI Kit buttons; the eye, edge and age-2 labels, which
     // stand on the stand-in's glass, get the tag's darker one.
     const dark = [this.eyeLabel, this.edgeLabel, this.ageLabel]
-    for (const t of [this.introLabel, this.seatLine, this.markerLabel, this.myHeightLabel, ...dark]) {
+    for (const t of [this.introLabel, this.seatLine, this.seeThroughHint, this.markerLabel, this.myHeightLabel, ...dark]) {
       if (!t) {
         continue
       }
@@ -249,6 +254,10 @@ export class BonnetLabelsUI extends BaseScriptComponent {
 
   setSeatLine(pos: vec3, text: string, camera: vec3, visible: boolean): void {
     this.setFloating(this.seatLine, pos, text, camera, visible)
+  }
+
+  setSeeThroughHint(pos: vec3, camera: vec3, visible: boolean): void {
+    this.setFloating(this.seeThroughHint, pos, LENS.seeThroughHintText, camera, visible)
   }
 
   getSeatLine(): string {

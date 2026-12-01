@@ -57,7 +57,7 @@ export const LENS = {
 
   /** Overlays show only in front of the vehicle within this distance of the bonnet edge. */
   zoneDepth: 500,
-  /** ...and no further than this past either end of the edge, sideways. */
+  /** ...and, where the view to the head passes beside the edge (no answer), no further than this past an end of it, sideways. */
   lateralMargin: 150,
   /** Longest sight line / strip drawn (cm). */
   maxLineLength: 3000,
@@ -181,14 +181,35 @@ export const LENS = {
    */
   saveButtonSeatScale: 0.5,
   saveButtonSeatSide: 7,
+  /**
+   * "See through the bonnet" (press and hold, in the seat with a marker left): same scale and column, just above
+   * Save my eye (its authored 14 x 9 cm is 7 x 4.5 cm here: 6.5 x 4.2 degrees), 1.7 cm (1.6 degrees) clear of it,
+   * under the bonnet edge and right of the marker's bearing. There both are placed from the eye point in use.
+   */
+  seeThroughDrop: 10.4,
+  /** While it is held: this line on a plate, right of the marker's bearing, level with the seat line (same distance). */
+  seeThroughHintText: "Not what the driver sees",
+  seeThroughHintHalfHeight: 1,
   /** After Save my eye, the button comes back in the seat once the head is this far from the saved eye (to save it again). */
   resaveDistance: 10,
 
-  /** Marker left at your height: a slim post from the floor with a bright cap at the head height, and its label beside the cap. */
+  /**
+   * Marker left at your height: a plain standing figure, the top of its head at that height, and its label
+   * beside the head. Near white: the one light colour here that means nothing else (green is SEEN, coral
+   * HIDDEN, yellow the eye, cyan the edge, pink age 2). Its head's diameter and its body's width unit (the
+   * figure is about 0.5 units wide) are a base plus a share of the height, in cm.
+   */
+  figureColor: [1, 1, 1, 1],
+  figureHeadBase: 14.3,
+  figureHeadShare: 0.06,
+  /** ...the head never more than this share of the height (a marker left very low). */
+  figureHeadMax: 0.35,
+  figureBodyBase: 37,
+  figureBodyShare: 0.35,
   markerPostDiameter: 1.6,
   markerCapDiameter: 5,
   markerLabelGap: 2,
-  /** The marker's label hides while your head is this close to the post (you are standing at it). */
+  /** The figure and its label are not drawn while your head is this close to its middle (you are standing at it, your eyes inside its head). */
   markerLabelHideRadius: 40,
   /** Back in the driver's seat: head this close to the driver's eye point in use, with a marker left. */
   seatReturnRadius: 40,
@@ -200,6 +221,8 @@ export const LENS = {
    */
   seatLineDistance: 100,
   seatLineRiseDegrees: 1.5,
+  /** ...and this many degrees above the marker's top when that shows over the edge (the figure is wider than the gap). */
+  seatLineTopClearDegrees: 1.2,
   seatLineGap: 3,
   seatLineHalfWidth: 11,
   seatLineHalfHeight: 3,

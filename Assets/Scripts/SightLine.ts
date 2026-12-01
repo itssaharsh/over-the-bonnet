@@ -27,7 +27,7 @@ export interface P3 {
 export interface ZoneOptions {
   /** How far in front of the edge the overlays show (cm). */
   zoneDepth: number
-  /** How far past either end of the edge (sideways) the overlays still show (cm). */
+  /** Where there is no answer, how far past either end of the edge (sideways) the overlays still show (cm). */
   lateralMargin: number
   /** Longest sight line / strip drawn when the line never reaches the ground (cm). */
   maxLineLength: number
@@ -51,7 +51,10 @@ export type SightState = "SEEN" | "HIDDEN" | "NO_ANSWER"
 
 export interface SightEvaluation {
   state: SightState
-  /** Head is in front of the edge, within zoneDepth, and not far round the side. */
+  /**
+   * The overlays show: the head is in front of the edge, within zoneDepth, and either there is an answer (the view
+   * to it crosses the edge between its ends, wherever that is) or it is at most lateralMargin past an end.
+   */
   inFront: boolean
   /** Head's horizontal distance in front of the edge line (negative = behind it). */
   perpDistance: number
@@ -233,13 +236,6 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   const headHeight = head.y - groundY
   const valid = f.eyeDistance > 1 && f.length > 0
 
-  const inFront =
-    valid &&
-    perpDistance > 0 &&
-    perpDistance <= opts.zoneDepth &&
-    lateral >= -opts.lateralMargin &&
-    lateral <= f.length + opts.lateralMargin
-
   // Horizontal ray from the eye towards the head; lambda = 0 at the eye, 1 at the head.
   const r = p3(head.x - eye.x, 0, head.z - eye.z)
   const rLen = Math.sqrt(r.x * r.x + r.z * r.z)
@@ -257,6 +253,11 @@ export function evaluate(eye: P3, a: P3, b: P3, head: P3, groundY: number, opts:
   const yAtHead = towardsEdge ? eye.y + (edgeY - eye.y) / lambdaP : eye.y
   const lineHeightAtHead = Math.max(0, yAtHead - groundY)
   const answer = towardsEdge && perpDistance > 0 && !beyondEnds
+  const inFront =
+    valid &&
+    perpDistance > 0 &&
+    perpDistance <= opts.zoneDepth &&
+    (answer || (lateral >= -opts.lateralMargin && lateral <= f.length + opts.lateralMargin))
   const hidden = answer && head.y < yAtHead
 
   // Ground landing along the eye -> head plane.

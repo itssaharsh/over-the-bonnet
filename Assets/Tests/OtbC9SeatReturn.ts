@@ -4,6 +4,7 @@ import {sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {
   bonnetFace,
   enabled,
+  figureBounds,
   freshStart,
   inFrontOfEdge,
   main,
@@ -21,7 +22,8 @@ import {
  * and the Lens says it is hidden; a marker left at 150 cm is in sight and the
  * Lens says so (its top 44 cm, worked out by SightLine from the published eye).
  * The bonnet is drawn solid from the seat, so it hides the marker by depth: the
- * post and cap stay enabled (the marker is never hidden by script).
+ * figure stays enabled and drawn (the marker is never hidden by script from the
+ * seat), and the top of its head is the marker's height.
  */
 @component
 export class OtbC9SeatReturn extends Scenario {
@@ -41,8 +43,7 @@ export class OtbC9SeatReturn extends Scenario {
     await this.sit()
     expect(main().isSeatView()).toBe(true)
     expect(standIns().isSolidBody()).toBe(true)
-    expect(enabled("MarkerPost")).toBe(true)
-    expect(enabled("MarkerCap")).toBe(true)
+    this.figureStands(87.1)
     const low = main().getLastMarkerView()!
     expect(low.hidden).toBe(true)
     expect(text("SeatLine")).toBe("Your 0.87 m marker is hidden\nbehind the bonnet.\nIt stands 1.0 m beyond the edge.")
@@ -54,6 +55,7 @@ export class OtbC9SeatReturn extends Scenario {
     await ix.pinch("LeaveHeightButton")
     expect(main().getMarker()!.height).toBeCloseTo(150, 1)
     await this.sit()
+    this.figureStands(150)
     const tall = main().getLastMarkerView()!
     expect(tall.hidden).toBe(false)
     expect(Math.round(tall.visibleTop)).toBe(44)
@@ -65,6 +67,16 @@ export class OtbC9SeatReturn extends Scenario {
     await ix.pinch("StartAgainButton")
     expect(main().getMarker() === null).toBe(true)
     expect(enabled("HeightMarker")).toBe(false)
+  }
+
+  /** The figure is drawn, the top of its head at `height`, its body from the floor up to that head. */
+  private figureStands(height: number): void {
+    expect(enabled("FigureHead")).toBe(true)
+    expect(enabled("FigureBody")).toBe(true)
+    const b = figureBounds()
+    print(`[otb-c9-seat-return] figure at ${height} cm: ${b.bottom.toFixed(2)} to ${b.top.toFixed(2)} cm above the floor, ${b.drawn} of ${b.parts} parts drawn`)
+    expect(b.top).toBeCloseTo(height, 1)
+    expect(b.drawn).toBe(b.parts)
   }
 
   private async sit(): Promise<void> {

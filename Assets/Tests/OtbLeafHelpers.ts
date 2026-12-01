@@ -15,6 +15,7 @@
  * DeviceTracking back on.
  */
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
+import {LeafHandInteractor} from "Leaf.lspkg/Interactors/interactor/LeafTwoHandInteractor"
 import {findInteractablesByName} from "Leaf.lspkg/Interactors/InteractableUtils"
 import {findSceneObjectByName, nextFrame, sleep} from "Leaf.lspkg/Utils/common/Utils"
 import {OverTheBonnetMain} from "../Scripts/OverTheBonnetMain"
@@ -33,14 +34,29 @@ export class OtbInteractor extends DefaultLeafInteractor {
     await sleep(300)
   }
 
-  /** Grab an interactable and move it by a world-space delta (cm). */
+  /**
+   * Grab an interactable and move it by a world-space delta (cm) on every drag update, then wait for it to settle.
+   * LEAF's drag lasts a fixed time and its hand moves only on drag updates, one a frame after the first three or so:
+   * in a slow preview a fixed time holds too few frames and the hand never moves. So it lasts `ms` or 8 frames as
+   * they come now, whichever is longer, and the result is read only once the thing has stopped moving.
+   */
   async dragBy(name: string, delta: vec3, ms: number): Promise<void> {
     const target = findInteractablesByName(name, undefined, true)[0]
     if (!target) {
       throw new Error(`Interactable "${name}" not found or not enabled`)
     }
-    await this.drag(target, delta, ms)
+    const t0 = getTime()
+    for (let i = 0; i < 5; i++) {
+      await nextFrame()
+    }
+    await this.drag(target, delta, Math.max(ms, (8 * 1000 * (getTime() - t0)) / 5))
     await sleep(300)
+    const at = () => target.getSceneObject().getTransform().getWorldPosition()
+    for (let still = 0, i = 0, last = at(); still < 3 && i < 30; i++) {
+      await nextFrame()
+      still = at().distance(last) < 1e-3 ? still + 1 : 0
+      last = at()
+    }
   }
 }
 
@@ -64,6 +80,23 @@ export function standIns(): StandInBuilder {
 
 function camera(): SceneObject {
   return findSceneObjectByName("Camera Object")
+}
+
+/**
+ * LEAF makes both its simulated hands at once, and its idle left one can be in the camera's view: the Lens then has a
+ * tracked hand, and it asks for one only while neither is tracked. Keep it far out of view, over the 2 s in which LEAF
+ * is still moving it to its idle place, so a scenario that loses the right hand really has none.
+ */
+export async function idleHandAway(): Promise<void> {
+  const left = LeafHandInteractor.get("left")
+  const away = new vec3(0, 3000, 0)
+  for (const t0 = getTime(); getTime() - t0 < 2 || left.hand.inFOV(); ) {
+    await left.hand.setPosition(away, 0)
+    await nextFrame()
+    if (getTime() - t0 > 10) {
+      throw new Error("LEAF's idle left hand will not leave the view")
+    }
+  }
 }
 
 /** Put the wearer's head at a world point, looking at `lookAt` (or straight ahead, -Z). */
@@ -169,6 +202,37 @@ export async function moveHeadHeight(
     await setHead(inFrontOfEdge(lateral, h, inFront), bonnetFace())
     onStep(h)
   }
+}
+
+/** The standing figure left as the marker: top of its head and lowest point of its parts (cm above the ground), and how many of its parts are drawn. */
+export function figureBounds(): {top: number; bottom: number; parts: number; drawn: number} {
+  const r = {top: -Infinity, bottom: Infinity, parts: 0, drawn: 0}
+  const walk = (o: SceneObject): void => {
+    const rmv = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+    if (rmv) {
+      r.parts++
+      r.drawn += rmv.enabled && o.isEnabledInHierarchy ? 1 : 0
+      const m = o.getTransform().getWorldTransform()
+      const lo = rmv.mesh.aabbMin
+      const hi = rmv.mesh.aabbMax
+      // The mesh's box turned into the world: right for the upright parts, a little outside the tilted arms'
+      // and, for the head, its exact top.
+      for (const x of [lo.x, hi.x]) {
+        for (const y of [lo.y, hi.y]) {
+          for (const z of [lo.z, hi.z]) {
+            const p = m.multiplyPoint(new vec3(x, y, z)).y - groundY()
+            r.top = Math.max(r.top, p)
+            r.bottom = Math.min(r.bottom, p)
+          }
+        }
+      }
+    }
+    for (let i = 0; i < o.getChildrenCount(); i++) {
+      walk(o.getChild(i))
+    }
+  }
+  walk(findSceneObjectByName("MarkerFigure"))
+  return r
 }
 
 /** A label as the Lens writes it from a published figure: "bonnet edge <value> cm" over "(Source 1)". */

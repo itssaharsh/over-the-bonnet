@@ -208,3 +208,45 @@ Notes
 - `otb-c7-drag-handle`, first attempt: `04:40:26.522 FAILED: otb-c7-drag-handle - AssertionError: Expected: "> 105.50976069485958" - Received: "105.4873860131527"` (after a 10 cm upward drag of the right handle, the sight line at the head was 0.02 cm lower instead of higher; the Lens had logged "edge set by you", so the handle had moved). Scenario and Lens unchanged, then three passes in a row: 04:48:24.247 (9.714 s, log level DEBUG), 05:37:16.247 (11.642 s) and 05:41:36.818 (5.519 s): 3 of 4. The cause is not proven. The preview ran slower in this run than in Run 6 (for example c3 32.3 s against 19.6 s, c4 54.1 s against 29.7 s), and a 600 ms LEAF drag at a few frames per second has fallen short of its movement before.
 - `otb-c5-step-past-end` logged: "stepping out: HIDDEN -> NOT CHECKED HERE; 1.10 m: HIDDEN; 1.60 m: NOT CHECKED HERE; first NOT CHECKED HERE at 135 cm".
 - Before the run, on the same Lens code, a temporary block in that scenario (removed before the run) put the head at 783 places in front of the pickup (9 distances from 0.25 to 4.99 m, out to 3.5 m each side, heads at 0.50, 0.87 and 1.50 m) and compared the tag with plain geometry: no wrong word wherever the tag showed (513 places: 177 HIDDEN, 228 SEEN, 108 NOT CHECKED HERE). At 24 places an answer is computed and the tag is off: 4 m or more in front and more than 1.5 m past an end of the edge, the sides of the zone the overlays show in.
+
+
+## Run 8 (17:28 to 17:51 IST on 1 Dec, Lens Studio log times; final build with the standing figure and "See through the bonnet")
+
+Build under test: the Run 7 build with these changes. The marker left by "Leave my height here" is a plain white standing figure (a round head and a rounded body) instead of a pole with a ball; the top of its head is the marker's height. In the driver's seat with a marker left there is one press-and-hold button, "See through the bonnet": while it is held the body is drawn see-through and "Not what the driver sees" shows; let go, or with the hand lost, it is solid again; the seat sentence does not change. A held bonnet-edge handle follows the hand directly (in a slow preview it could swing along the hand's ray). The tag shows wherever the Lens computes an answer within 5 m in front, also more than 1.5 m past an end of the edge. With a marker left, the buttons and the side view's lines draw over the figure.
+
+Test changes: `otb-seat-see-through` is new. `otb-c9-seat-return` measures the figure (feet on the floor, top of the head at the marker's height, every part drawn). The shared drag step lasts as many frames as the drag needs and then waits until the handle is still (it was a fixed 600 ms). The two lost-hand scenarios first put LEAF's idle left hand out of view. The other scenarios are unchanged. Nothing in the Lens or the scenarios changed during the run (same file hashes before and after). The pure-maths test still has 22 checks; its grid of 16,920 positions now also asserts that the tag shows at every position with an answer.
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, `__leaf__timeout_secs` 300 each. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 17:28:14.351 PASSED: otb-c1-pickup-and-swap (5.104 s) |
+| otb-c2-save-eye | 2 | pass | yes | 17:28:52.298 PASSED: otb-c2-save-eye (2.812 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 17:33:38.266 PASSED: otb-c3-crouch-flip (15.407 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 17:34:53.599 PASSED: otb-c4-back-away-282 (26.154 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 17:35:50.613 PASSED: otb-c5-step-past-end (7.777 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 17:36:46.752 PASSED: otb-c6-hatchback-57-6 (7.356 s) |
+| otb-c7-drag-handle | 7 (the drag now waits for the handle to settle) | pass | yes | 17:37:43.605 PASSED: otb-c7-drag-handle (5.685 s) |
+| otb-c8-summary | 8 | pass | yes | 17:38:58.405 PASSED: otb-c8-summary (6.220 s) |
+| otb-c9-seat-return | 9 (now measures the figure) | pass | yes | 17:40:00.635 PASSED: otb-c9-seat-return (7.080 s) |
+| otb-c10-first-launch | 10 | pass | yes | 17:41:15.977 PASSED: otb-c10-first-launch (18.125 s) |
+| otb-reach-ik | reach check | pass | yes | 17:42:25.376 PASSED: otb-reach-ik (16.861 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 17:43:39.961 PASSED: otb-bug-handle-limits (14.519 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 17:44:37.622 PASSED: otb-bug-no-end-text (4.441 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 17:46:21.988 PASSED: otb-bug-save-eye-again (3.896 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 17:47:43.807 PASSED: otb-bug-seat-after-drag (25.168 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch (idle hand out of view first) | pass | yes | 17:48:55.164 PASSED: otb-hand-lost-pinch (13.079 s) |
+| otb-hand-lost-drag | lost hand mid-drag (idle hand out of view first) | pass | yes | 17:50:10.270 PASSED: otb-hand-lost-drag (16.650 s) |
+| otb-seat-see-through | "See through the bonnet" (new) | pass | yes | 17:51:33.767 PASSED: otb-seat-see-through (22.416 s) |
+
+Notes
+- 18 of 18 passed, each at the first attempt.
+- The preview ran at about 0.07 s a frame (14 frames a second), faster than in Run 7.
+- `otb-c9-seat-return` logged the figure from 0.00 to 87.10 cm above the floor at 87.1 cm and from 0.00 to 150.00 cm at 150 cm, 9 of 9 parts drawn.
+- `otb-seat-see-through` logged: edge 5.76 degrees below eye level, the figure's head 8.78 degrees; button 6.5 x 4.2 degrees, 1.61 degrees above Save my eye, collider 1.12 times; held: the see-through material, "Not what the driver sees", the sentence unchanged; released, hand lost and hand back: the solid material.
+- Counts made before the run, ten runs each, with a temporary scenario that repeats the steps and logs the handle and LEAF's hand on every frame (removed before the run); "slowed" is 300 ms of busy work added to every frame:
+  - `otb-c7-drag-handle`, Lens and test as in Run 7: normal speed (then 0.13 to 0.15 s a frame) 4 of 10, slowed (0.45 s) 0 of 10. The handle swung along the hand's ray while LEAF's hand stood still: a fault of the Lens's use of the toolkit, whose smoothing overshoots above 1/15 s a frame.
+  - the same with the Lens fixed and the test still at 600 ms: normal 10 of 10, slowed 0 of 10 (LEAF's hand never moved: no drag update fits in 600 ms).
+  - the same with the test also waiting: normal (0.07 s a frame) 10 of 10, slowed (0.38 s) 10 of 10.
+  - `otb-hand-lost-pinch`, unchanged: normal 0 of 10, slowed 0 of 10, always because LEAF's idle left hand was in view and tracked when the head turned (the Lens asks for a hand only while neither is tracked; it rightly did not count the press). With the idle hand put out of view: normal 10 of 10, slowed 10 of 10. The Lens was not changed for this.
+  - `otb-hand-lost-drag`, scenario unchanged but run after the above in the same session: normal 10 of 10, slowed 10 of 10.

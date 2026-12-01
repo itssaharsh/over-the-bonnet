@@ -168,7 +168,7 @@ check("criterion 5: low and past the end of the edge -> no answer (never SEEN); 
   assert.equal(e3.state, "SEEN")
 })
 
-check("boundary: over a grid in front of the pickup, no answer exactly where the view to the head crosses past an end, else HIDDEN below the line and SEEN above it", () => {
+check("boundary: over a grid in front of the pickup, no answer exactly where the view to the head crosses past an end, else HIDDEN below the line and SEEN above it, and the tag shows at every place with an answer", () => {
   // Expected, from plain geometry (nothing from SightLine): seen from above, the view from the eye to the
   // head passes between the two ends exactly when the ends lie on opposite sides of it. Where it does, the
   // sight line keeps the slope it had from the eye down to the edge (similar triangles; the edge is level).
@@ -178,10 +178,11 @@ check("boundary: over a grid in front of the pickup, no answer exactly where the
     if (side(pt.eye, head, pt.a) * side(pt.eye, head, pt.b) > 0) return "NO_ANSWER"
     return head.y - g < B - (inFrontBy * (E - B)) / d ? "HIDDEN" : "SEEN"
   }
-  const count = {SEEN: 0, HIDDEN: 0, NO_ANSWER: 0}
+  const count = {SEEN: 0, HIDDEN: 0, NO_ANSWER: 0, beyondMargin: 0}
   for (const yaw of [0, 0.7]) {
     const pt = points(P, yaw)
-    for (let x = 25; x <= 500; x += 25) {
+    // The last row is a hair inside the 5 m zone: at exactly 500 cm, rounding in a turned frame decides.
+    for (const x of Array.from({length: 20}, (_, i) => Math.min(25 * (i + 1), 499.9))) {
       for (let across = -350; across <= 350; across += 5) {
         for (const h of [50, 87, 150]) {
           const head = pt.toWorld(across, h, x)
@@ -189,13 +190,18 @@ check("boundary: over a grid in front of the pickup, no answer exactly where the
           const e = SL.evaluate(pt.eye, pt.a, pt.b, head, g, zone)
           assert.equal(e.state, want, `${x} cm in front, ${across} cm across, head ${h} cm, yaw ${yaw}`)
           assert.equal(e.hidden, want === "HIDDEN")
+          // The tag shows wherever there is an answer (all these places are in front, within 5 m), and, with
+          // none, up to 1.5 m past an end of the edge.
+          const shown = want !== "NO_ANSWER" || Math.abs(across) <= P.edgeWidth.value / 2 + 150
+          assert.equal(e.inFront, shown, `tag at ${x} cm in front, ${across} cm across, head ${h} cm, yaw ${yaw}: ${want}`)
           count[want]++
+          if (want !== "NO_ANSWER" && Math.abs(across) > P.edgeWidth.value / 2 + 150) count.beyondMargin++
         }
       }
     }
   }
   console.log("  grid:", JSON.stringify(count))
-  assert.ok(count.SEEN > 0 && count.HIDDEN > 0 && count.NO_ANSWER > 0)
+  assert.ok(count.SEEN > 0 && count.HIDDEN > 0 && count.NO_ANSWER > 0 && count.beyondMargin > 0)
   // Worked spots, 1 m in front at 0.87 m: the view crosses the edge's line 1.10 x 243.8 / 343.8 = 0.78 m from
   // the centre (inside the 0.947 m end), and 1.60 x 243.8 / 343.8 = 1.13 m (past it).
   const pt = points(P)

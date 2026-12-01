@@ -30,6 +30,7 @@
   ScriptInputsHidden:
     leaveHeightButton: false
     saveEyeButton: false
+    seeThroughButton: false
     summaryButton: false
     switchCornerButton: false
   ScriptTypesHidden:
@@ -45,6 +46,7 @@
       summaryButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       switchCornerButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
       leaveHeightButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      seeThroughButton: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -53,3 +55,4 @@
     - // @input SceneObject summaryButton
     - // @input SceneObject switchCornerButton
     - // @input SceneObject leaveHeightButton
+    - // @input SceneObject seeThroughButton

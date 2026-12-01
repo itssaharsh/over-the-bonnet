@@ -7,21 +7,34 @@
  * handle objects), the sight line, the tinted hidden strip (a runtime quad),
  * the my-height mark on the ground, the metre marks on the hidden strip (a
  * tick and a small "N m" label every metre), the slim upright ruler with the
- * two-year-old mark, and the marker left at your height (a slim post with a
- * bright cap, drawn after the stand-in so a solid bonnet really hides it).
+ * two-year-old mark, and the marker left at your height (a plain standing
+ * figure, drawn after the stand-in so a solid bonnet really hides it).
  * Expects @inputs: eyeMarker, eyeStalk, edgeLine, handleA, handleB, sightLine,
  * sightLineFar (the sight line is drawn in two pieces, with a gap at the head),
  * hiddenStrip, myHeightMark, ageRuler, stripMarks (all authored in the scene;
  * stripMarks holds StripTick1..N and StripTickLabel1..N; heightMarker holds
- * MarkerPost, a unit cylinder, and MarkerCap, a unit sphere).
+ * MarkerFigure: FigureHead, a unit sphere, and FigureBody, whose parts stand 1
+ * tall, feet at 0, neck at 1, widths in the same units).
  * Emits: onHandleGrabbed when either handle is grabbed or moved by hand.
  * All points are world space, centimetres.
  */
 import {Interactable} from "SpectaclesInteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
 import {InteractableManipulation} from "SpectaclesInteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation"
+import {Interactor, TargetingMode} from "SpectaclesInteractionKit.lspkg/Core/Interactor/Interactor"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
+import {OneEuroFilterVec3} from "SpectaclesInteractionKit.lspkg/Utils/OneEuroFilter"
 import {LENS} from "./LensDefaults"
-import {actingHand, findDescendant, handTracked} from "./SceneUtil"
+import {actingHand, findDescendant, handTracked, yawTowards} from "./SceneUtil"
+
+/** A handle being held: what holds it, whether at the fingertip or how far along its ray, the handle from there, and its smoothing. */
+interface Grip {
+  interactor: Interactor
+  direct: boolean
+  reach: number
+  offset: vec3
+  filter: OneEuroFilterVec3
+  last: vec3
+}
 
 @component
 export class OverlayVisuals extends BaseScriptComponent {
@@ -68,9 +81,12 @@ export class OverlayVisuals extends BaseScriptComponent {
   private interactables: Interactable[] = []
   private manipulations: InteractableManipulation[] = []
   private stripBuilder: MeshBuilder | null = null
+  private figure: SceneObject | null = null
+  private figureVisuals: RenderMeshVisual[] = []
   private limiter: ((index: number, p: vec3) => vec3) | null = null
   /** Last position of each handle while a tracked hand held it (kept if the hand is lost mid-drag). */
   private lastHeld: vec3[] = []
+  private grips: (Grip | null)[] = [null, null]
 
   onAwake() {
     if (!this.checkInputs()) {
@@ -96,6 +112,7 @@ export class OverlayVisuals extends BaseScriptComponent {
       }
     }
     this.eyeMarker.getTransform().setLocalScale(vec3.one().uniformScale(LENS.eyeMarkerDiameter))
+    this.buildFigure()
     this.buildStripMesh()
     this.createEvent("OnStartEvent").bind(() => this.onStart())
   }
@@ -107,8 +124,12 @@ export class OverlayVisuals extends BaseScriptComponent {
       const manipulation = this.manipulations[i]
       interactable.onHoverEnter.add(() => this.setHandleHover(visual, true))
       interactable.onHoverExit.add(() => this.setHandleHover(visual, false))
-      manipulation.onManipulationStart.add(() => this.onHandleGrabbed.invoke())
-      manipulation.onManipulationUpdate.add(() => {
+      manipulation.onManipulationStart.add((e) => {
+        this.grips[i] = this.gripOn(this.handles[i].getTransform().getWorldPosition(), e.interactors[0])
+        this.onHandleGrabbed.invoke()
+      })
+      manipulation.onManipulationUpdate.add((e) => {
+        this.followHand(i, e.interactors[0])
         this.limitHandle(i)
         this.onHandleGrabbed.invoke()
       })
@@ -141,6 +162,54 @@ export class OverlayVisuals extends BaseScriptComponent {
         bg.cornerRadius = m
       }
     }
+  }
+
+  /** Where the thing holding a handle has it now: at the fingertip, or `reach` along its ray. Null when it cannot say. */
+  private gripPoint(g: {interactor: Interactor; direct: boolean; reach: number}): vec3 | null {
+    const from = g.direct ? g.interactor.endPoint : g.interactor.startPoint
+    const dir = g.interactor.direction
+    if (!from || (!g.direct && !dir)) {
+      return null
+    }
+    return g.direct ? from : from.add(dir.uniformScale(g.reach))
+  }
+
+  private gripOn(handle: vec3, interactor: Interactor): Grip | null {
+    if (!interactor) {
+      return null
+    }
+    const by = {
+      interactor: interactor,
+      direct: interactor.activeTargetingMode === TargetingMode.Direct,
+      reach: interactor.startPoint ? interactor.startPoint.distance(handle) : 0,
+    }
+    const at = this.gripPoint(by)
+    const filter = new OneEuroFilterVec3({frequency: 60, minCutoff: 2, beta: 0.015, dcutoff: 1})
+    return at ? {...by, offset: handle.sub(at), filter: filter, last: handle} : null
+  }
+
+  /**
+   * A held handle goes exactly where the hand takes it: the point at the hand's
+   * reach along its ray (or at the fingertip), moved as the hand moves, with
+   * SIK's own smoothing. InteractableManipulation's position is not used: its
+   * depth stretch is smoothed by the frame time, unclamped, so in a slow preview
+   * (over 1/15 s a frame) the handle swings along the ray with the hand still.
+   */
+  private followHand(i: number, interactor: Interactor): void {
+    let g = this.grips[i]
+    if (interactor && g && g.interactor !== interactor) {
+      // The other hand took over: from where the handle was.
+      g = this.gripOn(g.last, interactor)
+      this.grips[i] = g
+    }
+    if (!g) {
+      return
+    }
+    const at = this.gripPoint(g)
+    if (at) {
+      g.last = g.filter.filter(at.add(g.offset), getTime())
+    }
+    this.handles[i].getTransform().setWorldPosition(g.last)
   }
 
   /**
@@ -321,27 +390,76 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.stripMarks.enabled = on
   }
 
-  /** The marker: a post from the floor point `base` up to `height` cm, the top of its cap at that height (so nothing of it shows above a line it is under). */
-  setMarker(base: vec3, height: number, visible: boolean): void {
+  /** The figure's head, cm across, for a marker this tall. */
+  figureHeadSize(height: number): number {
+    return Math.min(LENS.figureHeadBase + LENS.figureHeadShare * height, LENS.figureHeadMax * height)
+  }
+
+  /**
+   * The figure's parts take their own copy of their authored material, in the figure's colour. It is hidden by
+   * what is in front of it (depth test: the solid bonnet) but writes no depth itself, so the tag's plates, texts
+   * and buttons, drawn after it, stay readable when the wearer stands behind it.
+   */
+  private buildFigure(): void {
+    const figure = findDescendant(this.heightMarker, "MarkerFigure")
+    if (!figure) {
+      print("[OverTheBonnet] OverlayVisuals: no MarkerFigure under the marker")
+      return
+    }
+    this.figure = figure
+    const c = LENS.figureColor
+    let shared: Material | null = null
+    const paint = (o: SceneObject): void => {
+      const rmv = o.getComponent("Component.RenderMeshVisual") as RenderMeshVisual
+      if (rmv) {
+        if (!shared) {
+          shared = rmv.mainMaterial.clone()
+          shared.mainPass.baseColor = new vec4(c[0], c[1], c[2], c[3])
+          shared.mainPass.depthWrite = false
+        }
+        rmv.mainMaterial = shared
+        this.figureVisuals.push(rmv)
+      }
+      for (let i = 0; i < o.getChildrenCount(); i++) {
+        paint(o.getChild(i))
+      }
+    }
+    paint(figure)
+  }
+
+  /**
+   * The marker: a plain standing figure on the floor point `base`, facing `facing` (horizontal), the top of
+   * its head at `height` cm (so nothing of it shows above a line it is under). The head grows less than the
+   * height (figureHeadBase + figureHeadShare), so a low marker is a toddler and a tall one simply taller.
+   * `near`: the wearer stands at it (their head is inside it), so it is not drawn until they step away.
+   */
+  setMarker(base: vec3, height: number, visible: boolean, facing: vec3 = vec3.forward(), near: boolean = false): void {
     if (this.heightMarker.enabled !== visible) {
       this.heightMarker.enabled = visible
     }
-    if (!visible) {
+    if (!visible || !this.figure) {
       return
     }
-    const capCentre = height - LENS.markerCapDiameter / 2
-    const post = findDescendant(this.heightMarker, "MarkerPost")
-    if (post) {
-      const t = post.getTransform()
-      t.setWorldPosition(base.add(new vec3(0, capCentre / 2, 0)))
-      t.setWorldRotation(quat.quatIdentity())
-      t.setWorldScale(new vec3(LENS.markerPostDiameter, Math.max(0.1, capCentre), LENS.markerPostDiameter))
+    for (const rmv of this.figureVisuals) {
+      if (rmv.enabled === near) {
+        rmv.enabled = !near
+      }
     }
-    const cap = findDescendant(this.heightMarker, "MarkerCap")
-    if (cap) {
-      const t = cap.getTransform()
-      t.setWorldPosition(base.add(new vec3(0, capCentre, 0)))
-      t.setWorldScale(vec3.one().uniformScale(LENS.markerCapDiameter))
+    const t = this.figure.getTransform()
+    t.setWorldPosition(base)
+    t.setWorldRotation(yawTowards(facing))
+    t.setWorldScale(vec3.one())
+    const headSize = this.figureHeadSize(height)
+    const head = findDescendant(this.figure, "FigureHead")
+    if (head) {
+      head.getTransform().setLocalPosition(new vec3(0, height - headSize / 2, 0))
+      head.getTransform().setLocalScale(vec3.one().uniformScale(headSize))
+    }
+    const body = findDescendant(this.figure, "FigureBody")
+    if (body) {
+      const width = LENS.figureBodyBase + LENS.figureBodyShare * height
+      body.getTransform().setLocalPosition(vec3.zero())
+      body.getTransform().setLocalScale(new vec3(width, Math.max(0.1, height - headSize), width))
     }
   }
 

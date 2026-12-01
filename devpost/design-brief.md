@@ -87,6 +87,14 @@ Each one can be checked in Lens Studio's preview.
 - Less clutter: no label crosses another or the sight line in the main views.
 - New done criteria: 9. With a marker left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat shows the marker hidden behind the bonnet and the Lens says it is hidden; a marker left at 150 cm is in sight and the Lens says so. 10. On first launch, with no pinch at all, walking to 1 m in front of the large pickup and sinking to the two-year-old mark shows HIDDEN.
 
+## Changes made after the judge-panel reviews (30 November to 3 December)
+Each change answers a finding that several reviewers shared. One change at a time, with the LEAF scenarios rerun after each.
+- The tag sits on a plate so HIDDEN and SEEN can be read; the side view and the eye, edge and age-2 labels sit on plates too.
+- Done criterion 5 was rewritten (see above): the tag gives SEEN or HIDDEN wherever the driver's line of sight crosses the bonnet's front edge, and NOT CHECKED HERE beyond its ends.
+- The marker left by "Leave my height here" is a plain figure as tall as my head, not a pole, so what is hidden reads as a small person.
+- In the driver's seat, a press-and-hold button, "See through the bonnet", shows the figure behind the bonnet for as long as it is held, marked "Not what the driver sees".
+- New done criterion: 11. With a figure left at 87.1 cm, 1 m in front of the large pickup, sitting in the driver's seat and holding "See through the bonnet" shows the figure through the bonnet with the words "Not what the driver sees"; letting go makes the bonnet solid again; the sentence about the marker does not change.
+
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
 - Use Spectacles Interaction Kit (SIK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.

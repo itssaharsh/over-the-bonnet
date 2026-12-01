@@ -2,6 +2,8 @@
  * BonnetControlsUI — the pinch buttons that live on the stand-in vehicle.
  *
  * Owns: "Save my eye" (inside the vehicle, in front of the driver's seat),
+ * "See through the bonnet" beside it (press and hold, only in the driver's
+ * seat with a marker left; isSeeThroughHeld says whether it is held now),
  * "Leave my height here" and "Summary" (a row on the bonnet's front face,
  * under the tag) and the small "Switch vehicle" button near the front left
  * corner, all UI Kit buttons authored in the scene. Emits onSaveEye,
@@ -9,9 +11,13 @@
  * placement are decided by the main controller.
  */
 import {RectangleButton} from "SpectaclesUIKit.lspkg/Scripts/Components/Button/RectangleButton"
+import {InteractorInputType} from "SpectaclesInteractionKit.lspkg/Core/Interactor/Interactor"
 import Event from "SpectaclesInteractionKit.lspkg/Utils/Event"
 import {LENS} from "./LensDefaults"
-import {pressStillValid} from "./SceneUtil"
+import {findDescendant, pressStillValid} from "./SceneUtil"
+
+/** Render order of the buttons over the figure (their labels one more). */
+const OVER_FIGURE_ORDER = 12
 
 @component
 export class BonnetControlsUI extends BaseScriptComponent {
@@ -29,10 +35,20 @@ export class BonnetControlsUI extends BaseScriptComponent {
   @input
   leaveHeightButton: SceneObject
 
+  /** "See through the bonnet": press and hold, in the seat with a marker left (a child of the vehicle anchor). */
+  @input
+  seeThroughButton: SceneObject
+
   public onSaveEye: Event<void> = new Event<void>()
   public onSummary: Event<void> = new Event<void>()
   public onSwitchVehicle: Event<void> = new Event<void>()
   public onLeaveHeight: Event<void> = new Event<void>()
+
+  /** Whether "See through the bonnet" is held, and what was pressing it last frame. */
+  private seeThroughHeld = false
+  private seeThroughPress: InteractorInputType = InteractorInputType.None
+  private drawn: {button: RectangleButton; label: Text | null}[] = []
+  private overFigure = false
 
   onAwake() {
     this.createEvent("OnStartEvent").bind(() => this.onStart())
@@ -43,6 +59,8 @@ export class BonnetControlsUI extends BaseScriptComponent {
     this.bind(this.summaryButton, () => this.onSummary.invoke())
     this.bind(this.switchCornerButton, () => this.onSwitchVehicle.invoke())
     this.bind(this.leaveHeightButton, () => this.onLeaveHeight.invoke())
+    // Press and hold: nothing on release; isSeeThroughHeld reads the press itself.
+    this.bind(this.seeThroughButton, () => {})
   }
 
   private bind(obj: SceneObject, fn: () => void): void {
@@ -67,6 +85,25 @@ export class BonnetControlsUI extends BaseScriptComponent {
     const sz = button.size
     button.colliderSize = new vec3(sz.x * LENS.colliderScale, sz.y * LENS.colliderScale, sz.z)
     button.colliderFitElement = false
+    const label = findDescendant(obj, "Label")
+    this.drawn.push({button: button, label: label ? (label.getComponent("Component.Text") as Text) : null})
+  }
+
+  /**
+   * With a marker left the buttons are drawn after the standing figure (order 10), like the tag's plate and texts,
+   * so it never covers them; otherwise (and behind the summary card) at their authored order, 0.
+   */
+  setOverFigure(on: boolean): void {
+    if (this.overFigure === on) {
+      return
+    }
+    this.overFigure = on
+    for (const d of this.drawn) {
+      d.button.renderOrder = on ? OVER_FIGURE_ORDER : 0
+      if (d.label) {
+        d.label.renderOrder = on ? OVER_FIGURE_ORDER + 1 : 0
+      }
+    }
   }
 
   setSaveEyeVisible(on: boolean): void {
@@ -85,6 +122,42 @@ export class BonnetControlsUI extends BaseScriptComponent {
 
   isSaveEyeVisible(): boolean {
     return this.saveEyeButton.enabled
+  }
+
+  setSeeThroughVisible(on: boolean): void {
+    if (!isNull(this.seeThroughButton) && this.seeThroughButton.enabled !== on) {
+      this.seeThroughButton.enabled = on
+    }
+  }
+
+  /** World pose of the "See through the bonnet" button, and its size factor. */
+  placeSeeThrough(pos: vec3, rot: quat, scale: number): void {
+    if (isNull(this.seeThroughButton)) {
+      return
+    }
+    const t = this.seeThroughButton.getTransform()
+    t.setWorldPosition(pos)
+    t.setWorldRotation(rot)
+    t.setLocalScale(vec3.one().uniformScale(scale))
+  }
+
+  /**
+   * Is "See through the bonnet" held now (asked once a frame): from the frame a
+   * press starts on it to the frame it ends, or its hand is no longer tracked
+   * (then it takes a new press), or the button goes.
+   */
+  isSeeThroughHeld(): boolean {
+    if (isNull(this.seeThroughButton)) {
+      return false
+    }
+    const on = this.seeThroughButton.isEnabledInHierarchy
+    const button = this.seeThroughButton.getComponent(RectangleButton.getTypeName()) as RectangleButton
+    const press = button && button.interactable ? button.interactable.triggeringInteractor : InteractorInputType.None
+    const started = press !== InteractorInputType.None && this.seeThroughPress === InteractorInputType.None
+    this.seeThroughPress = press
+    this.seeThroughHeld =
+      on && (this.seeThroughHeld || started) && press !== InteractorInputType.None && pressStillValid(press)
+    return this.seeThroughHeld
   }
 
   /** The row under the tag (local to FrontFace): "Leave my height here" and "Summary" centres, scaled with the tag. */
