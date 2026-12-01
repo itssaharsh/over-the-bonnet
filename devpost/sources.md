@@ -30,7 +30,7 @@ The Lens labels this stand-in "Large pickup". The model whose bonnet height is u
 | Bonnet front-edge height | 115.6 cm | Measured by the publisher | [1] "The hood of a Gladiator is 45.5 inches high, CR's measurements show." 45.5 in = 115.6 cm. The article does not give the model year beside the figure. |
 | Driver eye height | 140.2 cm | Typical value, not this vehicle | [6] Michigan field data for "multipurpose vehicles" (sport utility vehicles, vans, pickup trucks), mean 4.60 ft, n = 819. 4.60 ft = 140.2 cm. The report measures the centre of the headrest as a stand-in for the eye. |
 | Eye to front edge, horizontal | 243.8 cm | Typical upper bound, not this vehicle | [5] "the distance from the front of the vehicle to the driver's eye is almost always 8 feet or less". 8 ft = 243.8 cm. The Lens treats the bonnet's front edge as the front of the vehicle. |
-| Front-edge width | 189.4 cm | Published overall width, used as the edge width | [10] "Overall Width (1,894)" mm. |
+| Front-edge width | 189.4 cm | Published overall width, used as the edge width (it also sets where NOT CHECKED HERE begins) | [10] "Overall Width (1,894)" mm. |
 | Body length, height, wheelbase | 559.1, 190.5, 348.8 cm | Published, for the stand-in's shape only | [10] "Overall Length (5,591)", "Overall Height — Hardtop (1,905)", "Wheelbase (3,488)" mm. |
 
 ### Mid-size hatchback (bonnet height of the Volkswagen Golf)
@@ -42,7 +42,7 @@ The Lens labels this stand-in "Mid-size hatchback". The model whose bonnet heigh
 | Bonnet height | 75 cm | Published by the report | [7] "the VW Golf, with a bonnet height of 75 cm". The report does not give the Golf generation. |
 | Driver eye height | 117.3 cm | Typical value, not this vehicle | [6] Michigan field data for passenger cars, mean 3.85 ft. 3.85 ft = 117.3 cm. Same method as above. |
 | Eye to front edge, horizontal | 243.8 cm | Typical upper bound, not this vehicle | [5] as above. |
-| Front-edge width, body length, height, wheelbase | 178.9, 428.4, 145.6, 263.6 cm | Not confirmed; for the stand-in's shape only | Volkswagen Newsroom, "The technical data of the new Golf": the page did not open, and these values were seen only in a search-result excerpt. They set the look of the stand-in and are not shown as numbers in the Lens. |
+| Front-edge width, body length, height, wheelbase | 178.9, 428.4, 145.6, 263.6 cm | Not confirmed; the stand-in's shape, and the width also sets where NOT CHECKED HERE begins | Volkswagen Newsroom, "The technical data of the new Golf": the page did not open, and these values were seen only in a search-result excerpt. They set the look of the stand-in, and the width (178.9 cm) is the length of the bonnet edge, so it decides where the line of sight passes beside the edge and the Lens answers NOT CHECKED HERE. They are not shown as numbers in the Lens. |
 
 ### The range shown beside the headline distance
 

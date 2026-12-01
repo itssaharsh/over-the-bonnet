@@ -15,6 +15,7 @@ With the Lens you stand in front of a vehicle and crouch to a two-year-old's hei
 | ![From the seat: nothing shows over the bonnet, and the Lens says the 0.87 m figure is hidden](devpost/images/05-from-the-seat-marker-hidden.jpg) | ![From the seat with the bonnet made see-through: a small figure stands 1 m in front](devpost/images/05b-from-the-seat-see-through.jpg) | ![From the seat: the head and shoulders of a 1.50 m figure show above the bonnet edge](devpost/images/06-from-the-seat-tall-marker-seen.jpg) |
 
 **Finding (a model built from published figures, not a measurement of one vehicle):**
+- The stand-in called "Large pickup" uses the bonnet height of a model sold in the United States as a mid-size pickup; full-size and heavy-duty pickups are taller. The "Mid-size hatchback" uses the bonnet height of a compact car. Makers' names are in the sources file only.
 - **Large pickup:** a standing two-year-old (0.87 m, Source 8) is hidden for about 2.8 m in front of the bonnet edge, and between 2.1 m and 4.7 m across the published driver eye heights (Sources 1, 5, 6).
 - **Mid-size hatchback:** a standing two-year-old is never fully hidden. Only lower things are, for example the ground for about 4.3 m (Sources 5, 6, 7).
 
