@@ -406,3 +406,81 @@ Notes
 - `otb-c9-seat-return` logged the strip, the face, both pillars and the wheel 0.0000 cm from where they stood with no figure: pickup with a hidden and a showing figure, hatchback with a hidden one and showing ones in the middle and 70 cm to either side.
 - `otb-c4-back-away-282` logged SEEN from 283 cm and both plates on from 200 cm; `otb-c7-drag-handle` both plates on for 6 frames of the drag and off after it; `otb-c2-save-eye` on just after the save, off later.
 - Durations are longer than at the start of the session (`otb-c1-pickup-and-swap` 5.110 s at 02:05, 7.433 s at 02:47): the editor slows down as the session goes on.
+
+## Run 13 (04:30 to 05:10 IST on 2 Dec, Lens Studio log times; final build: the vehicle switched in place, the hidden ground seen from the seat)
+
+Build under test: the Run 12 build with these changes. "Switch vehicle" is in the front button row, left of the sight line under the side view, as large as "Leave my height here", with the row's own gap between them and the line inside that gap; and in the seat view, under "Save my eye", the same size and gap. Switching keeps the wearer where they are and keeps a left figure at the same distance in front of the bonnet edge and the same sideways offset (after a dragged edge too); the tag, the side view, the figure's plate and colour, the driver and the seat marker follow at once from the same calculations. Switched in the seat, the line says "The other driver sits lower: sink to the yellow ring." (or "higher: rise") with the centimetres to go, a yellow ring stands 1 m ahead at the new eye height, the body is see-through and the wheel off, until the head is within 8 cm of that height; only then is the seat state entered. While "Hold to see through the bonnet" is held the hidden ground is drawn too: the tinted strip from the edge to where a standing two-year-old first shows (for the hatchback, where one is never fully hidden, the ground's own strip), its metre marks, a line across its end with the distance, and a caption over "Not what the driver sees"; all off when let go. The figure's plate has two lower places, beside the body, so that it keeps off the new button; the row steps down when the side view needs the room. No sight-line calculation changed.
+
+Test changes: new `otb-switch-in-place`; `otb-seat-see-through` checks the hidden ground on both vehicles, held and not held; `otb-figure-answer` asks for the plate beside the figure (it was: beside its head) and checks that it covers no button of the row. No scenario assumed that switching clears the figure. The pure-maths test is unchanged: 22 checks, all passing. Nothing in the Lens or the scenarios changed during the run (same file hashes before and after).
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, no FAILED line. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 04:30:49.099 PASSED: otb-c1-pickup-and-swap (5.790 s) |
+| otb-c2-save-eye | 2 | pass | yes | 04:32:30.451 PASSED: otb-c2-save-eye (12.166 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 04:34:12.951 PASSED: otb-c3-crouch-flip (15.307 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 04:36:06.186 PASSED: otb-c4-back-away-282 (25.142 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 04:37:44.815 PASSED: otb-c5-step-past-end (7.112 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 04:39:24.411 PASSED: otb-c6-hatchback-57-6 (8.141 s) |
+| otb-c7-drag-handle | 7 | pass | yes | 04:41:02.846 PASSED: otb-c7-drag-handle (6.953 s) |
+| otb-c8-summary | 8 | pass | yes | 04:42:43.909 PASSED: otb-c8-summary (7.118 s) |
+| otb-c9-seat-return | 9 | pass | yes | 04:44:29.290 PASSED: otb-c9-seat-return (15.233 s) |
+| otb-c10-first-launch | 10 | pass | yes | 04:46:22.546 PASSED: otb-c10-first-launch (17.494 s) |
+| otb-reach-ik | reach check | pass | yes | 04:48:12.870 PASSED: otb-reach-ik (15.273 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 04:50:04.856 PASSED: otb-bug-handle-limits (13.565 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 04:51:48.334 PASSED: otb-bug-no-end-text (3.706 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 04:53:33.586 PASSED: otb-bug-save-eye-again (4.964 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 04:55:37.142 PASSED: otb-bug-seat-after-drag (25.441 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 04:57:31.417 PASSED: otb-hand-lost-pinch (14.890 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 04:59:29.792 PASSED: otb-hand-lost-drag (17.818 s) |
+| otb-seat-see-through | "Hold to see through the bonnet" (and, extended: the hidden ground drawn while it is held, as far out as in front, both vehicles; none of it otherwise) | pass | yes | 05:01:44.712 PASSED: otb-seat-see-through (30.006 s) |
+| otb-figure-answer | the figure's own answer (and, extended: its plate over none of the three buttons of the row) | pass | yes | 05:03:56.807 PASSED: otb-figure-answer (29.835 s) |
+| otb-driver-out-of-sight | the driver's eyes go out of sight as the wearer crouches; the wheel and the seat's dressing | pass | yes | 05:06:26.939 PASSED: otb-driver-out-of-sight (47.518 s) |
+| otb-handover | the handover from child to driver | pass | yes | 05:08:27.925 PASSED: otb-handover (17.511 s) |
+| otb-switch-in-place | new: the same child on the same spot, the vehicle switched in place, from in front and from the seat | pass | yes | 05:10:34.660 PASSED: otb-switch-in-place (19.148 s) |
+
+Notes
+- 22 of 22 passed, each at the first attempt of this run.
+- While the change was being made one run failed, `otb-switch-in-place` 04:08:59.459: the new check, not the Lens (it wanted the sight line in the middle of the gap between Switch and Leave; 0.6 m to the side the existing limit on where the group stands puts it 2.2 cm off the middle, still inside the gap). The check asks for the line inside the gap.
+- `otb-switch-in-place` logged the worked case: a 0.87 m figure 1 m in front of the large pickup: HIDDEN (the line is 105.51 cm up there); after one pinch (checked: the wearer less than 0.001 cm from where they were): figure 100.00 cm from the hatchback's edge, 0.00 cm to the side, the line 57.65 cm up, SEEN, top 29.45 cm, plate "0.87 m / SEEN / from the driver's seat: / top 29 cm", caption "a two-year-old is never fully hidden here". From the hatchback's eye point the figure's head (67.6 to 87.1 cm) is over that line, its body reaches 66.2 cm. Switched there: 23 cm to go up, 10 cm to go at 10 cm under, then "Your 0.87 m figure is hidden"; back down: 23 cm to go. Kept on the summary card's and the corner button's switch as well; 40 cm to a side; and 130.00 cm from the edge after the edge was dragged 30 cm forward.
+- Row as seen from 1 m: buttons 6.4 x 3.0, 6.4 x 3.0 and 3.7 x 3.0 degrees, gaps 1.51 and 1.51 degrees, the line 1.30 cm from both buttons beside it. Seat column: gaps 1.58 and 1.60 degrees, Switch 6.4 x 3.0 degrees.
+- `otb-seat-see-through` logged, held: large pickup, strip from 0.00 to 282.45 cm (in front a head at the two-year-old's height first shows at 282.45 cm), marks at 100.0 and 200.0 cm, end line 189.4 cm long, "first shows / 2.8 m"; hatchback, strip from 0.00 to 432.27 cm (the same as in front; by hand 432.27), marks at 100.0 to 400.0 cm, "ground shows / 4.3 m".
+
+## Run 14 (05:52 to 06:46 IST on 2 Dec, Lens Studio log times; final build: the seat view shows a bonnet again)
+
+Build under test: the Run 13 build with one repair and one added line. From the driver's seat the dashboard strip and the dashboard face now start 15.3 degrees under level straight ahead, in both vehicles (they were 0.6 degrees under the bonnet edge), so a deep band of solid bonnet fills the view from the edge down to the dashboard: about 5.8 to 15.3 degrees on the large pickup, 9.8 to 15.3 on the hatchback. The strip is level and as wide as the body's outline at that height; the face runs down from it along the outline as before; the wheel is where it was (its top 17.2 degrees under level). While "Hold to see through the bonnet" is held only the bonnet goes see-through: the dashboard face, the strip and the wheel stay solid and are drawn after the figure, the tinted ground, its marks and their labels, so they stand in front of the figure's lower part. In front, while the tag reads HIDDEN and no figure has been left, the line under the tag reads "Next: pinch Leave my height here." (broken after its colon on the tag), and gives way to "Left here. Step back to see it." after the pinch. No sight-line calculation changed; the buttons and the sentence did not move.
+
+Test changes: `otb-seat-see-through` checks the dashboard's angles from each vehicle's eye point and, while held, that the dashboard and wheel are solid and drawn in front; `otb-handover` checks the new line before the pinch (and its absence while SEEN), "Left here" after it, and the solid dashboard while held; `otb-driver-out-of-sight` asked for the face and wheel to be drawn before the figure and now asks for the strip and wheel after it. The pure-maths test is unchanged: 22 checks, all passing. Nothing in the Lens or the scenarios changed during the run (same file hashes before and after).
+
+Test-only objects under the `TestTools` root, switched on for this run. LEAF 2.0.2, target preview, one scenario at a time, one RUNS line each, no FAILED line. Lens-side lines from `DefaultLeafScenarioManager`:
+
+| Scenario | Done criterion / purpose | Result | First attempt | Lens-side line (time, duration) |
+|---|---|---|---|---|
+| otb-c1-pickup-and-swap | 1 | pass | yes | 05:52:42.967 PASSED: otb-c1-pickup-and-swap (4.416 s) |
+| otb-c2-save-eye | 2 | pass | yes | 05:55:02.369 PASSED: otb-c2-save-eye (14.434 s) |
+| otb-c3-crouch-flip | 3 | pass | yes | 05:57:23.124 PASSED: otb-c3-crouch-flip (16.275 s) |
+| otb-c4-back-away-282 | 4 | pass | yes | 05:59:55.442 PASSED: otb-c4-back-away-282 (23.605 s) |
+| otb-c5-step-past-end | 5 | pass | yes | 06:02:11.766 PASSED: otb-c5-step-past-end (7.044 s) |
+| otb-c6-hatchback-57-6 | 6 | pass | yes | 06:04:28.978 PASSED: otb-c6-hatchback-57-6 (6.596 s) |
+| otb-c7-drag-handle | 7 | pass | yes | 06:06:44.403 PASSED: otb-c7-drag-handle (7.877 s) |
+| otb-c8-summary | 8 | pass | yes | 06:09:03.587 PASSED: otb-c8-summary (7.085 s) |
+| otb-c9-seat-return | 9 | pass | yes | 06:11:28.607 PASSED: otb-c9-seat-return (16.179 s) |
+| otb-c10-first-launch | 10 | pass | yes | 06:13:57.110 PASSED: otb-c10-first-launch (18.879 s) |
+| otb-reach-ik | reach check | pass | yes | 06:16:24.380 PASSED: otb-reach-ik (16.103 s) |
+| otb-bug-handle-limits | bug: handle limits | pass | yes | 06:18:53.375 PASSED: otb-bug-handle-limits (16.342 s) |
+| otb-bug-no-end-text | bug: "no end" text | pass | yes | 06:21:12.492 PASSED: otb-bug-no-end-text (6.408 s) |
+| otb-bug-save-eye-again | bug: second Save my eye | pass | yes | 06:23:32.172 PASSED: otb-bug-save-eye-again (5.843 s) |
+| otb-bug-seat-after-drag | seat sentence and picture agree after a drag | pass | yes | 06:26:28.211 PASSED: otb-bug-seat-after-drag (26.524 s) |
+| otb-hand-lost-pinch | lost hand mid-pinch | pass | yes | 06:29:04.439 PASSED: otb-hand-lost-pinch (15.747 s) |
+| otb-hand-lost-drag | lost hand mid-drag | pass | yes | 06:31:41.833 PASSED: otb-hand-lost-drag (15.854 s) |
+| otb-seat-see-through | "Hold to see through the bonnet" and the hidden ground while held (extended: the dashboard's top 13.5 to 15.5 degrees under level and at least 3.5 under the bonnet edge from each vehicle's eye point; held, the dashboard face, strip and wheel solid, cut by no depth and drawn after the figure and the whole hidden strip) | pass | yes | 06:34:33.918 PASSED: otb-seat-see-through (31.004 s) |
+| otb-figure-answer | the figure's own answer | pass | yes | 06:37:29.058 PASSED: otb-figure-answer (30.742 s) |
+| otb-driver-out-of-sight | the driver's eyes go out of sight as the wearer crouches; the wheel and the seat's dressing (its draw-order check now: strip and wheel after the figure) | pass | yes | 06:40:39.013 PASSED: otb-driver-out-of-sight (48.529 s) |
+| otb-handover | the handover from child to driver (extended: HIDDEN with no figure, the "Next:" line; after the pinch "Left here"; held, the dashboard solid in front of the figure) | pass | yes | 06:43:19.408 PASSED: otb-handover (15.658 s) |
+| otb-switch-in-place | the same child on the same spot, the vehicle switched in place | pass | yes | 06:46:03.828 PASSED: otb-switch-in-place (17.067 s) |
+
+Notes
+- 22 of 22 passed, each at the first attempt of this run. No run failed while the change was being made (working runs before the count: `otb-seat-see-through` 05:38:58, `otb-handover` 05:41:18, `otb-driver-out-of-sight` 05:44:09, all PASSED).
+- `otb-seat-see-through` logged, from the eye point, the dashboard's top straight ahead: 15.30 degrees under level (the strip's far top edge; its near top edge 15.38, the face's top 15.35), the same for both vehicles; over the bonnet edge's width 14.35 to 15.38 (large pickup) and 14.41 to 15.38 (hatchback); the bonnet edge 5.76 and 9.84 degrees under level at its lowest. Held, both vehicles: face order 9, strip 11, wheel 11, each fully opaque and not depth tested; the figure 8, the tinted ground 6, its marks 5, their labels 7; buttons 12.
+- `otb-handover` logged: SEEN with no figure, no line; HIDDEN with no figure, "Next: / pinch Leave my height here."; after the pinch, "Left here. Step back to see it."; after Start again, the "Next:" line again.

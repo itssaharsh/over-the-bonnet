@@ -23,19 +23,23 @@ import {
   text,
 } from "./OtbLeafHelpers"
 
+/** (on the tag it is broken after the colon) */
+const NEXT = "Next:\npinch Leave my height here."
 const LEFT_HERE = "Left here. Step back to see it."
 /** (on the tag it is broken after the colon) */
 const TO_SEAT = "Now go to the driver's seat:\nthe yellow ring."
 
 /**
- * The handover from child to driver. With no figure left there is no seat marker. Leaving a 0.87 m figure 1 m in front
+ * The handover from child to driver. With no figure left there is no seat marker; in front, while the tag reads HIDDEN,
+ * the line under it says "Next: pinch Leave my height here." (not while it reads SEEN). Leaving a 0.87 m figure 1 m in front
  * says "Left here. Step back to see it." until the head is 0.6 m from it; then (latched) the tag sends the wearer to
  * the driver's seat and the seat marker shows: its ring on the ground under the eye point, 60 cm across, its upper ring
  * round the eye point with its middle at the eye height, a post between them, and its one line of text. The rings and
  * the post are depth tested and write no depth, drawn between the solid bonnet and the box behind it. From a standing
  * head in front nothing of the upper ring is behind the bonnet, and no plate covers it. In the driver's seat the marker and the line are off,
  * the wheel's middle is straight ahead of the eye and the dashboard face is there; while "Hold to see through the
- * bonnet" is held the face goes see-through with the body and the figure is drawn as before. The marker follows a saved
+ * bonnet" is held only the body goes see-through: the face, the strip and the wheel stay solid and are drawn after the
+ * figure, which is drawn as before. The marker follows a saved
  * eye and the other vehicle; leaving another figure starts over; Start again turns everything off.
  */
 @component
@@ -44,9 +48,13 @@ export class OtbHandover extends Scenario {
     const ix = new OtbInteractor()
     await freshStart()
     this.off("first launch")
+    // Standing in front: SEEN, no line. Crouched: HIDDEN, and the line says what to do next.
+    await setHead(inFrontOfEdge(0, 150, 100), bonnetFace())
+    expect(tagWord()).toBe("SEEN")
+    this.off("in front, SEEN, no figure left")
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(tagWord()).toBe("HIDDEN")
-    this.off("in front, no figure left")
+    this.says(NEXT, false, "in front, HIDDEN, no figure left")
 
     await ix.pinch("LeaveHeightButton")
     expect(main().getMarker()!.height).toBeCloseTo(87.1, 1)
@@ -93,7 +101,7 @@ export class OtbHandover extends Scenario {
     this.off("in the seat")
     this.seat("large pickup")
 
-    // Held: the face goes see-through with the body, the figure drawn as before; let go: solid again.
+    // Held: the body goes see-through, the face, the strip and the wheel stay solid in front of the figure, drawn as before.
     const before = figureBounds()
     const color = this.visual("FigureHead").mainMaterial.mainPass.baseColor
     await idleHandAway()
@@ -106,8 +114,17 @@ export class OtbHandover extends Scenario {
     await sleep(300)
     const held = this.visual("SeatFace").mainMaterial.mainPass.baseColor
     const now = this.visual("FigureHead").mainMaterial.mainPass.baseColor
-    print(`[otb-handover] held: face alpha ${held.w.toFixed(2)}, solid body ${standIns().isSolidBody()}, figure ${figureBounds().drawn} of ${figureBounds().parts} parts drawn`)
-    expect(held.w).toBeCloseTo(LENS.seatFaceClearAlpha, 2)
+    const orders = ["SeatFace", "SeatDash", "SeatWheel"].map((n) => this.visual(n).getRenderOrder())
+    print(
+      `[otb-handover] held: face alpha ${held.w.toFixed(2)}, strip alpha ${this.visual("SeatDash").mainMaterial.mainPass.baseColor.w.toFixed(2)}, ` +
+        `wheel alpha ${this.visual("SeatWheel").mainMaterial.mainPass.baseColor.w.toFixed(2)}; orders face, strip, wheel ${orders.join(", ")}, figure ${this.visual("FigureHead").getRenderOrder()}; ` +
+        `solid body ${standIns().isSolidBody()}, figure ${figureBounds().drawn} of ${figureBounds().parts} parts drawn`,
+    )
+    for (const n of ["SeatFace", "SeatDash", "SeatWheel"]) {
+      expect(this.visual(n).mainMaterial.mainPass.baseColor.w).toBeCloseTo(1, 3)
+      expect(this.visual(n).mainMaterial.mainPass.depthTest).toBe(false)
+    }
+    expect(Math.min(...orders)).toBeGreaterThan(this.visual("FigureHead").getRenderOrder())
     expect(standIns().isSolidBody()).toBe(false)
     expect(figureBounds().drawn).toBe(before.parts)
     expect(before.drawn).toBe(before.parts)
@@ -146,11 +163,11 @@ export class OtbHandover extends Scenario {
     await setHead(inFrontOfEdge(40, 120, 250), bonnetFace())
     this.says(TO_SEAT, true, "1 m from the other")
 
-    // Start again: the figure, the line and the marker are gone.
+    // Start again: the figure and the marker are gone; crouched in front, HIDDEN, the line says what to do next again.
     main().startAgain()
     await setHead(inFrontOfEdge(0, 87.1, 100), bonnetFace())
     expect(main().getMarker() === null).toBe(true)
-    this.off("Start again")
+    this.says(NEXT, false, "Start again")
   }
 
   /** The tag's added line reads this, and the seat marker is on or off. */

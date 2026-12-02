@@ -319,6 +319,8 @@ export const LENS = {
    * the one that sends you to the seat, and the seat marker shows.
    */
   leftHereText: "Left here. Step back to see it.",
+  /** ...and before any figure is left, while the tag reads HIDDEN in front. */
+  tagStartText: "Next: pinch Leave my height here.",
   toSeatText: "Now go to the driver's seat: the yellow ring.",
   handoverAway: 60,
   /**
@@ -355,14 +357,16 @@ export const LENS = {
 
   /**
    * The seat's dressing (plain shapes, no part of the sight-line model): one fixed place each, from the eye point and
-   * the bonnet edge in use, in degrees as seen from that eye. A dashboard strip: its top this far under the line of
-   * sight to the edge, all along it, this tall, at this distance (cm): a little beyond the seat sentence
-   * (seatLineDistance), so that and the buttons always stand in front of it.
+   * the bonnet edge in use, in degrees as seen from that eye. A dashboard strip, level and square to the vehicle: its
+   * top seatDashTop under level straight ahead, and at least seatDashClear under the line of sight to the edge (lower
+   * where a dragged edge needs it), so that a deep band of bonnet shows between the edge and it; this tall, this deep
+   * and at this distance (cm).
    */
   seatDashDistance: 104,
-  seatDashClear: 0.6,
+  seatDashTop: 15.3,
+  seatDashClear: 3.5,
   seatDashHeight: 0.9,
-  seatDashDepth: 3,
+  seatDashDepth: 0.6,
   seatGapMargin: 0.6,
   /**
    * The steering wheel's rim, straight ahead of the driver and turned to their eyes, so it stands before their chest
@@ -388,9 +392,8 @@ export const LENS = {
   seatPillarDistance: 106,
   seatDashColor: [0.36, 0.48, 0.64, 1],
   seatWheelColor: [0.74, 0.84, 0.96, 1],
-  /** The dashboard face under the strip, and how much of it is left while "Hold to see through the bonnet" is held. */
+  /** The dashboard face under the strip (solid, also while "Hold to see through the bonnet" is held). */
   seatFaceColor: [0.4, 0.47, 0.56, 1],
-  seatFaceClearAlpha: 0.2,
   seatPillarColor: [0.5, 0.62, 0.78, 1],
 
   /** Slim upright ruler on the bonnet front, 1 m tall (ticks at 50 and 100 cm), so it stays under the eye and edge labels. */

@@ -28,12 +28,13 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 1. Open `abc.esproj` in Lens Studio 5.23.2 and start the Preview in Interactive mode.
 2. Keys: WASD to walk, Q to sink, E to rise, right-drag to look, click to pinch.
 3. The large pickup is already in place, with a plain driver at the wheel. Walk forward to about 1 m in front of the bonnet. You can see the driver over the bonnet, and the tag reads SEEN from the driver's seat.
-4. Hold Q down to the "age 2" mark on the ruler. The driver's eyes sink behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The driver has plain eyes drawn at the eye height the calculation uses, so you watch them go. The side view shows the same thing from the side: the vehicle, the driver, the sight line and you, with the answer you came for under it: "a two-year-old is hidden out to 2.8 m".
+4. Hold Q down to the "age 2" mark on the ruler. The driver's eyes sink behind the bonnet edge at the moment the tag flips to HIDDEN: a line of sight works both ways. The side view shows the same thing from the side, with the answer you came for under it: "a two-year-old is hidden out to 2.8 m". The Lens then says "Next: pinch Leave my height here."
 5. Pinch **Leave my height here**. The Lens says "Left here. Step back to see it." Step back: a plain figure as tall as your head stands there with its own answer beside it, "0.87 m, HIDDEN from the driver's seat", and your own tag is headed "You:". The Lens then says "Now go to the driver's seat: the yellow ring.", and a yellow ring marks the driver's eyes.
-6. Walk forward through the stand-in to the yellow ring and look ahead from it. You are behind the wheel and dashboard. The figure is behind the bonnet, and the line above the edge says so. Press and hold **Hold to see through the bonnet** to see it standing there; let go and the bonnet is solid again.
+6. Walk forward through the stand-in to the yellow ring and look ahead from it. You are behind the wheel and dashboard, looking down a bonnet with nothing showing over it, and the line above the edge says the figure is hidden. Press and hold **Hold to see through the bonnet**: the bonnet alone turns see-through, the figure is standing there, and the tinted ground shows how far a two-year-old stays hidden. Let go and the bonnet is solid again.
 7. Go back, stand at full height, pinch **Leave my height here** again, and return to the seat. The top of the figure now shows.
 8. Back in front, at the age-2 height, walk away with S. The tag flips to SEEN about 2.8 m from the edge.
-9. Drag a bonnet-edge handle, pinch **Summary**, then **Switch vehicle** for the mid-size hatchback.
+9. Back in front with a figure left, pinch **Switch vehicle**. You and the figure stay where you are; the mid-size hatchback takes the pickup's place, and the same figure now reads "SEEN, top 29 cm". Its driver sits lower: go to the yellow ring again to see the child's head over the bonnet.
+10. Drag a bonnet-edge handle, and pinch **Summary**.
 
 ## How it was planned and built
 
@@ -58,7 +59,7 @@ On a real vehicle this is for a parked car with the engine off and nobody at the
 
 ## Tests
 
-LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 12, 2 December). 21 of 21 pass, all at the first attempt.
+LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the current build (Run 14, 2 December). 22 of 22 pass, all at the first attempt.
 
 | Scenario | What it checks | Result |
 |---|---|---|
@@ -81,10 +82,11 @@ LEAF 2.0.2 scenarios in `Assets/Tests/`, run one at a time in the preview on the
 | The figure's own answer | From in front, the figure's plate reads HIDDEN at 0.87 m and SEEN with "top 44 cm" at 1.50 m, and follows a dragged edge or a saved eye; the wearer's tag is headed "You:"; from the seat the plate is off | pass |
 | The driver's eyes out of sight | The line from the wearer's head to the driver's eye is blocked by the drawn bonnet exactly when the tag reads HIDDEN: both vehicles, 1 m and 2.5 m, a dragged edge, a saved eye, 50 cm to the side | pass |
 | The handover | After the pinch: "Left here. Step back to see it."; a step back: "Now go to the driver's seat: the yellow ring." and a ring at the driver's eyes; in the seat both go, the wheel is centred on the eye and the dashboard is drawn; Start again clears everything | pass |
+| Switch in place | With a 0.87 m figure 1 m in front: HIDDEN on the pickup; one pinch of Switch vehicle, wearer and figure unmoved, and it reads SEEN with the top 29 cm on the hatchback; from the hatchback's seat the sentence says its top shows; switching back from the seat says hidden | pass |
 | Hand lost mid-pinch | A press whose hand leaves the view is not counted; a hint shows; retry works | pass |
 | Hand lost mid-drag | The handle stays where it was last validly held; a hint shows; retry works | pass |
 
-Scenarios 1 to 10 are done criteria 1 to 10 in the design brief (eight written before the build, 9 and 10 added on 29 November); criteria 11 to 14, added on 1 and 2 December, are the see-through scenario, the figure's own answer, the driver's eyes going out of sight and the handover. So: eight criteria before the build, six added later, each dated in the brief. The bugs came from a sweep of every path with the console read after each, and from reviews by AI agents that I ran as mock judges (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
+Scenarios 1 to 10 are done criteria 1 to 10 in the design brief (eight written before the build, 9 and 10 added on 29 November); criteria 11 to 15, added on 1 and 2 December, are the see-through scenario, the figure's own answer, the driver's eyes going out of sight, the handover and switching in place. So: eight criteria before the build, seven added later, each dated in the brief. The bugs came from a sweep of every path with the console read after each, and from reviews by AI agents that I ran as mock judges (the seat view after a drag: the sentence said a marker was hidden while its top showed). In Run 3 the reach check failed; the cause was in the test (the first reach of a newly made simulated arm fails on any button), not in the Lens.
 
 Scenario 5 follows done criterion 5 as rewritten on 1 December. The tag reads SEEN or HIDDEN wherever the driver's line of sight to your head crosses the bonnet's front edge. Where that line passes beside the end of the edge, it reads "NOT CHECKED HERE", because the vehicle's sides are not modelled and a SEEN there would be a false all-clear. The maths test checks this boundary at 16,920 head positions.
 
@@ -98,7 +100,7 @@ Two scenarios had failed now and then in earlier runs, so each was run ten times
 | Hand lost mid-pinch, test as it was | 0 of 10 | 0 of 10 |
 | Hand lost mid-pinch, test fixed | 10 of 10 | 10 of 10 |
 
-The handle drag was a real fault in the Lens: at low frame rates the Interaction Kit's smoothing of a far drag overshoots, so a held handle swung along the hand's ray while the hand stood still. The handle now follows the hand's own point. The test also allowed a fixed 600 ms, too short for a slow preview. The lost-hand failures were the test's alone: LEAF's idle left hand was still in view, and the Lens rightly asks for a hand only when neither is tracked. Full log of all twelve runs: [tests/leaf-results.md](tests/leaf-results.md).
+The handle drag was a real fault in the Lens: at low frame rates the Interaction Kit's smoothing of a far drag overshoots, so a held handle swung along the hand's ray while the hand stood still. The handle now follows the hand's own point. The test also allowed a fixed 600 ms, too short for a slow preview. The lost-hand failures were the test's alone: LEAF's idle left hand was still in view, and the Lens rightly asks for a hand only when neither is tracked. Full log of all fourteen runs: [tests/leaf-results.md](tests/leaf-results.md).
 
 To run them: tick the `TestTools` object on in the Scene Hierarchy (it is off in the shipped Lens, so no test code runs for a user), then use the LEAF panel.
 
@@ -131,7 +133,7 @@ Every vehicle number lives in `Assets/Scripts/VehicleConfig.ts` with its source 
 ## File map
 
 - `Assets/Scripts/`: `OverTheBonnetMain.ts` (flow), `SightLine.ts` (all maths, no Lens Studio imports), `VehicleConfig.ts`, `StandInBuilder.ts`, `OverlayVisuals.ts`, `SideViewDiagram.ts`, `BonnetControlsUI.ts`, `BonnetLabelsUI.ts`, `SummaryCardUI.ts`, `SceneUtil.ts`, `LensDefaults.ts`
-- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbSeatSeeThrough.ts`, `OtbFigureAnswer.ts`, `OtbDriverOutOfSight.ts`, `OtbHandover.ts`, `OtbLeafHelpers.ts`
-- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the twelve LEAF runs)
-- `devpost/`: brief, sources, description, `images/` (eighteen preview frames)
+- `Assets/Tests/`: `LeafIndex.ts`, `OtbC1`–`OtbC10` scenarios, `OtbReachIK.ts`, four `OtbBug*` and two `OtbHandLost*` scenarios, `OtbSeatSeeThrough.ts`, `OtbFigureAnswer.ts`, `OtbDriverOutOfSight.ts`, `OtbHandover.ts`, `OtbSwitchInPlace.ts`, `OtbLeafHelpers.ts`
+- `tests/`: `sightline.test.mjs` (Node maths test), `check_config.py` (one config file holds the numbers), `leaf-results.md` (the fourteen LEAF runs)
+- `devpost/`: brief, sources, description, `images/` (twenty preview frames)
 - `tools/make_icon.py`: draws the Lens icon from plain shapes

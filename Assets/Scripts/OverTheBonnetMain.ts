@@ -488,7 +488,7 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.controls.setLeaveHeightVisible(show && !cardOpen)
     this.controls.setSwitchRowVisible(show && !cardOpen)
     this.labels.setTagYou(this.markerBase !== null)
-    this.updateHandover(head, eye, e.perpDistance > 0, cardOpen)
+    this.updateHandover(head, eye, e.perpDistance > 0, cardOpen, e.inFront && e.state === "HIDDEN")
     this.updateMarker(head, eye, ends)
     this.updateSeatStrip(v, head, eye, ends)
     this.updateSeatDressing(atSeat, eye, ahead, ends)
@@ -543,17 +543,19 @@ export class OverTheBonnetMain extends BaseScriptComponent {
   }
 
   /**
-   * From the child to the driver: once a figure is left, the tag's added line says so until the wearer has stepped away
+   * From the child to the driver: before any figure is left, while the tag reads HIDDEN in front (`hiddenInFront`), the
+   * tag's added line says to leave one; once a figure is left it says so until the wearer has stepped away
    * from it; then it sends them to the driver's seat, where the seat marker shows (from in front, beside or behind).
-   * Both go off in the seat view; with no figure left there is neither.
+   * Both go off in the seat view; with no figure left there is no marker.
    */
-  private updateHandover(head: vec3, eye: vec3, inFrontOfEdge: boolean, cardOpen: boolean): void {
+  private updateHandover(head: vec3, eye: vec3, inFrontOfEdge: boolean, cardOpen: boolean, hiddenInFront: boolean): void {
     const base = this.markerBase
     if (base && Math.hypot(head.x - base.x, head.z - base.z) >= LENS.handoverAway) {
       this.steppedAway = true
     }
     const on = base !== null && !this.seatView
-    this.labels.setTagNext(!on ? "" : this.steppedAway ? LENS.toSeatText : LENS.leftHereText)
+    const start = base === null && hiddenInFront ? LENS.tagStartText : ""
+    this.labels.setTagNext(!on ? start : this.steppedAway ? LENS.toSeatText : LENS.leftHereText)
     if (!this.seatMarker) {
       return
     }
@@ -580,7 +582,6 @@ export class OverTheBonnetMain extends BaseScriptComponent {
     this.seatDressing.show(atSeat)
     this.seatDressing.setWheel(!this.seatSwitching)
     this.seatDressing.place(eye, ahead, ends)
-    this.seatDressing.setSeeThrough(this.seeThrough)
   }
 
   /**

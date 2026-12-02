@@ -12,9 +12,9 @@ What is in the Lens:
 - A live side view of the vehicle, the driver, the sight line and me, with the headline under it: "a two-year-old is hidden out to 2.8 m", and the range across published driver eye heights.
 - **Leave my height here**, which leaves a figure as tall as my head, with its own answer beside it ("0.87 m, HIDDEN from the driver's seat"), to look for from the seat.
 - A handover that tells me what to do: "Left here. Step back to see it.", then "Now go to the driver's seat: the yellow ring.", with a ring at the driver's eyes; in the seat, a wheel and dashboard that match what I saw from the front.
-- **Hold to see through the bonnet**, a press-and-hold in the seat that shows the figure behind the bonnet, marked "Not what the driver sees".
+- **Hold to see through the bonnet**, a press-and-hold in the seat. The bonnet alone turns see-through: the figure is standing there, on tinted ground that shows how far a two-year-old stays hidden. It is marked "Not what the driver sees".
 - A hidden strip on the ground with metre marks, and a mark where my height first shows.
-- **Switch vehicle**, between a large pickup and a mid-size hatchback.
+- **Switch vehicle**, on the main button row and in the seat. I and the figure stay where we are, so one pinch shows the same child hidden by the large pickup and seen from the mid-size hatchback (its top 29 cm).
 - **Save my eye** in the seat and two handles on the bonnet edge, to fit the Lens to a real vehicle. This part has not been tried on a real vehicle.
 - **Summary**, a card of hidden distances, led by a standing two-year-old (0.87 m), then things 0.50 m and 0.30 m tall, then the ground.
 
@@ -30,7 +30,7 @@ Drivers and parents who want to see, at full scale, what a tall bonnet hides. My
 
 I planned it with the Devpost Learn skill pack (its plan-lens skill), which produced an approved design brief and a sources file. A coding agent built it through Snap's CLAD plugin in Lens Studio 5.23.2, starting from the Specs Base Template with its Interaction Kit and UI Kit packages; nothing else existed before the submission period. Scene edits, compiles, preview camera moves, hand simulation, captures and LEAF runs all went through the Lens Studio MCP. I had no glasses, so everything runs in the preview.
 
-Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, one for the see-through button, one for the figure's own answer and one that checks the driver's eye is blocked from view exactly when the tag says HIDDEN, and one for the handover. 21 of 21 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
+Every vehicle number sits in one config file with its source number. None of them is my own measurement. All sight-line maths is in one file with no Lens Studio imports, checked with Node (22 checks pass). There is one LEAF scenario per done criterion, plus a reach check with LEAF's simulated arm, four scenarios for bugs found in a sweep and in review, two for a hand lost mid-pinch and mid-drag, one for the see-through button, one for the figure's own answer and one that checks the driver's eye is blocked from view exactly when the tag says HIDDEN, one for the handover and one for switching vehicle in place. 22 of 22 pass on the current build at the first attempt. Two that had failed now and then were run ten times each at normal and slowed preview speed until the cause was known.
 
 ## What I learned
 

@@ -1,7 +1,8 @@
 /**
  * SeatDressing — what makes the seat read as a driver's seat: a steering wheel's
- * rim straight ahead of the driver, a dashboard strip just under the line of sight to the
- * bonnet edge with a plain dashboard face under it, and two windscreen pillars at the sides.
+ * rim straight ahead of the driver, a dashboard strip well under the line of sight to the
+ * bonnet edge (a deep band of bonnet between the two) with a plain dashboard face under it,
+ * and two windscreen pillars at the sides.
  *
  * Owns: the authored parts under SeatDressing (shown only at the driver's eye point) and
  * SeatWheel (always there: from in front it stands before the driver's chest, drawn before the
@@ -10,9 +11,10 @@
  * worked out from the eye point and the edge in use and nothing else, so nothing moves
  * or opens when a figure is left or shows. The strip, the face and the pillars keep clear of every
  * line from that eye to the edge, and stand further from it than the buttons and the seat
- * sentence; at the seat the face and the wheel are drawn after the body and before the figure
- * and the buttons, and neither is cut by depth nor writes it: nothing they stand over is covered.
- * The face covers what the solid body covers as seen from the eye, and no more.
+ * sentence. At the seat the face, the strip and the wheel are solid, also while "Hold to see through the
+ * bonnet" is held (only the bonnet goes see-through), and are drawn after the body, the hidden strip, its
+ * labels and the figure (they are nearer the eye than all of those) and before the buttons; none of them is
+ * cut by depth nor writes it. The face covers what the solid body covers as seen from the eye, and no more.
  * Holds no vehicle number: sizes are LensDefaults' angles as seen from the eye.
  */
 import {LENS} from "./LensDefaults"
@@ -20,8 +22,15 @@ import {findDescendant, flatMesh, ring} from "./SceneUtil"
 
 const DEG = 180 / Math.PI
 const tan = (deg: number): number => Math.tan(deg / DEG)
-/** The wheel's render order: from the seat (over the body and the face, under the figure and the buttons), and elsewhere (just after the bonnet). */
-const WHEEL_ORDER_SEAT = 9
+/**
+ * Render orders at the seat: the face, then the strip and the wheel (which never overlap: the wheel's top is
+ * seatGapMargin under the strip's bottom); after the hidden strip (6), its labels (7) and the figure (8 while the strip
+ * shows, else 10: then the solid body hides it wherever the face is) and before the buttons (12). The wheel elsewhere:
+ * just after the bonnet.
+ */
+const FACE_ORDER = 9
+const DASH_ORDER = 11
+const WHEEL_ORDER_SEAT = 11
 const WHEEL_ORDER_OUTSIDE = -59
 /** The face reaches this far under level (degrees, as seen from the eye), and its lower corners never further out than this (times the distance). */
 const FACE_BOTTOM = 65
@@ -41,7 +50,10 @@ export class SeatDressing {
   private ends: vec3[] = []
   private faceStale = false
   private atSeat: boolean | null = null
-  private clear = false
+  /** The dashboard's top, degrees under level straight ahead, and the body's outline there and at the face's bottom. */
+  private dashTop: number = LENS.seatDashTop
+  private outlineTop: vec3[] = []
+  private outlineLow: vec3[] = []
 
   constructor(root: SceneObject) {
     this.root = root
@@ -64,6 +76,14 @@ export class SeatDressing {
       face.mainMaterial.mainPass.twoSided = true
       face.mainMaterial.mainPass.depthTest = false
       face.mainMaterial.mainPass.depthWrite = false
+      face.setRenderOrder(FACE_ORDER)
+    }
+    // (the strip stands inside the solid body where the bonnet is high: it is not cut by its depth)
+    const dash = this.visual(this.dash)
+    if (dash) {
+      dash.mainMaterial.mainPass.depthTest = false
+      dash.mainMaterial.mainPass.depthWrite = false
+      dash.setRenderOrder(DASH_ORDER)
     }
     this.show(false)
   }
@@ -90,17 +110,6 @@ export class SeatDressing {
     }
   }
 
-  /** "Hold to see through the bonnet" is held: the face goes see-through with the bonnet. */
-  setSeeThrough(on: boolean): void {
-    const face = this.visual(this.face)
-    if (!face || this.clear === on) {
-      return
-    }
-    this.clear = on
-    const c = LENS.seatFaceColor
-    face.mainMaterial.mainPass.baseColor = new vec4(c[0], c[1], c[2], on ? LENS.seatFaceClearAlpha : c[3])
-  }
-
   /** Places everything as seen from `eye`, the vehicle facing `forward` (level). `ends`: the bonnet edge's two ends. */
   place(eye: vec3, forward: vec3, ends: vec3[]): void {
     const was = [this.eye, this.forward].concat(this.ends)
@@ -112,7 +121,7 @@ export class SeatDressing {
     }
     if (this.faceStale && this.atSeat) {
       this.faceStale = false
-      this.placeFace(this.leftRight())
+      this.placeFace()
     }
   }
 
@@ -127,21 +136,29 @@ export class SeatDressing {
     this.forward = forward
     this.right = forward.cross(vec3.up())
     const [a, b] = this.leftRight()
-    this.placeDash(a, b)
-    this.placeWheel(a, b)
+    let edge = 90
+    for (let i = 0; i <= 8; i++) {
+      edge = Math.min(edge, this.up(vec3.lerp(a, b, i / 8)))
+    }
+    this.dashTop = Math.max(LENS.seatDashTop, LENS.seatDashClear - edge)
+    this.placeOutline()
+    this.placeDash()
+    this.placeWheel()
     this.placePillars([a, b])
   }
 
-  /** The strip runs along the edge as the eye sees it, a little lower. */
-  private placeDash(a: vec3, b: vec3): void {
+  /** The strip, level, along the outline's top: its far top edge there, so its top is dashTop under level straight ahead. */
+  private placeDash(): void {
     if (!this.dash) {
       return
     }
-    const D = LENS.seatDashDistance
-    const height = D * tan(LENS.seatDashHeight)
-    const drop = new vec3(0, -D * tan(LENS.seatDashClear) - height / 2, 0)
-    const [p, q] = this.atDash([a, b])
-    this.box(this.dash, p.add(drop), q.add(drop), LENS.seatDashDepth, height)
+    const [p, q] = this.outlineTop
+    const tall = LENS.seatDashDistance * tan(LENS.seatDashHeight)
+    const deep = LENS.seatDashDepth
+    const out = vec3.up().cross(q.sub(p).normalize()).normalize()
+    const toEye = out.dot(this.forward) >= 0 ? out.uniformScale(-1) : out
+    const shift = toEye.uniformScale(deep / 2).add(new vec3(0, -tall / 2, 0))
+    this.box(this.dash, p.add(shift), q.add(shift), deep, tall)
   }
 
   /** The edge's two ends brought along their lines of sight to the strip's distance. */
@@ -151,27 +168,34 @@ export class SeatDressing {
   }
 
   /**
-   * The dashboard face: from the strip's upper edge (it is drawn under the strip) down and out along the body's own outline as the eye sees it (its
-   * top's two sides run straight back from the edge's ends, so they seem to come from the point level ahead of the eye).
+   * The body's outline as the eye sees it, at the dashboard's top and at the face's bottom: its two sides run straight
+   * back from the edge's ends, so they seem to come from the point level ahead of the eye (seatDashDistance ahead).
    */
-  private placeFace(ends: vec3[]): void {
-    const visual = this.visual(this.face)
-    if (!this.face || !visual) {
-      return
-    }
+  private placeOutline(): void {
     const D = LENS.seatDashDistance
-    const [p, q] = this.atDash(ends)
-    const drop = new vec3(0, -D * tan(LENS.seatDashClear) - 0.1, 0)
-    const top = [p.add(drop), q.add(drop)]
-    const x = top[1].sub(top[0]).normalize()
-    const out = vec3.up().cross(x).normalize()
+    const [p, q] = this.atDash(this.leftRight())
+    const out = vec3.up().cross(q.sub(p).normalize()).normalize()
     const n = out.dot(this.forward) >= 0 ? out : out.uniformScale(-1)
     const level = this.eye.add(n.uniformScale(D / Math.max(0.2, n.dot(this.forward))))
-    const low = [p, q].map((end, i) => {
+    const at = (end: vec3, drop: number): vec3 => {
       const dir = end.sub(level)
-      const s = Math.min((D * tan(FACE_BOTTOM)) / Math.max(1, -dir.y), (FACE_MAX_OUT * D) / Math.max(1, dir.length))
-      return top[i].add(dir.uniformScale(s))
-    })
+      const s = Math.min(drop / Math.max(1e-3, -dir.y), (FACE_MAX_OUT * D) / Math.max(1, dir.length))
+      const o = level.add(dir.uniformScale(s))
+      return new vec3(o.x, this.eye.y - drop, o.z)
+    }
+    this.outlineTop = [p, q].map((end) => at(end, D * tan(this.dashTop)))
+    this.outlineLow = [p, q].map((end) => at(end, D * tan(FACE_BOTTOM)))
+  }
+
+  /** The dashboard face: from just under the strip's top (it is drawn under the strip) down and out along the body's outline. */
+  private placeFace(): void {
+    const visual = this.visual(this.face)
+    if (!this.face || !visual || this.outlineTop.length !== 2) {
+      return
+    }
+    const top = this.outlineTop.map((p) => p.add(new vec3(0, -0.1, 0)))
+    const low = this.outlineLow
+    const x = top[1].sub(top[0]).normalize()
     // In the face's own frame: along the strip, up across it, out of it; its middle under the strip's.
     const z = x.cross(vec3.up()).normalize()
     const y = z.cross(x)
@@ -188,17 +212,13 @@ export class SeatDressing {
     t.setWorldScale(vec3.one())
   }
 
-  /** Straight ahead, facing the eye, so its rim is a true circle as seen from it. */
-  private placeWheel(a: vec3, b: vec3): void {
+  /** Straight ahead, facing the eye, so its rim is a true circle as seen from it; its top under the strip's bottom. */
+  private placeWheel(): void {
     if (!this.wheel) {
       return
     }
     const R = LENS.seatWheelRadius
-    let edge = 90
-    for (let i = 0; i <= 8; i++) {
-      edge = Math.min(edge, this.up(vec3.lerp(a, b, i / 8)))
-    }
-    const up = Math.min(-LENS.seatWheelTop, edge - LENS.seatDashClear - LENS.seatDashHeight - LENS.seatGapMargin) - R
+    const up = Math.min(-LENS.seatWheelTop, -(this.dashTop + LENS.seatDashHeight + LENS.seatGapMargin)) - R
     const c = this.point(0, Math.max(up, -80), LENS.seatWheelDistance)
     const t = this.wheel.getTransform()
     t.setWorldPosition(c)

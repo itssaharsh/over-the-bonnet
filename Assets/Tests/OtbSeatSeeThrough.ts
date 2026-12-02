@@ -33,6 +33,10 @@ import {
  * While it is held the hidden ground is drawn: the strip with its metre marks where they are in front, out to the place
  * where a head at the two-year-old's height first shows in front (its line, its distance); on the hatchback, where a
  * two-year-old is never fully hidden, the ground's own strip, as long as in front. Not held: none of it.
+ * From each vehicle's eye point the dashboard's top (the strip's and the face's, over the bonnet edge's width) is 13.5 to
+ * 15.5 degrees under level and at least 3.5 degrees under that vehicle's bonnet edge. Held, only the bonnet goes
+ * see-through: the dashboard face, the strip and the wheel stay solid, are cut by no depth and are drawn after the
+ * figure and every part of the hidden strip (they stand in front of them), and before the buttons.
  */
 @component
 export class OtbSeatSeeThrough extends Scenario {
@@ -72,6 +76,7 @@ export class OtbSeatSeeThrough extends Scenario {
     this.checkTarget()
     this.expectSolid("in the seat")
     this.noStrip("in the seat")
+    this.dashboard("large pickup")
 
     // Press and hold: see-through, the hint, the same sentence, the figure drawn.
     const right = LeafHandInteractor.get("right")
@@ -137,6 +142,7 @@ export class OtbSeatSeeThrough extends Scenario {
     expect(main().isSeatView()).toBe(true)
     expect(text("SeatLine")).toBe("You can see the top 29 cm\nof your 0.87 m figure.\nIt stands 1.0 m beyond the edge.")
     this.noStrip("in the hatchback's seat")
+    this.dashboard("hatchback")
     const fourth = this.press(right)
     await this.until(() => main().isSeeThrough())
     expect(main().isSeeThrough()).toBe(true)
@@ -211,13 +217,101 @@ export class OtbSeatSeeThrough extends Scenario {
     expect(text("SeeThroughHint")).toBe(LENS.seeThroughHintText)
     expect(enabled("MyHeightLabel")).toBe(false)
     expect(enabled("AgeRuler") || enabled("SightLine") || enabled("StateTag")).toBe(false)
-    expect(this.order("HiddenStrip")).toBeGreaterThan(this.order("SeatFace"))
     expect(this.order("FigureHead")).toBeGreaterThan(this.order("HiddenStrip"))
+    this.dressingInFront(what)
     if (v.id === TALL_PICKUP.id) {
       // The hidden two-year-old's own distance, worked out here from the published figures.
       const [E, B, D, h] = [v.driverEyeHeight.value, v.bonnetEdgeHeight.value, v.eyeToEdge.value, CHILD_AGE_2.value]
       expect(end).toBeCloseTo((D * (B - h)) / (E - B), 1)
     }
+  }
+
+  /**
+   * From the eye point in use: the tops of the dashboard strip (its two top edges) and of the face, wherever they are
+   * within the bonnet edge's width as seen, between 13.5 and 15.5 degrees under level, and their highest point at least
+   * 3.5 degrees under the edge's lowest; and straight ahead.
+   */
+  private dashboard(what: string): void {
+    const at = (name: string) => findSceneObjectByName(name).getTransform().getWorldPosition()
+    const eye = at("EyeMarker")
+    const fwd = inFrontOfEdge(0, 0, 1).sub(inFrontOfEdge(0, 0, 0))
+    const right = inFrontOfEdge(1, 0, 0).sub(inFrontOfEdge(0, 0, 0))
+    const below = (p: vec3) => (Math.atan2(eye.y - p.y, Math.hypot(p.x - eye.x, p.z - eye.z)) * 180) / Math.PI
+    const bearing = (p: vec3) => (Math.atan2(p.sub(eye).dot(right), p.sub(eye).dot(fwd)) * 180) / Math.PI
+    const [a, b] = [at("EdgeHandleLeft"), at("EdgeHandleRight")]
+    const span = [bearing(a), bearing(b)].sort((x, y) => x - y)
+    const edge: number[] = []
+    for (let i = 0; i <= 16; i++) {
+      edge.push(below(vec3.lerp(a, b, i / 16)))
+    }
+    const edgeLow = Math.max(...edge)
+    const tops: number[] = []
+    const ahead: string[] = []
+    // The strip's two top edges (near and far), and the face's top edge (its mesh is flat: z = 0).
+    for (const [name, sides] of [
+      ["SeatDash", [0, 1]],
+      ["SeatFace", [2]],
+    ] as [string, number[]][]) {
+      const m = findSceneObjectByName(name).getTransform().getWorldTransform()
+      const lo = this.visualOf(name).mesh.aabbMin
+      const hi = this.visualOf(name).mesh.aabbMax
+      for (const side of sides) {
+        const z = side === 0 ? lo.z : side === 1 ? hi.z : 0
+        const A = name === "SeatDash" ? m.multiplyPoint(new vec3(lo.x, hi.y, z)) : m.multiplyPoint(new vec3(lo.x, hi.y, 0))
+        const B = name === "SeatDash" ? m.multiplyPoint(new vec3(hi.x, hi.y, z)) : m.multiplyPoint(new vec3(hi.x, hi.y, 0))
+        // (the strip's box runs along its z: its top edges go from z's one end to the other at x = lo or hi)
+        const P = name === "SeatDash" ? m.multiplyPoint(new vec3(side === 0 ? lo.x : hi.x, hi.y, lo.z)) : A
+        const Q = name === "SeatDash" ? m.multiplyPoint(new vec3(side === 0 ? lo.x : hi.x, hi.y, hi.z)) : B
+        for (let i = 0; i <= 200; i++) {
+          const p = vec3.lerp(P, Q, i / 200)
+          const brg = bearing(p)
+          if (brg >= span[0] && brg <= span[1]) {
+            tops.push(below(p))
+          }
+        }
+        const t = -P.sub(eye).dot(right) / Q.sub(P).dot(right)
+        ahead.push(`${name} ${below(vec3.lerp(P, Q, t)).toFixed(2)}`)
+      }
+    }
+    const high = Math.min(...tops)
+    const low = Math.max(...tops)
+    print(
+      `[otb-seat-see-through] dashboard, ${what}: straight ahead its top is ${ahead.join(", ")} degrees under level; over the edge's width ` +
+        `(${span[0].toFixed(1)} to ${span[1].toFixed(1)} degrees) ${high.toFixed(2)} to ${low.toFixed(2)}; the bonnet edge ${edgeLow.toFixed(2)} at its lowest, ` +
+        `so a band of bonnet ${(high - edgeLow).toFixed(2)} degrees deep at least`,
+    )
+    expect(tops.length > 100).toBe(true)
+    expect(high >= 13.5 && low <= 15.5).toBe(true)
+    expect(high - edgeLow >= 3.5).toBe(true)
+  }
+
+  /** Held: the dashboard face, the strip and the wheel solid, cut by no depth, drawn after the figure and all of the hidden strip, before the buttons. */
+  private dressingInFront(what: string): void {
+    const dressing = ["SeatFace", "SeatDash", "SeatWheel"]
+    const figure = ["FigureHead", "FigureNeck", "FigureTorso", "FigureArmL", "FigureArmR", "FigureLegL", "FigureLegR", "FigureFootL", "FigureFootR"]
+    const strip = ["HiddenStrip", "MyHeightMark", "StripTick1", "StripTick2", "StripTick3", "StripTick4", "StripTick5"]
+    const labels = ["StripEndLabel", "StripTickLabel1", "StripTickLabel2", "StripTickLabel3", "StripTickLabel4", "StripTickLabel5"]
+    const textOrder = (n: string) => (findSceneObjectByName(n).getComponent("Component.Text") as Text).getRenderOrder()
+    const behind = Math.max(...figure.concat(strip).map((n) => this.order(n)), ...labels.map(textOrder))
+    const front = Math.min(...dressing.map((n) => this.order(n)))
+    const last = Math.max(...dressing.map((n) => this.order(n)))
+    const buttons = ["SeeThroughButton", "SaveEyeButton", "SwitchSeatButton"].map((n) => this.order(n))
+    print(
+      `[otb-seat-see-through] held, ${what}: ${dressing.map((n) => `${n} order ${this.order(n)}, alpha ${this.visualOf(n).mainMaterial.mainPass.baseColor.w.toFixed(2)}, depth test ${this.visualOf(n).mainMaterial.mainPass.depthTest}`).join("; ")}; ` +
+        `figure ${this.order("FigureHead")}, strip ${this.order("HiddenStrip")}, marks ${this.order("StripTick1")}, labels ${textOrder("StripEndLabel")} (all at most ${behind}); buttons ${buttons.join(", ")}`,
+    )
+    for (const n of dressing) {
+      expect(enabled(n)).toBe(true)
+      const pass = this.visualOf(n).mainMaterial.mainPass
+      expect(pass.baseColor.w).toBeCloseTo(1, 3)
+      expect(pass.depthTest).toBe(false)
+    }
+    expect(front).toBeGreaterThan(behind)
+    expect(Math.min(...buttons)).toBeGreaterThan(last)
+  }
+
+  private visualOf(name: string): RenderMeshVisual {
+    return findSceneObjectByName(name).getComponent("Component.RenderMeshVisual") as RenderMeshVisual
   }
 
   private async sit(): Promise<void> {

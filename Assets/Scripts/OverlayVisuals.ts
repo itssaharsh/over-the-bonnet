@@ -43,6 +43,14 @@ interface Grip {
 const STRIP_ORDER = 0
 const STRIP_MARK_ORDER = -50
 const STRIP_ORDER_SEAT = 6
+/**
+ * The strip's labels and the figure (as authored), and theirs in the seat view while the strip is shown: after the strip,
+ * and before the dashboard face (9), the dashboard strip and the wheel (11), which are nearer the eye (SeatDressing).
+ */
+const STRIP_LABEL_ORDER = 20
+const STRIP_LABEL_ORDER_SEAT = 7
+const FIGURE_ORDER = 10
+const FIGURE_ORDER_SEAT = 8
 
 @component
 export class OverlayVisuals extends BaseScriptComponent {
@@ -502,7 +510,10 @@ export class OverlayVisuals extends BaseScriptComponent {
     this.setStripOver(strip && !on)
   }
 
-  /** From the seat the strip and its marks are drawn after the clear body and the dashboard face, which would pale them (and before the wheel and the figure). */
+  /**
+   * From the seat the strip and its marks are drawn after the clear body, then their labels and the figure; the
+   * dashboard and the wheel come after all of them (they are nearer the eye and stand in front of them).
+   */
   private setStripOver(on: boolean): void {
     if (this.stripOver === on) {
       return
@@ -518,6 +529,20 @@ export class OverlayVisuals extends BaseScriptComponent {
     order(this.myHeightMark, STRIP_MARK_ORDER, STRIP_ORDER_SEAT - 1)
     for (let i = 1; i <= LENS.stripMarkCount; i++) {
       order(findDescendant(this.stripMarks, "StripTick" + i), STRIP_MARK_ORDER, STRIP_ORDER_SEAT - 1)
+    }
+    const labels: string[] = ["StripEndLabel"]
+    for (let i = 1; i <= LENS.stripMarkCount; i++) {
+      labels.push("StripTickLabel" + i)
+    }
+    for (const name of labels) {
+      const o = findDescendant(this.stripMarks, name)
+      const t = o ? (o.getComponent("Component.Text") as Text) : null
+      if (t) {
+        t.setRenderOrder(on ? STRIP_LABEL_ORDER_SEAT : STRIP_LABEL_ORDER)
+      }
+    }
+    for (const v of this.figureVisuals) {
+      v.setRenderOrder(on ? FIGURE_ORDER_SEAT : FIGURE_ORDER)
     }
   }
 

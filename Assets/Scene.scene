@@ -2859,6 +2859,22 @@
     []
   Components:
     - !<own> d54f958e-790b-4ecd-89f8-7e28165cba70
+- !<ScriptComponent/39261701-3c24-4788-9f9f-07da2c2fa941>
+  PrefabRemaps:
+    []
+  Name: AgentInteractScript
+  Enabled: true
+  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/399e30d6-cd20-44a8-8e66-600e651fdda6>
   PrefabRemaps:
     []
@@ -5762,22 +5778,6 @@
   BlendNormals: false
   BlendShapes:
     {}
-- !<SceneObject/743030d2-8b10-4888-87bd-ac3dcf28c7b6>
-  PrefabRemaps:
-    []
-  Name: AiPreviewAgent Handler
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> bd9bcca4-80a7-4897-b971-c6236b185007
-    - !<own> f41b2a99-e850-430a-9045-56ce4cd7a049
 - !<RenderMeshVisual/74a1c79b-89a5-470c-b306-1582d7433cb8>
   PrefabRemaps:
     []
@@ -7368,7 +7368,7 @@
   Children:
     - !<own> 5fb5f8a3-8766-4dd6-89b2-2c51f8ffa0b8
     - !<own> 0b222f6b-367e-4cbf-b16d-6d505778b1b2
-    - !<own> 743030d2-8b10-4888-87bd-ac3dcf28c7b6
+    - !<own> e49426f4-1820-4a77-b098-9bd7c30084ce
   Components:
     []
 - !<RenderMeshVisual/9db17b11-6c78-4ee4-8793-eecd21a0ff2a>
@@ -8776,22 +8776,6 @@
   ScriptTypes:
     "":
       {}
-- !<ScriptComponent/bd9bcca4-80a7-4897-b971-c6236b185007>
-  PrefabRemaps:
-    []
-  Name: AgentInspectScript
-  Enabled: true
-  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/be422d06-08b2-405f-8025-0a3c69639a9e>
   PrefabRemaps:
     []
@@ -9101,6 +9085,22 @@
       directColliderExitRadius: 1.500000
       directDragThreshold: !<float> 3.000000
       forcePokeOnNonDominantPalmProximity: false
+  ScriptTypes:
+    "":
+      {}
+- !<ScriptComponent/c90ef244-4ffb-470e-848e-a5529e1731a1>
+  PrefabRemaps:
+    []
+  Name: AgentInspectScript
+  Enabled: true
+  ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
   ScriptTypes:
     "":
       {}
@@ -10815,6 +10815,22 @@
     - !<own> 6a7a67db-5675-49bb-8f31-ba0588e3cffc
   Components:
     []
+- !<SceneObject/e49426f4-1820-4a77-b098-9bd7c30084ce>
+  PrefabRemaps:
+    []
+  Name: AiPreviewAgent Handler
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> c90ef244-4ffb-470e-848e-a5529e1731a1
+    - !<own> 39261701-3c24-4788-9f9f-07da2c2fa941
 - !<DeviceTracking/e5553c8a-0b7e-4ef4-92d9-3e1318fb82c1>
   PrefabRemaps:
     []
@@ -11513,22 +11529,6 @@
   BlendNormals: false
   BlendShapes:
     {}
-- !<ScriptComponent/f41b2a99-e850-430a-9045-56ce4cd7a049>
-  PrefabRemaps:
-    []
-  Name: AgentInteractScript
-  Enabled: true
-  ScriptAsset: !<reference> 29091811-e792-46be-bfa4-28ddec5f11be
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<RenderMeshVisual/f4bd905c-bfe2-4bb5-8f1a-ec8cf1905a9b>
   PrefabRemaps:
     []

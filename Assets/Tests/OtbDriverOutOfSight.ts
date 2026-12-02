@@ -38,7 +38,8 @@ import {
  * The rest of the seat's dressing (dashboard strip and face, pillars) shows only at the eye point, with a figure left or
  * without. All of it stands clear of every line from the eye point to the edge, to the head of a figure of
  * 1.50 m standing 1 m beyond it, to the figure left where it shows, to the seat sentence and the hint
- * beside it, and to the two buttons; at the seat the face and the wheel are drawn before the figure and the buttons and write no depth.
+ * beside it, and to the two buttons; at the seat the face, the strip and the wheel write no depth and are drawn before
+ * the buttons, the strip and the wheel after the figure (the face covers only what the solid body hides).
  */
 @component
 export class OtbDriverOutOfSight extends Scenario {
@@ -178,9 +179,11 @@ export class OtbDriverOutOfSight extends Scenario {
     const hits: string[] = []
     const parts = ["SeatWheel", "SeatDash", "SeatFace", "SeatPillarL", "SeatPillarR"]
     expect(parts.every((n) => enabled(n))).toBe(true)
-    for (const n of ["SeatWheel", "SeatFace"]) {
+    for (const n of ["SeatWheel", "SeatDash", "SeatFace"]) {
       expect(this.visual(n).mainMaterial.mainPass.depthWrite).toBe(false)
-      expect(this.visual(n).getRenderOrder() < this.visual("FigureHead").getRenderOrder()).toBe(true)
+      if (n !== "SeatFace") {
+        expect(this.visual(n).getRenderOrder() > this.visual("FigureHead").getRenderOrder()).toBe(true)
+      }
       for (const button of ["SeeThroughButton", "SaveEyeButton"]) {
         expect(this.visual(n).getRenderOrder() < this.visual(button).getRenderOrder()).toBe(true)
       }
