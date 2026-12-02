@@ -6,6 +6,24 @@ A Spectacles Lens for parents and for anyone who drives something tall. A driver
 
 With the Lens you stand in front of a vehicle and crouch to a two-year-old's height, and it shows whether your own head is hidden from the driver's seat. Then you leave a child-sized figure standing at that height, sit in the seat, and look for it. One person plays the child and then the driver, alone. Testers measure this zone with a driver in the seat, a traffic cone in front and a tape measure (Source 2); here you are the cone, and the answer is for your own height where you stand.
 
+| Crouch: the driver's eyes go | Sit: nothing over the bonnet. Hold: the child was there | One pinch: same child, other vehicle |
+|---|---|---|
+| ![I sink to a two-year-old's height and the driver's eyes drop behind the bonnet as the tag turns HIDDEN](devpost/images/demo-1-crouch.gif) | ![From the driver's seat the bonnet shows nothing; holding one button turns it see-through and the figure is standing there](devpost/images/demo-2-seat-reveal.gif) | ![Switching to the hatchback with the figure left in place: it turns from HIDDEN to SEEN](devpost/images/demo-3-same-child-other-vehicle.gif) |
+
+*Clips from the submission video: real-time recordings of the Lens Studio preview, driven through the Lens Studio MCP. The magenta rings mark where a pinch or hold was sent; they are added in the edit.*
+
+| | |
+|---|---|
+| **Real** | The Lens runs in the Lens Studio preview. Every answer comes from one sight-line calculation on three points and the wearer's head; 22 LEAF scenarios and 22 maths checks pass. Built between 29 November and 2 December 2026, inside the submission period. |
+| **Stand-in** | Two life-size virtual vehicles built from published figures (sources file). The driver, grille, wheel and dashboard are dressing. |
+| **Not built or not tried** | Running on Spectacles; a real vehicle; finding the floor; a mode with no stand-in body. See "Not proven". |
+
+**For judges, by criterion**
+- **Design:** one complete loop with a told handover: crouch, leave a figure, go to the yellow ring, look, hold to see through, switch vehicle. Steps under "Try it in the preview"; frames in `devpost/images/`.
+- **Technical Implementation:** planned with the Devpost Learn skill pack ([devpost/design-brief.md](devpost/design-brief.md)); built with the CLAD plugin through the Lens Studio MCP (table of skills and tools under "How it was planned and built"); LEAF results under "Tests".
+- **Innovation/Idea:** one person plays the child and then the driver, at life size, hands free; testers today use a cone, a tape and a second person (Source 2).
+- **Presentation:** the video opens on the crouch and reaches the seat reveal within a minute; who it is for and why are in the first paragraph above.
+
 | Standing 1 m in front: I can see the driver, so the driver can see me | Crouched to a two-year-old's height: the driver's eyes are behind the bonnet |
 |---|---|
 | ![Standing in front of the large pickup: the driver's head shows over the bonnet and the tag reads SEEN](devpost/images/03b-standing-driver-in-view.jpg) | ![Crouched at 0.87 m: no driver in view, the tag reads HIDDEN from the driver's seat](devpost/images/03-pickup-hidden-age2.jpg) |
