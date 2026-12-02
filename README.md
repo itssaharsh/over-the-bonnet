@@ -1,5 +1,7 @@
 # Over the Bonnet
 
+**Video (2:35): https://youtu.be/h3CEUO2tc0k**
+
 **Be the toddler, then the driver.** Crouch to a two-year-old's height in front of a life-size pickup and watch the driver's eyes disappear behind the bonnet. Leave a figure your height, sit behind the wheel, and find it gone. It is a walk-round lesson, done once, for anyone about to drive something taller than they are used to, and for parents of small children around one.
 
 A Spectacles Lens for parents and for anyone who drives something tall. A driver cannot see what stands close in front of a high bonnet (hood). One published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
@@ -10,7 +12,7 @@ With the Lens you stand in front of a vehicle and crouch to a two-year-old's hei
 |---|---|---|
 | ![I sink to a two-year-old's height and the driver's eyes drop behind the bonnet as the tag turns HIDDEN](devpost/images/demo-1-crouch.gif) | ![From the driver's seat the bonnet shows nothing; holding one button turns it see-through and the figure is standing there](devpost/images/demo-2-seat-reveal.gif) | ![Switching to the hatchback with the figure left in place: it turns from HIDDEN to SEEN](devpost/images/demo-3-same-child-other-vehicle.gif) |
 
-*Clips from the submission video: real-time recordings of the Lens Studio preview, driven through the Lens Studio MCP. The magenta rings mark where a pinch or hold was sent; they are added in the edit.*
+*Clips from the [submission video](https://youtu.be/h3CEUO2tc0k): real-time recordings of the Lens Studio preview, driven through the Lens Studio MCP. The magenta rings mark where a pinch or hold was sent; they are added in the edit.*
 
 | | |
 |---|---|
