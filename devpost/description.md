@@ -1,5 +1,7 @@
 ## What it does
 
+**Be the toddler, then the driver.** Crouch to a two-year-old's height in front of a life-size pickup and watch the driver's eyes disappear behind the bonnet. Leave a figure your height, sit behind the wheel, and find it gone.
+
 Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. It runs in the Lens Studio preview on two life-size stand-in vehicles; it has not run on glasses or beside a real car. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
 I stand in front of a vehicle with a plain driver at the wheel and crouch to a two-year-old's height. As I sink, the driver's eyes drop behind the bonnet edge: a line of sight works both ways. A sight line runs from the driver's eye over the bonnet's front edge, and a tag on the bonnet reads "HIDDEN from the driver's seat" or "SEEN from the driver's seat" for my own head. Then I pinch to leave a plain child-sized figure standing at my head height, walk to the driver's seat and look for it. The bonnet hides it, and the Lens says so from the same calculation. Holding one button makes the bonnet see-through for a moment: the figure was there all along.
@@ -12,7 +14,7 @@ What is in the Lens:
 - A live side view of the vehicle, the driver, the sight line and me, with the headline under it: "a two-year-old is hidden out to 2.8 m", and the range across published driver eye heights.
 - **Leave my height here**, which leaves a figure as tall as my head, with its own answer beside it ("0.87 m, HIDDEN from the driver's seat"), to look for from the seat.
 - A handover that tells me what to do: "Left here. Step back to see it.", then "Now go to the driver's seat: the yellow ring.", with a ring at the driver's eyes; in the seat, a wheel and dashboard that match what I saw from the front.
-- **Hold to see through the bonnet**, a press-and-hold in the seat. The bonnet alone turns see-through: the figure is standing there, on tinted ground that shows how far a two-year-old stays hidden. It is marked "Not what the driver sees".
+- **Hold to see through the bonnet**, a press-and-hold in the seat. The bonnet alone turns see-through: the figure is standing there, 1 m beyond the edge, and a green line marks where a two-year-old would first show, 2.8 m out. It is marked "Not what the driver sees".
 - A hidden strip on the ground with metre marks, and a mark where my height first shows.
 - **Switch vehicle**, on the main button row and in the seat. I and the figure stay where we are, so one pinch shows the same child hidden by the large pickup and seen from the mid-size hatchback (its top 29 cm).
 - **Save my eye** in the seat and two handles on the bonnet edge, to fit the Lens to a real vehicle. This part has not been tried on a real vehicle.
@@ -53,4 +55,9 @@ The reviews below were run by AI agents acting as judges. No person other than m
 
 ## What's next
 
-Run it on Spectacles to test whether the saved eye point holds from the seat to the bonnet, and whether a real hand reaches the buttons. Replace the typical eye heights (Source 6) and eye-to-edge distance (Source 5) with measured ones, and re-check source 6.
+Why this is a Lens for glasses and not a web page: my own head is the thing being tested, at life size, with nothing in my hands, and the part still to prove is standing it beside a real car.
+
+- Run it on Spectacles beside a real parked vehicle: whether the saved eye point holds from the seat to the bonnet, whether a real hand reaches the buttons, and how the model's distance compares with a tape measure.
+- A "My vehicle" mode with no stand-in body, and a way to set the floor (today it is taken as 1.50 m below where the head starts).
+- A row of figures at 1 to 5 m, each with its own answer, so the hidden ground is read at a glance.
+- Replace the typical eye heights (Source 6) and eye-to-edge distance (Source 5) with measured ones, and re-check source 6.
