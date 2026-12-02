@@ -1,6 +1,6 @@
 ## What it does
 
-**Be the toddler, then the driver.** Crouch to a two-year-old's height in front of a life-size pickup and watch the driver's eyes disappear behind the bonnet. Leave a figure your height, sit behind the wheel, and find it gone.
+**Be the toddler, then the driver.** Crouch to a two-year-old's height in front of a life-size pickup and watch the driver's eyes disappear behind the bonnet. Leave a figure your height, sit behind the wheel, and find it gone. It is for the moment before you pull away in something tall: a parent, or anyone who drives a vehicle higher than they are used to.
 
 Over the Bonnet is a Spectacles Lens for parents and for anyone who drives something tall. It runs in the Lens Studio preview on two life-size stand-in vehicles; it has not run on glasses or beside a real car. A driver cannot see what stands close in front of a high bonnet (hood): one published test of 15 vehicles measured front blind zones from about 1 m for a small sports car to as much as 15 feet, about four and a half metres, for a full-size pickup, in a report headed "The victims are often children, experts say" (Source 4).
 
